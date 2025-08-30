@@ -2,7 +2,10 @@ import {contextBridge, ipcRenderer} from "electron";
 import {ConnectConfig} from "ssh2";
 
 contextBridge.exposeInMainWorld("ssh", {
-    connect: (cfg: ConnectConfig, terminalSize: TerminalSize) => ipcRenderer.invoke("ssh:connect", cfg, terminalSize) as Promise<boolean>,
+    connect: (cfg: ConnectConfig, terminalSize: TerminalSize) => ipcRenderer.invoke("ssh:connect", {
+        cfg,
+        terminalSize
+    }) as Promise<boolean>,
 
     send: (data: string) => ipcRenderer.send("ssh:stdin", data),
 
@@ -14,5 +17,17 @@ contextBridge.exposeInMainWorld("ssh", {
         return () => ipcRenderer.removeListener("ssh:data", handler);
     },
 
-    copyText: (text: string) => ipcRenderer.invoke("clipboard:write", text),
+    onError: (cb: (chunk: string) => void) => {
+        const handler = (_: any, message: string) => cb(message);
+        ipcRenderer.on("ssh:error", handler);
+        return () => ipcRenderer.removeListener("ssh:data", handler);
+    },
+
+    onClose: (cb: () => void) => {
+        ipcRenderer.on("ssh:error", cb);
+        return () => ipcRenderer.removeListener("ssh:data", cb);
+    }
 });
+
+
+// TODO add custom ipcRenderer methods with typification
