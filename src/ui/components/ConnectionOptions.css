@@ -1,0 +1,16 @@
+.connectionOptions {
+    display: flex;
+    flex-direction: column;
+}
+
+input {
+    padding: 6px;
+    width: 220px;
+    margin: 10px 10px;
+}
+
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}

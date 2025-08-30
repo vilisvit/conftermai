@@ -1,5 +1,5 @@
 {
-    "appId": "com.example.someapp",
+  "appId": "com.vilisvit.conftermai",
     "files": ["dist-electron", "dist-react"],
     "mac": {
         "target": "dmg"
