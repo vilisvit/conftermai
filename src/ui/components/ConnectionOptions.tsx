@@ -1,10 +1,11 @@
 import React, {useRef} from "react";
 import './ConnectionOptions.css'
 import type {ConnectConfig} from "ssh2";
+import {Switch} from "@mui/material";
 
 type ConnectionOptionsProps = {
     connected: boolean;
-    connect: (cfg: ConnectConfig) => void;
+    connect: (cfg: ConnectConfig, allowLegacyAlgorithms: boolean) => void;
     disconnect: () => void;
 };
 
@@ -15,24 +16,29 @@ const ConnectionOptions: React.FC<ConnectionOptionsProps> = ({connected, connect
     const passRef = useRef<HTMLInputElement>(null);
     const portRef = useRef<HTMLInputElement>(null);
 
+    let allowLegacyAlgorithms = false;
+
     return (
         <div className="connectionOptions">
             <input
                 className="hostInput"
                 ref={hostRef}
                 placeholder="host (e.g. 192.168.1.10)"
-                defaultValue="localhost"
+                // defaultValue="localhost"
+                defaultValue={"192.168.56.101"} // REMOVE THIS LATER
             />
             <input
                 className="usernameInput"
                 ref={userRef}
                 placeholder="username"
+                defaultValue={"cisco"} // REMOVE THIS LATER
             />
             <input
                 className="passwordInput"
                 ref={passRef}
                 placeholder="password"
                 type="password"
+                defaultValue={"cisco123!"} // REMOVE THIS LATER
             />
             <input
                 className="portInput"
@@ -40,12 +46,21 @@ const ConnectionOptions: React.FC<ConnectionOptionsProps> = ({connected, connect
                 placeholder="22"
                 type="number"
             />
-            <button onClick={() => (connected ? disconnect() : connect({
-                host: hostRef.current!.value || '',
-                username: userRef.current!.value || '',
-                password: passRef.current!.value || '',
-                port: parseInt(portRef.current!.value) || 22,
-            }))}>
+            <div className="option">
+                <div className={"optionName"}>Allow legacy algorithms</div>
+                <Switch className={"switch"} defaultChecked={allowLegacyAlgorithms} onChange={(event) => {
+                    allowLegacyAlgorithms = event.target.checked
+                }}/>
+            </div>
+            <button className={"connectButton"} onClick={() => (connected ? disconnect() : connect(
+                {
+                    host: hostRef.current!.value || '',
+                    username: userRef.current!.value || '',
+                    password: passRef.current!.value || '',
+                    port: parseInt(portRef.current!.value) || 22,
+                },
+                allowLegacyAlgorithms
+            ))}>
                 {connected ? "Disconnect" : "Connect"}
             </button>
         </div>

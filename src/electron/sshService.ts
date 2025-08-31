@@ -1,4 +1,6 @@
 import {Client, type ClientChannel} from "ssh2";
+import {algorithms} from "./sshAlgorithms.js";
+
 
 export class SSHSession {
     private client: Client | null = null;
@@ -23,6 +25,7 @@ export class SSHSession {
 
         const cfg = connectPayload.cfg;
         const terminalSize = connectPayload.terminalSize;
+        const allowLegacyAlgorithms = connectPayload.allowLegacyAlgorithms;
 
         await this.disconnect();
 
@@ -64,6 +67,25 @@ export class SSHSession {
                 tryKeyboard: true,
                 keepaliveInterval: 15_000,
                 keepaliveCountMax: 3,
+                algorithms: {
+                    cipher: [
+                        ...algorithms.secureCiphers,
+                        ...(allowLegacyAlgorithms ? algorithms.legacyCiphers : []),
+                    ],
+                    hmac: [
+                        ...algorithms.secureHmacs,
+                        ...(allowLegacyAlgorithms ? algorithms.legacyHmacs : []),
+                    ],
+                    kex: [
+                        ...algorithms.secureKexAlgorithms,
+                        ...(allowLegacyAlgorithms ? algorithms.legacyKexAlgorithms : []),
+                    ],
+                    serverHostKey: [
+                        ...algorithms.secureServerHostKey,
+                        ...(allowLegacyAlgorithms ? algorithms.legacyServerHostKey : []),
+                    ]
+                }
+
             });
         });
     }
@@ -75,12 +97,14 @@ export class SSHSession {
     async disconnect(): Promise<void> {
         try {
             this.stream?.end();
-        } catch {
+        } catch (e) {
+            console.warn(e);
         }
         this.stream = null;
         try {
             this.client?.end();
-        } catch {
+        } catch (e) {
+            console.warn(e);
         }
         this.client = null;
     }

@@ -25,8 +25,8 @@ const App: React.FC = () => {
         };
     }, []);
 
-    const connect = async (cfg: ConnectConfig, size: TerminalSize) => {
-        const connectionStatus = await window.ssh.connect(cfg, size);
+    const connect = async (cfg: ConnectConfig, size: TerminalSize, allowLegacyAlgorithms: boolean) => {
+        const connectionStatus = await window.ssh.connect(cfg, size, allowLegacyAlgorithms);
         setConnected(connectionStatus);
     };
 
@@ -38,8 +38,8 @@ const App: React.FC = () => {
     return (
         <div className="main">
             <ConnectionOptions
-                connect={(cfg) => {
-                    connect(cfg, terminalSize)
+                connect={(cfg, allowLegacyAlgorithms) => {
+                    connect(cfg, terminalSize, allowLegacyAlgorithms)
                 }}
                 disconnect={disconnect}
                 connected={connected}

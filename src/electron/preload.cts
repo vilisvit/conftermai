@@ -2,9 +2,10 @@ import {contextBridge, ipcRenderer} from "electron";
 import {ConnectConfig} from "ssh2";
 
 contextBridge.exposeInMainWorld("ssh", {
-    connect: (cfg: ConnectConfig, terminalSize: TerminalSize) => ipcRenderer.invoke("ssh:connect", {
+    connect: (cfg: ConnectConfig, terminalSize: TerminalSize, allowLegacyAlgorithms: boolean) => ipcRenderer.invoke("ssh:connect", {
         cfg,
-        terminalSize
+        terminalSize,
+        allowLegacyAlgorithms
     }) as Promise<boolean>,
 
     send: (data: string) => ipcRenderer.send("ssh:stdin", data),
@@ -26,7 +27,7 @@ contextBridge.exposeInMainWorld("ssh", {
     onClose: (cb: () => void) => {
         ipcRenderer.on("ssh:error", cb);
         return () => ipcRenderer.removeListener("ssh:data", cb);
-    }
+    },
 });
 
 
