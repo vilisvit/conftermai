@@ -6,6 +6,7 @@ import type {ConnectConfig} from "ssh2";
 
 const App: React.FC = () => {
     const [connected, setConnected] = useState(false);
+    const [connecting, setConnecting] = useState(false);
 
     const terminalSize: TerminalSize = {
         rows: 80,
@@ -16,7 +17,12 @@ const App: React.FC = () => {
         const unsubscribeOnData = window.ssh.onData(() => {
         } /* TODO: Implement this later */)
         const unsubscribeOnClose = window.ssh.onClose(() => setConnected(false));
-        const unsubscribeOnErr = window.ssh.onError(() => {
+        const unsubscribeOnErr = window.ssh.onError((err) => {
+            if (err.message.includes("EHOSTUNREACH")) {
+                const host = err.message.split("EHOSTUNREACH")[1].trim();
+                err.message = `Host ${host} is unreachable`
+            }
+            window.dialog.showError(err);
         } /* TODO: Show error popup (or maybe just in terminal) */);
         return () => {
             unsubscribeOnData();
@@ -26,23 +32,30 @@ const App: React.FC = () => {
     }, []);
 
     const connect = async (cfg: ConnectConfig, size: TerminalSize, allowLegacyAlgorithms: boolean) => {
-        const connectionStatus = await window.ssh.connect(cfg, size, allowLegacyAlgorithms);
-        setConnected(connectionStatus);
+        window.ssh.connect(cfg, size, allowLegacyAlgorithms).then(() => {
+            setConnected(true);
+            setConnecting(false);
+        }).catch(() => {
+            setConnecting(false);
+        });
     };
 
     const disconnect = async () => {
-        await window.ssh.disconnect();
-        setConnected(false);
+        window.ssh.disconnect().then(() => {
+            setConnected(false);
+        });
     };
 
     return (
         <div className="main">
             <ConnectionOptions
                 connect={(cfg, allowLegacyAlgorithms) => {
+                    setConnecting(true);
                     connect(cfg, terminalSize, allowLegacyAlgorithms)
                 }}
                 disconnect={disconnect}
                 connected={connected}
+                connecting={connecting}
             />
             <TerminalView
                 connected={connected}

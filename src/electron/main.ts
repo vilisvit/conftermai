@@ -1,4 +1,4 @@
-import {app, BrowserWindow} from "electron";
+import {app, BrowserWindow, dialog} from "electron";
 import path from "node:path";
 import {getPreloadPath} from "./pathResolver.js";
 import {isDev} from "./util.js";
@@ -34,3 +34,13 @@ app.whenReady().then(() => {
 app.on("window-all-closed", () => {
     if (process.platform !== "darwin") app.quit();
 });
+
+process.on('uncaughtException', (err) => {
+    dialog.showMessageBoxSync({
+        type: 'error',
+        title: 'Fatal Error',
+        message: err?.message || 'Unknown error',
+        detail: String(err?.stack || ''),
+    })
+    app.quit()
+})

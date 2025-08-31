@@ -15,7 +15,10 @@ interface Window {
         send(data: string): void;
         disconnect(): Promise<boolean>;
         onData(cb: (chunk: string) => void): () => void;
-        onError(cb: (msg: string) => void): () => void;
+        onError(cb: (err: Error) => void): () => void;
         onClose(cb: () => void): () => void;
+    },
+    dialog: {
+        showError(error: Error): void;
     }
 }

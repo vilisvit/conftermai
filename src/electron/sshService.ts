@@ -7,7 +7,7 @@ export class SSHSession {
     private stream: ClientChannel | null = null;
     private dataCb: ((chunk: string) => void) | null = null;
     private closeCb: (() => void) | null = null;
-    private errorCb: ((msg: string) => void) | null = null;
+    private errorCb: ((err: Error) => void) | null = null;
 
     setOnDataCallback(cb: (chunk: string) => void) {
         this.dataCb = cb;
@@ -17,7 +17,7 @@ export class SSHSession {
         this.closeCb = cb;
     }
 
-    setOnErrorCallback(cb: (msg: string) => void) {
+    setOnErrorCallback(cb: (err: Error) => void) {
         this.errorCb = cb;
     }
 
@@ -37,7 +37,7 @@ export class SSHSession {
                     {term: "xterm-256color", cols: terminalSize.cols ?? 80, rows: terminalSize.rows ?? 24},
                     (err, stream) => {
                         if (err) {
-                            this.errorCb?.(String(err));
+                            this.errorCb?.(err);
                             reject(err);
                             return;
                         }
@@ -58,7 +58,7 @@ export class SSHSession {
             console.log(cfg.username)
 
             this.client!.on("error", (e) => {
-                this.errorCb?.(String(e));
+                this.errorCb?.(e);
                 reject(e);
             });
 

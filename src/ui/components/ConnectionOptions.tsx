@@ -1,15 +1,16 @@
 import React, {useRef} from "react";
 import './ConnectionOptions.css'
 import type {ConnectConfig} from "ssh2";
-import {Switch} from "@mui/material";
+import {Button, Switch} from "@mui/material";
 
 type ConnectionOptionsProps = {
     connected: boolean;
+    connecting: boolean;
     connect: (cfg: ConnectConfig, allowLegacyAlgorithms: boolean) => void;
     disconnect: () => void;
 };
 
-const ConnectionOptions: React.FC<ConnectionOptionsProps> = ({connected, connect, disconnect}) => {
+const ConnectionOptions: React.FC<ConnectionOptionsProps> = ({connected, connecting, connect, disconnect}) => {
 
     const hostRef = useRef<HTMLInputElement>(null);
     const userRef = useRef<HTMLInputElement>(null);
@@ -17,6 +18,8 @@ const ConnectionOptions: React.FC<ConnectionOptionsProps> = ({connected, connect
     const portRef = useRef<HTMLInputElement>(null);
 
     let allowLegacyAlgorithms = false;
+
+    console.log(connecting)
 
     return (
         <div className="connectionOptions">
@@ -52,7 +55,8 @@ const ConnectionOptions: React.FC<ConnectionOptionsProps> = ({connected, connect
                     allowLegacyAlgorithms = event.target.checked
                 }}/>
             </div>
-            <button className={"connectButton"} onClick={() => (connected ? disconnect() : connect(
+            <Button variant={"contained"} disabled={connecting} className={"connectButton"}
+                    onClick={() => (connected ? disconnect() : connect(
                 {
                     host: hostRef.current!.value || '',
                     username: userRef.current!.value || '',
@@ -61,8 +65,8 @@ const ConnectionOptions: React.FC<ConnectionOptionsProps> = ({connected, connect
                 },
                 allowLegacyAlgorithms
             ))}>
-                {connected ? "Disconnect" : "Connect"}
-            </button>
+                {connecting ? "Connecting..." : (connected ? "Disconnect" : "Connect")}
+            </Button>
         </div>
     );
 };

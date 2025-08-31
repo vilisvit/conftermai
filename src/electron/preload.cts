@@ -30,5 +30,11 @@ contextBridge.exposeInMainWorld("ssh", {
     },
 });
 
+contextBridge.exposeInMainWorld("dialog", {
+    showError: (error: Error) => {
+        ipcRenderer.send("show-error-box", error);
+    }
+})
+
 
 // TODO add custom ipcRenderer methods with typification

@@ -1,4 +1,4 @@
-import {ipcMain} from "electron";
+import {dialog, ipcMain} from "electron";
 import {SSHSession} from "./sshService.js";
 
 let session: SSHSession | null = null;
@@ -31,4 +31,12 @@ export function registerIPC() {
     ipcMain.handle("ssh:disconnect", async () => {
         session?.disconnect();
     });
+
+    ipcMain.on("show-error-box", (evt, err: Error) => {
+        dialog.showMessageBoxSync({
+            type: 'error',
+            title: err.name,
+            message: err?.message || 'Unknown error',
+        })
+    })
 }
