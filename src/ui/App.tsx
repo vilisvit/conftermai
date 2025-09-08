@@ -1,6 +1,7 @@
 import "./App.css"
 import React, {useEffect, useState, useRef} from "react";
 import TerminalView from "./components/TerminalView.tsx";
+import LLMChat from "./components/LLMChat.tsx";
 import ConnectionOptions from "./components/ConnectionOptions.tsx";
 import type {ConnectConfig} from "ssh2";
 
@@ -14,10 +15,15 @@ const App: React.FC = () => {
     } // get this somehow from xterm and handle resize
 
     const terminalViewRef = useRef<TerminalViewHandle>(null);
+    const llmChatRef = useRef<LLMChatHandle>(null);
+
+    const printIntoTerminal = (data: string) => {
+        terminalViewRef.current?.pushData(data);
+    };
 
     useEffect(() => {
         const unsubscribeOnData = window.ssh.onData((chunk) => {
-            terminalViewRef.current?.pushData(chunk);
+            printIntoTerminal(chunk);
         } /* TODO: Implement this later */)
         const unsubscribeOnClose = window.ssh.onClose(() => setConnected(false));
         const unsubscribeOnErr = window.ssh.onError((err) => {
@@ -49,6 +55,20 @@ const App: React.FC = () => {
         });
     };
 
+    let inputPrompt = false;
+
+    const handleTermianlInput = (data: string) => {
+
+        const sharpIndex = data.indexOf('#')
+        if (sharpIndex != -1) {
+            window.ssh.send(data.slice(0, sharpIndex));
+            llmChatRef.current?.focusInputField(data.slice(sharpIndex + 1));
+        } else {
+            window.ssh.send(data);
+        }
+
+    }
+
     return (
         <div className="main">
             <ConnectionOptions
@@ -63,7 +83,10 @@ const App: React.FC = () => {
             <TerminalView
                 ref={terminalViewRef}
                 connected={connected}
-                onSend={(data: string) => window.ssh.send(data)}
+                onSend={handleTermianlInput}
+            />
+            <LLMChat
+                ref={llmChatRef}
             />
         </div>
     );

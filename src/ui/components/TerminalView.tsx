@@ -1,4 +1,3 @@
-import React from "react";
 import './TerminalView.css'
 import { FitAddon } from 'xterm-addon-fit'
 import { useEffect, useImperativeHandle, forwardRef } from 'react'

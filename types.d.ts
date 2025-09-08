@@ -27,3 +27,7 @@ type TerminalViewHandle = {
     pushData(msg: string);
     getLog(): string;
 }
+
+type LLMChatHandle = {
+    focusInputField(initialText: string): void;
+}
