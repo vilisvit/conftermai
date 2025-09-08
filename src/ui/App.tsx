@@ -1,5 +1,5 @@
 import "./App.css"
-import React, {useEffect, useState} from "react";
+import React, {useEffect, useState, useRef} from "react";
 import TerminalView from "./components/TerminalView.tsx";
 import ConnectionOptions from "./components/ConnectionOptions.tsx";
 import type {ConnectConfig} from "ssh2";
@@ -13,8 +13,11 @@ const App: React.FC = () => {
         cols: 24,
     } // get this somehow from xterm and handle resize
 
+    const terminalViewRef = useRef<TerminalViewHandle>(null);
+
     useEffect(() => {
-        const unsubscribeOnData = window.ssh.onData(() => {
+        const unsubscribeOnData = window.ssh.onData((chunk) => {
+            terminalViewRef.current?.pushData(chunk);
         } /* TODO: Implement this later */)
         const unsubscribeOnClose = window.ssh.onClose(() => setConnected(false));
         const unsubscribeOnErr = window.ssh.onError((err) => {
@@ -58,6 +61,7 @@ const App: React.FC = () => {
                 connecting={connecting}
             />
             <TerminalView
+                ref={terminalViewRef}
                 connected={connected}
                 onSend={(data: string) => window.ssh.send(data)}
             />

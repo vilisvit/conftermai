@@ -22,3 +22,8 @@ interface Window {
         showError(error: Error): void;
     }
 }
+
+type TerminalViewHandle = {
+    pushData(msg: string);
+    getLog(): string;
+}
