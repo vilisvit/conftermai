@@ -55,8 +55,6 @@ const App: React.FC = () => {
         });
     };
 
-    let inputPrompt = false;
-
     const handleTermianlInput = (data: string) => {
 
         const sharpIndex = data.indexOf('#')
