@@ -1,4 +1,4 @@
-import React, {useRef} from "react";
+import React, {useRef, useState} from "react";
 import './ConnectionOptions.css'
 import type {ConnectConfig} from "ssh2";
 import {Button, Switch} from "@mui/material";
@@ -17,9 +17,7 @@ const ConnectionOptions: React.FC<ConnectionOptionsProps> = ({connected, connect
     const passRef = useRef<HTMLInputElement>(null);
     const portRef = useRef<HTMLInputElement>(null);
 
-    let allowLegacyAlgorithms = false;
-
-    console.log(connecting)
+    const [allowLegacyAlgorithms, setAllowLegacyAlgorithms] = useState(false);
 
     return (
         <div className="connectionOptions">
@@ -51,8 +49,8 @@ const ConnectionOptions: React.FC<ConnectionOptionsProps> = ({connected, connect
             />
             <div className="option">
                 <div className={"optionName"}>Allow legacy algorithms</div>
-                <Switch className={"switch"} defaultChecked={allowLegacyAlgorithms} onChange={(event) => {
-                    allowLegacyAlgorithms = event.target.checked
+                <Switch className={"switch"} checked={allowLegacyAlgorithms} onChange={(event) => {
+                    setAllowLegacyAlgorithms(event.target.checked)
                 }}/>
             </div>
             <Button variant={"contained"} disabled={connecting} className={"connectButton"}

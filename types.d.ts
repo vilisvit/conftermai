@@ -11,12 +11,13 @@ type TerminalSize = {
 
 interface Window {
     ssh: {
-        connect(cfg: ConnectionConfig, terminalSize: TerminalSize, allowLegacyAlgorithms: boolean): Promise<boolean>;
+        connect(cfg: ConnectionConfig, terminalSize: TerminalSize, allowLegacyAlgorithms: boolean): Promise<SSHConnectResult>;
         send(data: string): void;
         disconnect(): Promise<boolean>;
         onData(cb: (chunk: string) => void): () => void;
         onError(cb: (err: Error) => void): () => void;
         onClose(cb: () => void): () => void;
+        fetchPrompt(): void;
     },
     dialog: {
         showError(error: Error): void;
@@ -30,4 +31,9 @@ type TerminalViewHandle = {
 
 type LLMChatHandle = {
     focusInputField(initialText: string): void;
+}
+
+type SSHConnectResult = {
+    success: boolean;
+    error?: string;
 }

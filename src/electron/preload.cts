@@ -28,6 +28,10 @@ contextBridge.exposeInMainWorld("ssh", {
         ipcRenderer.on("ssh:error", cb);
         return () => ipcRenderer.removeListener("ssh:data", cb);
     },
+
+    fetchPrompt: () => {
+        ipcRenderer.invoke("ssh:fetchPrompt");
+    },
 });
 
 contextBridge.exposeInMainWorld("dialog", {

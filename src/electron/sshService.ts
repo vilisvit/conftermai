@@ -5,20 +5,24 @@ import {algorithms} from "./sshAlgorithms.js";
 export class SSHSession {
     private client: Client | null = null;
     private stream: ClientChannel | null = null;
-    private dataCb: ((chunk: string) => void) | null = null;
-    private closeCb: (() => void) | null = null;
-    private errorCb: ((err: Error) => void) | null = null;
+    private onDataCb: ((chunk: string) => void) | null = null;
+    private onCloseCb: (() => void) | null = null;
+    private onErrorCb: ((err: Error) => void) | null = null;
 
     setOnDataCallback(cb: (chunk: string) => void) {
-        this.dataCb = cb;
+        this.onDataCb = cb;
     }
 
     setOnCloseCallback(cb: () => void) {
-        this.closeCb = cb;
+        this.onCloseCb = cb;
     }
 
     setOnErrorCallback(cb: (err: Error) => void) {
-        this.errorCb = cb;
+        this.onErrorCb = cb;
+    }
+
+    protected handleReceivedData(buf: Buffer) {
+        this.onDataCb?.(buf.toString("utf-8"))
     }
 
     async connect(connectPayload: ConnectPayload): Promise<void> {
@@ -37,15 +41,15 @@ export class SSHSession {
                     {term: "xterm-256color", cols: terminalSize.cols ?? 80, rows: terminalSize.rows ?? 24},
                     (err, stream) => {
                         if (err) {
-                            this.errorCb?.(err);
+                            this.onErrorCb?.(err);
                             reject(err);
                             return;
                         }
                         this.stream = stream;
 
-                        stream.on("data", (buf: Buffer) => this.dataCb?.(buf.toString("utf8")));
+                        stream.on("data", (buf: Buffer) => this.handleReceivedData(buf));
                         stream.on("close", () => {
-                            this.closeCb?.();
+                            this.onCloseCb?.();
                             this.disconnect().catch(() => {
                             });
                         });
@@ -58,7 +62,7 @@ export class SSHSession {
             console.log(cfg.username)
 
             this.client!.on("error", (e) => {
-                this.errorCb?.(e);
+                this.onErrorCb?.(e);
                 reject(e);
             });
 
@@ -108,4 +112,17 @@ export class SSHSession {
         }
         this.client = null;
     }
+}
+
+export class ConfigSession extends SSHSession {
+
+    protected override handleReceivedData(buf: Buffer) {
+        const data = buf.toString("utf-8");
+        console.log('Subclass received data: ' + data);
+    }
+
+    async findPrompt(delayFactor = 1.0): Promise<string> {
+        throw new Error("Function not implemented")
+    }
+
 }

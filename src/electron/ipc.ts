@@ -1,13 +1,15 @@
 import {dialog, ipcMain} from "electron";
-import {SSHSession} from "./sshService.js";
+import {ConfigSession, SSHSession} from "./sshService.js";
 
 let session: SSHSession | null = null;
+let configSession: ConfigSession | null = null;
 
 export function registerIPC() {
-    ipcMain.handle("ssh:connect", async (evt, payload: ConnectPayload) => {
+    ipcMain.handle("ssh:connect", async (evt, payload: ConnectPayload): Promise<SSHConnectResult> => {
         const contents = evt.sender;
 
         session = new SSHSession();
+        configSession = new ConfigSession();
 
         contents.once("destroyed", () => {
             session?.disconnect().catch(() => {
@@ -20,8 +22,35 @@ export function registerIPC() {
 
         console.log(payload);
 
-        await session.connect(payload);
-        return true as const;
+        try {
+            await session.connect(payload);
+            console.log('Main session established');
+
+            try {
+                await configSession.connect(payload);
+                console.log('Config session established');
+                return { success: true };
+            } catch {
+                const choice = dialog.showMessageBoxSync({
+                    type: 'warning',
+                    title: 'SSH Session Limit',
+                    message: 'This app requires two parallel SSH sessions.\n\nIt looks like a device only allows one session or other users are connected.\n\nDo you want to continue with a single session? (Some features might be unavailable.)',
+                    buttons: ['Yes', 'No'],
+                    defaultId: 1,
+                    cancelId: 1,
+                });
+
+                if (choice === 0) {
+                    return { success: true };
+                } else {
+                    await session?.disconnect();
+                    return { success: false, error: "User declined to continue with a single SSH session" };
+                }
+            }
+        } catch (err: unknown) {
+            const errorMessage = err instanceof Error ? err.message : String(err);
+            return { success: false, error: errorMessage };
+        }
     });
 
     ipcMain.on("ssh:stdin", (evt, data: string) => {
@@ -38,5 +67,11 @@ export function registerIPC() {
             title: err.name,
             message: err?.message || 'Unknown error',
         })
+    })
+
+    ipcMain.handle("ssh:fetchPrompt", async (evt) => {
+        console.log('finding prompt')
+        const prompt = await configSession?.findPrompt();
+        console.log('prompt: ' + prompt);
     })
 }
