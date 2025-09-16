@@ -65,10 +65,29 @@ export function registerIPC() {
             title: err.name,
             message: err?.message || 'Unknown error',
         })
-    })
+    });
 
-    ipcMain.handle("ssh:fetchPrompt", async (evt) => {
-        const prompt = await configSession?.findPrompt();
-        console.log('prompt: ' + prompt);
-    })
+    ipcMain.handle("ssh:fetchConfig", async (evt, routerType: RouterType) => {
+        if (!configSession) return;
+
+        let config;
+
+        switch (routerType) {
+            case "cisco":
+                try {
+                    await configSession.sendCommand("terminal length 0");
+                    config = await configSession.sendCommand("show running-config");
+                } catch(err) {
+                    console.error(err);
+                }
+                break;
+
+            case "mikrotik":
+                config = "unimplemented";
+                break;
+        }
+
+        // console.log("router config:\n" + config);
+        return config;
+    });
 }

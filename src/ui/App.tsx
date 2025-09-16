@@ -108,7 +108,7 @@ const App: React.FC = () => {
                 connected={connected}
                 connecting={connecting}
             />
-            <button onClick={window.ssh.fetchPrompt}>fetch prompt</button>
+            <button onClick={async () => console.log(await window.ssh.fetchConfig("cisco"))}>fetch config</button>
             <TerminalView
                 ref={terminalViewRef}
                 connected={connected}

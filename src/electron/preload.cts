@@ -29,9 +29,8 @@ contextBridge.exposeInMainWorld("ssh", {
         return () => ipcRenderer.removeListener("ssh:data", cb);
     },
 
-    fetchPrompt: () => {
-        ipcRenderer.invoke("ssh:fetchPrompt");
-    },
+    fetchConfig: (routerType: RouterType) => 
+        ipcRenderer.invoke("ssh:fetchConfig", routerType) as Promise<boolean>,
 });
 
 contextBridge.exposeInMainWorld("dialog", {

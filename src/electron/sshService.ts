@@ -1,6 +1,6 @@
 import {Client, type ClientChannel} from "ssh2";
 import {algorithms} from "./sshAlgorithms.js";
-import { sleep } from "./util.js";
+import { sleep, escapeRegex } from "./util.js";
 
 function stripAnsiEscapeCodes(buffer: string) {
     if (!buffer) return "";
@@ -84,7 +84,7 @@ function stripAnsiEscapeCodes(buffer: string) {
         output = output.replace(regex, "");
     }
 
-    // CODE_NEXT_LINE must substitute with return
+    // codeNextLine must substitute with return
     output = output.replace(codeNextLine, "\n");
 
     // Handle insert line (Aruba / ProCurve) → insert multiple newlines
@@ -106,6 +106,46 @@ function normalizeLinefeeds(input: string): string {
     output = output.replace(/\r/g, '\n');
 
     return output;
+}
+
+function normalizeCmd(command: string): string {
+    command = command.trimEnd();
+    command += '\n';
+    return command;
+}
+
+/**
+ * Strip command_string from output string
+ */
+function stripCommand(command: string, output: string): string {
+
+    // Cisco IOS adds backspaces into output for long commands (i.e. for commands that line wrap)
+    const backspaceChar = "\x08";
+    if (output.indexOf(backspaceChar) != undefined) {
+        output = output.replaceAll(backspaceChar, '');
+    }
+
+    // Juniper has a weird case where the echoed command will be " \n"
+    // i.e. there is an extra space there.
+    const cmd = command.trim();
+    if (output.startsWith(cmd)) {
+        const outputLines = output.split('\n');
+        const newOutput = outputLines.slice(1);
+        return newOutput.join('\n');
+    } else {
+        return output;
+    }
+}
+
+function stripPrompt(prompt: string, output: string) {
+    const responseList = output.split('\n');
+    const lastLine = responseList[-1];
+
+    if (output.includes(prompt)) {
+        return responseList.slice(0, -1).join('\n');
+    } else {
+        return output;
+    }
 }
 
 export class SSHSession {
@@ -225,9 +265,11 @@ export class ConfigSession extends SSHSession {
     protected override handleReceivedData(chunk: Buffer) {
         const str = chunk.toString("utf-8");
         this.readBuffer += str;
+        console.debug('chunk: ' + chunk);
+        console.debug('readBuffer: ' + this.readBuffer);
     }
 
-async findPrompt(delayFactor = 1.0): Promise<string> {
+    async findPrompt(delayFactor = 1.0): Promise<string> {
         let sleepTime = delayFactor * 0.25;
 
         await this.clearBuffer();
@@ -289,8 +331,6 @@ async findPrompt(delayFactor = 1.0): Promise<string> {
                 break;
             }
 
-            console.debug("clearBuffer detects data in the channel");
-
             // Double sleep time each time we detect data
 
             if (backoff) {
@@ -329,18 +369,130 @@ async findPrompt(delayFactor = 1.0): Promise<string> {
         return newData;
     }
 
+    private async readUntilPattern(pattern: string, readTimeout: number): Promise<string> {
+        let output = "";
+        let matchStr = "";
+        let buffer = "";
+        const loopDelay = 0.01;
+        const startTime = Date.now();
+
+        const regex = new RegExp(pattern);
+
+        while ((Date.now() - startTime < readTimeout * 1000) || !readTimeout) {
+            output += await this.readChannel();
+
+            if (regex.test(output)) {
+                let match = output.match(regex);
+                if (!match) {
+                    throw new Error(
+                        `Unable to successfully split output based on pattern:\n` +
+                        `pattern=${regex}\n` +
+                        `output=${JSON.stringify(output)}`
+                    );
+                }
+
+                matchStr = match[0];
+                const index = match.index;
+                if (index) {
+                    output = output.slice(0, index);
+                    buffer = output.slice(index + matchStr.length);
+                }
+
+                output = output + matchStr;
+                return output;
+            }
+            await sleep(loopDelay);
+        }
+
+        throw new Error(`Pattern not detected: ${JSON.stringify(pattern)} in output.`);
+    }
+
+    private async commandEchoRead(cmd: string, readTimeout: number) {
+        let newData: string = await this.readUntilPattern(escapeRegex(cmd), readTimeout);
+
+        console.debug('newData: ' + newData)
+
+        // There can be echoed prompts that haven't been cleared before the cmd echo
+        // this can later mess up the trailing prompt pattern detection. Clear this out.
+
+        const lines = newData.split(cmd);
+        if (lines.length == 2) {
+            // lines[-1] should realistically just be the null string
+            newData = `${cmd}${lines[lines.length - 1]}`;
+        }
+
+        return newData;
+    }
+
     async sendCommand(command: string): Promise<string> {
         return new Promise(async (resolve, reject) => {
 
             if (!this.stream) {
                 reject(new Error("SSH not connected."));
-                return;
             }
 
-            this.stream.write(command.trim() + '\n');
+            const loopDelay = 0.025;
+            const readTimeout = 10.0;
 
-            const data = await this.readChannel();
-            resolve(data);
+            const prompt = await this.findPrompt();
+
+            if (!prompt) {
+                reject(new Error("Unable to fetch cli prompt"));
+            }
+
+            const searchPattern = new RegExp(prompt);
+
+            command = normalizeCmd(command);
+
+            const startTime = Date.now();
+            this.write(command);
+            let newData = "";
+
+            // Verify command echo
+            const cmd = command.trim();
+            if (cmd) {
+                newData = await this.commandEchoRead(cmd, 10);
+            }
+
+            const maxCharts = 2_000_000
+            let output = "";
+
+            let pastReads = [];
+            let firstLineProcessed = false;
+
+            while (Date.now() - startTime < readTimeout * 1000) {
+                if (newData) {
+                    // console.debug('newData: ' + newData);
+                    output += newData;
+                    pastReads.push(newData);
+                    if (pastReads.length > 20) pastReads.shift();
+
+                    if (!firstLineProcessed) {
+                        firstLineProcessed = true;
+                        if (searchPattern.test(output)) break;
+                    } else {
+                        if (output.length <= maxCharts) {
+                            if (searchPattern.test(output)) break;
+                        } else {
+                            let recentData = pastReads.join("");
+                            if (searchPattern.test(recentData)) break;
+                        }
+                    }
+                }
+                await sleep(loopDelay);
+                newData = await this.readChannel();
+            }
+
+            if (!searchPattern.test(output)) {
+                reject(new Error(
+                    `ReadTimeout: Pattern not detected: ${searchPattern} in output.`
+                ));
+            }
+
+            output = stripCommand(command, output);
+            output = stripPrompt(prompt, output);
+
+            resolve(output);
         });
     }
 

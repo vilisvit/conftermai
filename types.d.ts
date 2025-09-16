@@ -9,21 +9,6 @@ type TerminalSize = {
     cols: number;
 }
 
-interface Window {
-    ssh: {
-        connect(cfg: ConnectionConfig, terminalSize: TerminalSize, allowLegacyAlgorithms: boolean): Promise<SSHConnectResult>;
-        send(data: string): void;
-        disconnect(): Promise<boolean>;
-        onData(cb: (chunk: string) => void): () => void;
-        onError(cb: (err: Error) => void): () => void;
-        onClose(cb: () => void): () => void;
-        fetchPrompt(): void;
-    },
-    dialog: {
-        showError(error: Error): void;
-    }
-}
-
 type TerminalViewHandle = {
     pushData(msg: string);
     getLog(): string;
@@ -36,4 +21,21 @@ type LLMChatHandle = {
 type SSHConnectResult = {
     success: boolean;
     error?: string;
+}
+
+type RouterType = "cisco" | "mikrotik";
+
+interface Window {
+    ssh: {
+        connect(cfg: ConnectionConfig, terminalSize: TerminalSize, allowLegacyAlgorithms: boolean): Promise<SSHConnectResult>;
+        send(data: string): void;
+        disconnect(): Promise<boolean>;
+        onData(cb: (chunk: string) => void): () => void;
+        onError(cb: (err: Error) => void): () => void;
+        onClose(cb: () => void): () => void;
+        fetchConfig(routerType: RouterType): Promise<string>;
+    },
+    dialog: {
+        showError(error: Error): void;
+    }
 }
