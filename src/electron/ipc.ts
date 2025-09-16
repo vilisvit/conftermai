@@ -20,8 +20,6 @@ export function registerIPC() {
         session.setOnCloseCallback(() => contents.send("ssh:close"));
         session.setOnErrorCallback(msg => contents.send("ssh:error", msg));
 
-        console.log(payload);
-
         try {
             await session.connect(payload);
             console.log('Main session established');
@@ -70,7 +68,6 @@ export function registerIPC() {
     })
 
     ipcMain.handle("ssh:fetchPrompt", async (evt) => {
-        console.log('finding prompt')
         const prompt = await configSession?.findPrompt();
         console.log('prompt: ' + prompt);
     })

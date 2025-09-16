@@ -33,7 +33,6 @@ const App: React.FC = () => {
         if (connectedRef.current) {
             printIntoTerminal(chunk);
         } else {
-            console.log("appending to buffer: " + chunk);
             buffer.current += chunk;
         }
     }
@@ -74,11 +73,6 @@ const App: React.FC = () => {
             setConnected(true);
         } catch (err: unknown) {
             buffer.current = "";
-            if (err instanceof Error) {
-                console.log("SSH connect failed:", err.message);
-            } else {
-                console.log("SSH connect failed:", err);
-            }
         } finally {
             setConnecting(false);
         }
