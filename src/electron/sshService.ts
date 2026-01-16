@@ -175,7 +175,6 @@ export class SSHSession {
 
         const cfg = connectPayload.cfg;
         const terminalSize = connectPayload.terminalSize;
-        const allowLegacyAlgorithms = connectPayload.allowLegacyAlgorithms;
 
         await this.disconnect();
 
@@ -211,26 +210,29 @@ export class SSHSession {
             });
 
             this.client!.connect({
-                ...cfg,
+                username: cfg.username,
+                password: cfg.password,
+                host: cfg.host,
+                port: cfg.port,
                 tryKeyboard: true,
                 keepaliveInterval: 15_000,
                 keepaliveCountMax: 3,
                 algorithms: {
                     cipher: [
                         ...algorithms.secureCiphers,
-                        ...(allowLegacyAlgorithms ? algorithms.legacyCiphers : []),
+                        ...(cfg.allowLegacyAlgorithms ? algorithms.legacyCiphers : []),
                     ],
                     hmac: [
                         ...algorithms.secureHmacs,
-                        ...(allowLegacyAlgorithms ? algorithms.legacyHmacs : []),
+                        ...(cfg.allowLegacyAlgorithms ? algorithms.legacyHmacs : []),
                     ],
                     kex: [
                         ...algorithms.secureKexAlgorithms,
-                        ...(allowLegacyAlgorithms ? algorithms.legacyKexAlgorithms : []),
+                        ...(cfg.allowLegacyAlgorithms ? algorithms.legacyKexAlgorithms : []),
                     ],
                     serverHostKey: [
                         ...algorithms.secureServerHostKey,
-                        ...(allowLegacyAlgorithms ? algorithms.legacyServerHostKey : []),
+                        ...(cfg.allowLegacyAlgorithms ? algorithms.legacyServerHostKey : []),
                     ]
                 }
 
@@ -301,7 +303,7 @@ export class ConfigSession extends SSHSession {
         }
 
         // If multiple lines in the output, take the last line
-        let lines = prompt.split(/\r?\n/);
+        const lines = prompt.split(/\r?\n/);
         prompt = lines[lines.length - 1].trim();
 
         await this.clearBuffer();
@@ -382,7 +384,7 @@ export class ConfigSession extends SSHSession {
             output += await this.readChannel();
 
             if (regex.test(output)) {
-                let match = output.match(regex);
+                const match = output.match(regex);
                 if (!match) {
                     throw new Error(
                         `Unable to successfully split output based on pattern:\n` +
@@ -457,7 +459,7 @@ export class ConfigSession extends SSHSession {
             const maxCharts = 2_000_000
             let output = "";
 
-            let pastReads = [];
+            const pastReads = [];
             let firstLineProcessed = false;
 
             while (Date.now() - startTime < readTimeout * 1000) {
@@ -474,7 +476,7 @@ export class ConfigSession extends SSHSession {
                         if (output.length <= maxCharts) {
                             if (searchPattern.test(output)) break;
                         } else {
-                            let recentData = pastReads.join("");
+                            const recentData = pastReads.join("");
                             if (searchPattern.test(recentData)) break;
                         }
                     }

@@ -3,7 +3,6 @@ import React, {useEffect, useState, useRef} from "react";
 import TerminalView from "./components/TerminalView.tsx";
 import LLMChat from "./components/LLMChat.tsx";
 import ConnectionOptions from "./components/ConnectionOptions.tsx";
-import type {ConnectConfig} from "ssh2";
 
 const App: React.FC = () => {
     const [connected, setConnected] = useState(false);
@@ -38,9 +37,9 @@ const App: React.FC = () => {
     }
 
     useEffect(() => {
-        const unsubscribeOnData = window.ssh.onData(onDataHandler);
-        const unsubscribeOnClose = window.ssh.onClose(() => setConnected(false));
-        const unsubscribeOnErr = window.ssh.onError((err) => {
+        const unsubscribeOnData = window.electronAPI.onData(onDataHandler);
+        const unsubscribeOnClose = window.electronAPI.onClose(() => setConnected(false));
+        const unsubscribeOnErr = window.electronAPI.onError((err) => {
             if (err.message.includes("EHOSTUNREACH")) {
                 const host = err.message.split("EHOSTUNREACH")[1].trim();
                 err.message = `Host ${host} is unreachable`
@@ -64,7 +63,7 @@ const App: React.FC = () => {
     const connect = async (cfg: ConnectConfig, size: TerminalSize, allowLegacyAlgorithms: boolean) => {
         setConnecting(true);
         try {
-            const result = await window.ssh.connect(cfg, size, allowLegacyAlgorithms);
+            const result = await window.electronAPI.connect(cfg, size, allowLegacyAlgorithms);
 
             if (!result.success) {
                 throw new Error(result.error);
@@ -80,7 +79,7 @@ const App: React.FC = () => {
 
 
     const disconnect = async () => {
-        window.ssh.disconnect().then(() => {
+        window.electronAPI.disconnect().then(() => {
             setConnected(false);
         });
     };
@@ -89,10 +88,10 @@ const App: React.FC = () => {
 
         const sharpIndex = data.indexOf('#')
         if (sharpIndex != -1) {
-            window.ssh.send(data.slice(0, sharpIndex));
+            window.electronAPI.send(data.slice(0, sharpIndex));
             llmChatRef.current?.focusInputField(data.slice(sharpIndex + 1));
         } else {
-            window.ssh.send(data);
+            window.electronAPI.send(data);
         }
 
     }
@@ -108,7 +107,7 @@ const App: React.FC = () => {
                 connected={connected}
                 connecting={connecting}
             />
-            <button onClick={async () => console.log(await window.ssh.fetchConfig("cisco"))}>fetch config</button>
+            <button onClick={async () => console.log(await window.electronAPI.fetchConfig("cisco"))}>fetch config</button>
             <TerminalView
                 ref={terminalViewRef}
                 connected={connected}

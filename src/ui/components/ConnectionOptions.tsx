@@ -1,12 +1,11 @@
 import React, {useRef, useState} from "react";
 import './ConnectionOptions.css'
-import type {ConnectConfig} from "ssh2";
 import {Button, Switch} from "@mui/material";
 
 type ConnectionOptionsProps = {
     connected: boolean;
     connecting: boolean;
-    connect: (cfg: ConnectConfig, allowLegacyAlgorithms: boolean) => void;
+    connect: (cfg: ConnectionConfig) => void;
     disconnect: () => void;
 };
 
@@ -55,14 +54,14 @@ const ConnectionOptions: React.FC<ConnectionOptionsProps> = ({connected, connect
             </div>
             <Button variant={"contained"} disabled={connecting} className={"connectButton"}
                     onClick={() => (connected ? disconnect() : connect(
-                {
-                    host: hostRef.current!.value || '',
-                    username: userRef.current!.value || '',
-                    password: passRef.current!.value || '',
-                    port: parseInt(portRef.current!.value) || 22,
-                },
-                allowLegacyAlgorithms
-            ))}>
+                        {
+                            host: hostRef.current!.value || '',
+                            username: userRef.current!.value || '',
+                            password: passRef.current!.value || '',
+                            port: parseInt(portRef.current!.value) || 22,
+                            allowLegacyAlgorithms
+                        }
+                    ))}>
                 {connecting ? "Connecting..." : (connected ? "Disconnect" : "Connect")}
             </Button>
         </div>

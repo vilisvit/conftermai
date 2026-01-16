@@ -67,7 +67,7 @@ export function registerIPC() {
         })
     });
 
-    ipcMain.handle("ssh:fetchConfig", async (evt, routerType: RouterType) => {
+    ipcMain.handle("ssh:fetchConfig", async (evt, routerType: DeviceVendor) => {
         if (!configSession) return;
 
         let config;
