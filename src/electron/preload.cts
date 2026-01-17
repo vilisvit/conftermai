@@ -9,10 +9,11 @@ contextBridge.exposeInMainWorld("ssh", {
 
     selectDevice: (contextDeviceId: number, currentTerminalBuffer: IBufferNamespace) => ipcRenderer.invoke("selectDevice", {contextDeviceId, currentTerminalBuffer}),
 
-    loadChatHistory: () => ipcRenderer.invoke("loadChatHistory"),
+    loadChat: () => ipcRenderer.invoke("loadChat"),
+    selectLanguageModel: (languageModel: LanguageModel) => ipcRenderer.send("selectLanguageModel", {languageModel}),
     sendMessage: (message: string) => ipcRenderer.send("sendMessage", {message}),
-    onMessage: (cb: (message: ChatMessage) => void) => {
-        const handler = (_: any, message: ChatMessage) => cb(message);
+    onMessage: (cb: (message: ChatMessageDto) => void) => {
+        const handler = (_: any, message: ChatMessageDto) => cb(message);
         ipcRenderer.on("aiMessage", handler);
         return () => ipcRenderer.removeListener("aiMessage", handler);
     },
@@ -21,10 +22,13 @@ contextBridge.exposeInMainWorld("ssh", {
 
     getContextDevicesList: () => ipcRenderer.invoke("getContextDevicesList"),
 
-    createDevice: (deviceProfile: DeviceProfile) => ipcRenderer.invoke("createDevice", {deviceProfile}),
+    createDevice: (deviceProfile: DeviceProfileDto) => ipcRenderer.invoke("createDevice", {deviceProfile}),
 
     connectToContextDevice: (contextDeviceId: number, terminalSize: TerminalSize) => ipcRenderer.invoke("connectToContextDevice", {contextDeviceId, terminalSize}),
-    createAndConnect: (deviceProfile: DeviceProfile, terminalSize: TerminalSize) => ipcRenderer.invoke("createAndConnect", {deviceProfile, terminalSize}),
+    createAndConnect: (deviceProfile: DeviceProfileDto, terminalSize: TerminalSize) => ipcRenderer.invoke("createAndConnect", {
+        deviceProfile,
+        terminalSize
+    }),
     attachDeviceProfiles: (deviceProfileIdList: Array<number>) => ipcRenderer.invoke("attachDeviceProfiles", {deviceProfileIdList}),
     attachAndConnect: (deviceProfileIdList: Array<number>, terminalSize: TerminalSize) => ipcRenderer.invoke("attachAndConnect", {deviceProfileIdList, terminalSize}),
 

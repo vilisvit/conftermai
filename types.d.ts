@@ -34,51 +34,58 @@ type SSHConnectResult = {
 
 type DeviceVendor = "cisco" | "mikrotik";
 
+type LanguageModel = "gemini-2"
+
 type ContextOverview = {
-    id: number;
-    aiOverview: boolean;
-    attachedDeviceCount: number;
+    id: string;
     name: string;
+    aiOverview: string;
+    attachedDeviceCount: number;
 }
 
-type CommandsSet = {
-    commandSetId: number;
-    contextDeviceId: number;
+type CommandsSetDto = {
+    id: string;
+    contextDeviceId: string;
     text: string;
     isAccepted: boolean;
 }
 
-type ChatMessage = {
-    id: number;
+type ChatDto = {
+    languageModel: LanguageModel;
+    history: Array<ChatMessageDto>
+}
+
+type ChatMessageDto = {
+    id: string;
     type: "userMessage";
     text: string;
 } | {
-    id: number;
-    type: "chatMessage";
+    id: string;
+    type: "LLMMessage";
     text: string;
-    solution: Array<CommandsSet>;
+    solution: Array<CommandsSetDto>;
 }
 
-type ContextDevice = {
-    id: number;
-    device: Device;
+type ContextDeviceDto = {
+    id: string;
+    device: DeviceProfileDto;
     isConnected: boolean;
 }
 
-type DeviceProfile = {
-    id: number;
+type DeviceProfileDto = {
+    id: string;
     name: string;
     vendor: DeviceVendor;
     connectionConfig: ConnectionConfig;
 }
 
 type CreateAndConnectResponse = {
-    contextDevice: ContextDevice;
+    contextDevice: ContextDeviceDto;
     sshConnectResultPromise: Promise<SSHConnectResult>;
 }
 
 type AttachAndConnectResponse = {
-    contextDevice: ContextDevice;
+    contextDevice: ContextDeviceDto;
     sshConnectResultPromise: Promise<SSHConnectResult>;
 }
 
@@ -88,37 +95,38 @@ interface Window {
         getContextList(): Promise<Array<ContextOverview>>;
 
         createContext(contextName: string): Promise<ContextOverview>;
-        openContext(contextId: number): Promise<ContextOverview>;
-        deleteContext(contextId: number): void;
+        openContext(contextId: string): Promise<ContextOverview>;
+        deleteContext(contextId: string): void;
 
-        selectDevice(contextDeviceId: number, currentTerminalBuffer: IBufferNamespace): Promise<IBufferNamespace>; // returns buffer of selected device terminal
+        selectDevice(contextDeviceId: string, currentTerminalBuffer: IBufferNamespace): Promise<IBufferNamespace>; // returns buffer of selected device terminal
 
-        loadChatHistory(): Promise<Array<ChatMessage>>;
+        loadChat(): Promise<ChatDto>;
+        selectLanguageModel(languageModel: LanguageModel): void;
         sendMessage(message: string): void;
-        onMessage(cb: (message: ChatMessage) => void): () => void;
+        onMessage(cb: (message: ChatMessageDto) => void): () => void;
 
-        getDeviceProfilesList(): Promise<Array<DeviceProfile>>;
+        getDeviceProfilesList(): Promise<Array<DeviceProfileDto>>;
 
-        getContextDevicesList(): Promise<Array<ContextDevice>>;
+        getContextDevicesList(): Promise<Array<ContextDeviceDto>>;
 
         // adds DeviceProfile to profiles db and attaches device to context creating ContextDevice instance
-        createDevice(deviceProfile: DeviceProfile): Promise<ContextDevice>;
+        createDevice(deviceProfile: DeviceProfileDto): Promise<ContextDeviceDto>;
 
-        connectToContextDevice(contextDeviceId: number, terminalSize: TerminalSize): Promise<SSHConnectResult>;
-        createAndConnect(deviceProfile: DeviceProfile, terminalSize: TerminalSize): Promise<CreateAndConnectResponse>;
-        attachDeviceProfiles(deviceProfileIdList: Array<number>): Promise<ContextDevice>;
+        connectToContextDevice(contextDeviceId: string, terminalSize: TerminalSize): Promise<SSHConnectResult>;
+        createAndConnect(deviceProfile: DeviceProfileDto, terminalSize: TerminalSize): Promise<CreateAndConnectResponse>;
+        attachDeviceProfiles(deviceProfileIdList: Array<number>): Promise<ContextDeviceDto>;
         attachAndConnect(deviceProfileIdList: Array<number>, terminalSize: TerminalSize): Promise<AttachAndConnectResponse>;
 
-        detachDevice(contextDeviceId: number): void; // includes disconnecting
-        detachAndDelete(contextDeviceId: number): void;
+        detachDevice(contextDeviceId: string): void; // includes disconnecting
+        detachAndDelete(contextDeviceId: string): void;
 
-        getSolution(chatMessageId: number): Array<CommandsSet>;
+        getSolution(chatMessageId: string): Array<CommandsSetDto>;
 
-        acceptCommandSet(commandSetId: number): Promise<CommandsSet>;
+        acceptCommandSet(commandSetId: string): Promise<CommandsSetDto>;
 
         sendDataToTerminal(data: string): void;
 
-        disconnectDevice(contextDeviceId: number): void;
+        disconnectDevice(contextDeviceId: string): void;
 
         // when terminal is not active data are being silently appending to device's buffer
         // but for active one they are immediately sent to frontend to not send entire content every time and so reduce latency on ipc
