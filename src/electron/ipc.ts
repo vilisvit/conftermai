@@ -1,93 +1,123 @@
-import {dialog, ipcMain} from "electron";
-import {ConfigSession, SSHSession} from "./sshService.js";
+import {ipcMain} from "electron";
+import {ContextHandler} from "./contextHandler/contextHandler.js";
+import {RequestHandler} from "./requestHandler.js";
 
-let session: SSHSession | null = null;
-let configSession: ConfigSession | null = null;
+const contextHandler = new ContextHandler();
 
 export function registerIPC() {
-    ipcMain.handle("ssh:connect", async (evt, payload: ConnectPayload): Promise<SSHConnectResult> => {
-        const contents = evt.sender;
+    ipcMain.handle("getContextList", async () => {
+        return contextHandler.getContextList();
+    });
 
-        session = new SSHSession();
-        configSession = new ConfigSession();
+    ipcMain.handle("openContext", async (_, args: { contextId: string }) => {
+        return contextHandler.openContext(args.contextId);
+    });
 
-        contents.once("destroyed", () => {
-            session?.disconnect().catch(() => {
-            });
+    ipcMain.handle("createContext", async (_, args: { contextName: string }) => {
+        return contextHandler.createContext(args.contextName).getOverviewDto();
+    });
+
+    ipcMain.on("closeCurrentContext", async () => {
+        return contextHandler.closeCurrentContext();
+    });
+
+    ipcMain.handle("deleteContext", async (_, args: { contextId: string }) => {
+        return contextHandler.deleteContext(args.contextId);
+    });
+
+    ipcMain.handle("selectDevice", async (_, args: {
+        contextDeviceId: string,
+        currentTerminalBuffer: IBufferNamespace | null
+    }) => {
+        return contextHandler.selectDevice(args.contextDeviceId, args.currentTerminalBuffer);
+    });
+
+    ipcMain.handle("loadChat", async () => {
+        return contextHandler.getChat().toDto();
+    });
+
+    ipcMain.on("selectLanguageModel", async (_, args: { languageModel: LanguageModel }) => {
+        contextHandler.selectLanguageModel(args.languageModel);
+    });
+
+    ipcMain.on("sendMessage", async (_, args: { message: string }) => {
+        contextHandler.sendMessage(args.message);
+    });
+
+    ipcMain.handle("getDeviceProfilesList", async () => {
+        return contextHandler.getDeviceProfiles().map(profile => profile.toDto());
+    });
+
+    ipcMain.handle("getContextDevicesList", async () => {
+        return contextHandler.getContextDevices().map(contextDevice => contextDevice.toDto());
+    });
+
+    ipcMain.handle("createDevice", async (_, args: { deviceProfileDto: DeviceProfileDto }) => {
+        return contextHandler.createDeviceFromDto(args.deviceProfileDto).toDto();
+    });
+
+    ipcMain.on("connectToContextDevice", async (_, args: { contextDeviceId: string, terminalSize: TerminalSize }) => {
+        contextHandler.connectToContextDevice(args.contextDeviceId, args.terminalSize).then((connectionResult) => {
+            RequestHandler.getInstance().sendDeviceConnectionResult(args.contextDeviceId, connectionResult);
+        }).catch(e => {
+            RequestHandler.getInstance().sendError(e);
         });
-
-        session.setOnDataCallback(chunk => contents.send("ssh:data", chunk));
-        session.setOnCloseCallback(() => contents.send("ssh:close"));
-        session.setOnErrorCallback(msg => contents.send("ssh:error", msg));
-
-        try {
-            await session.connect(payload);
-            console.log('Main session established');
-
-            try {
-                await configSession.connect(payload);
-                console.log('Config session established');
-                return { success: true };
-            } catch {
-                const choice = dialog.showMessageBoxSync({
-                    type: 'warning',
-                    title: 'SSH Session Limit',
-                    message: 'This app requires two parallel SSH sessions.\n\nIt looks like a device only allows one session or other users are connected.\n\nDo you want to continue with a single session? (Some features might be unavailable.)',
-                    buttons: ['Yes', 'No'],
-                    defaultId: 1,
-                    cancelId: 1,
-                });
-
-                if (choice === 0) {
-                    return { success: true };
-                } else {
-                    await session?.disconnect();
-                    return { success: false, error: "User declined to continue with a single SSH session" };
-                }
-            }
-        } catch (err: unknown) {
-            const errorMessage = err instanceof Error ? err.message : String(err);
-            return { success: false, error: errorMessage };
-        }
     });
 
-    ipcMain.on("ssh:stdin", (evt, data: string) => {
-        session?.write(data);
+    ipcMain.handle("createAndConnect", async (_, args: {
+        deviceProfile: DeviceProfileDto,
+        terminalSize: TerminalSize
+    }): Promise<ContextDeviceDto> => {
+        const device = contextHandler.createDeviceFromDto(args.deviceProfile);
+        contextHandler.connectToContextDevice(device.getId(), args.terminalSize).then((connectionResult) => {
+            RequestHandler.getInstance().sendDeviceConnectionResult(device.getId(), connectionResult);
+        }).catch(e => {
+            RequestHandler.getInstance().sendError(e);
+        });
+        return device.toDto();
     });
 
-    ipcMain.handle("ssh:disconnect", async () => {
-        session?.disconnect();
+    ipcMain.handle("attachDevices", async (_, args: {
+        deviceProfileIdList: Array<string>
+    }): Promise<Array<ContextDeviceDto>> => {
+        return contextHandler.attachDevices(args.deviceProfileIdList).map(contextDevice => contextDevice.toDto());
     });
 
-    ipcMain.on("show-error-box", (evt, err: Error) => {
-        dialog.showMessageBoxSync({
-            type: 'error',
-            title: err.name,
-            message: err?.message || 'Unknown error',
-        })
-    });
-
-    ipcMain.handle("ssh:fetchConfig", async (evt, routerType: DeviceVendor) => {
-        if (!configSession) return;
-
-        let config;
-
-        switch (routerType) {
-            case "cisco":
-                try {
-                    await configSession.sendCommand("terminal length 0");
-                    config = await configSession.sendCommand("show running-config");
-                } catch(err) {
-                    console.error(err);
-                }
-                break;
-
-            case "mikrotik":
-                config = "unimplemented";
-                break;
+    ipcMain.handle("attachAndConnectDevices", async (_, args: {
+        deviceProfileIdList: Array<string>,
+        terminalSize: TerminalSize
+    }): Promise<Array<ContextDeviceDto>> => {
+        const results = contextHandler.attachDevicesAndConnect(args.deviceProfileIdList, args.terminalSize);
+        const deviceDtos: Array<ContextDeviceDto> = []
+        for (const result of results) {
+            deviceDtos.push(result.contextDevice.toDto());
+            result.connectionResultPromise.then((connectionResult) => {
+                RequestHandler.getInstance().sendDeviceConnectionResult(result.contextDevice.getId(), connectionResult);
+            }).catch(e => {
+                RequestHandler.getInstance().sendError(e);
+            })
         }
 
-        // console.log("router config:\n" + config);
-        return config;
+        return deviceDtos;
+    });
+
+    ipcMain.on("detachDevice", async (_, args: { contextDeviceId: string }) => {
+        return contextHandler.detachDevice(args.contextDeviceId);
+    });
+
+    ipcMain.on("detachAndDeleteDevice", async (_, args: { contextDeviceId: string }) => {
+        return contextHandler.detachAndDeleteDevice(args.contextDeviceId);
+    });
+
+    ipcMain.handle("getSolution", async (_, args: { chatMessageId: string }) => {
+        return contextHandler.getSolution(args.chatMessageId).toDto();
+    });
+
+    ipcMain.handle("acceptCommandSet", async (_, args: { chatMessageId: string, commandSetId: string }) => {
+        return contextHandler.acceptCommandSet(args.chatMessageId, args.commandSetId).toDto();
+    });
+
+    ipcMain.on("sendDataToTerminal", async (_, args: { data: string }) => {
+        contextHandler.sendDataToTerminal(args.data);
     });
 }

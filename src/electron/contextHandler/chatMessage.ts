@@ -11,6 +11,10 @@ export abstract class ChatMessage {
     }
 
     public abstract toDto(): ChatMessageDto;
+
+    public getId() {
+        return this.id;
+    }
 }
 
 export class UserMessage extends ChatMessage {
@@ -42,5 +46,9 @@ export class LLMMessage extends ChatMessage {
             text: this.text,
             solution: this.solution.toDto()
         }
+    }
+
+    public getSolution() {
+        return this.solution;
     }
 }

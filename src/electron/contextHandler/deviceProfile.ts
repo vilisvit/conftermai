@@ -13,6 +13,14 @@ export class DeviceProfile {
         this.connectionConfig = connectionConfig;
     }
 
+    public static fromDto(deviceProfileDto: DeviceProfileDto) {
+        return new DeviceProfile(deviceProfileDto.name, deviceProfileDto.vendor, deviceProfileDto.connectionConfig);
+    }
+
+    public getId(): string {
+        return this.id;
+    }
+
     public toDto(): DeviceProfileDto {
         return {
             id: this.id,

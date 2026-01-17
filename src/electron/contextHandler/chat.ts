@@ -1,5 +1,8 @@
 import {ChatMessage, UserMessage} from "./chatMessage.js";
 
+export class ChatError extends Error {
+}
+
 export class Chat {
     private languageModel: LanguageModel;
     private history: Array<ChatMessage>;
@@ -17,10 +20,22 @@ export class Chat {
         // TODO
     }
 
+    public getMessageById(id: string): ChatMessage {
+        const message = this.history.find(message => message.getId() === id);
+        if (!message) {
+            throw new ChatError(`Message not found`);
+        }
+        return message;
+    }
+
     public toDto(): ChatDto {
         return {
             languageModel: this.languageModel,
             history: this.history.map((chatMessage) => chatMessage.toDto()),
         }
+    }
+
+    public setLanguageModel(languageModel: LanguageModel) {
+        this.languageModel = languageModel;
     }
 }

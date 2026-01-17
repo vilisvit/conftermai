@@ -1,13 +1,17 @@
 import {contextBridge, ipcRenderer} from "electron";
 
-contextBridge.exposeInMainWorld("ssh", {
+contextBridge.exposeInMainWorld("electronAPI", {
     getContextList: () => ipcRenderer.invoke("getContextList"),
 
+    openContext: (contextId: string) => ipcRenderer.invoke("openContext", {contextId}),
     createContext: (contextName: string) => ipcRenderer.invoke("createContext", {contextName}),
-    openContext: (contextId: number) => ipcRenderer.invoke("openContext", {contextId}),
-    deleteContext: (contextId: number) => ipcRenderer.invoke("deleteContext", {contextId}),
+    closeCurrentContext: () => ipcRenderer.send("closeCurrentContext"),
+    deleteContext: (contextId: string) => ipcRenderer.invoke("deleteContext", {contextId}),
 
-    selectDevice: (contextDeviceId: number, currentTerminalBuffer: IBufferNamespace) => ipcRenderer.invoke("selectDevice", {contextDeviceId, currentTerminalBuffer}),
+    selectDevice: (contextDeviceId: string, currentTerminalBuffer: IBufferNamespace | null) => ipcRenderer.invoke("selectDevice", {
+        contextDeviceId,
+        currentTerminalBuffer
+    }),
 
     loadChat: () => ipcRenderer.invoke("loadChat"),
     selectLanguageModel: (languageModel: LanguageModel) => ipcRenderer.send("selectLanguageModel", {languageModel}),
@@ -22,31 +26,43 @@ contextBridge.exposeInMainWorld("ssh", {
 
     getContextDevicesList: () => ipcRenderer.invoke("getContextDevicesList"),
 
-    createDevice: (deviceProfile: DeviceProfileDto) => ipcRenderer.invoke("createDevice", {deviceProfile}),
+    createDevice: (deviceProfile: DeviceProfileDto) => ipcRenderer.invoke("createDevice", {deviceProfile}), // includes selecting
 
-    connectToContextDevice: (contextDeviceId: number, terminalSize: TerminalSize) => ipcRenderer.invoke("connectToContextDevice", {contextDeviceId, terminalSize}),
+    connectToContextDevice: (contextDeviceId: string, terminalSize: TerminalSize) => ipcRenderer.send("connectToContextDevice", {
+        contextDeviceId,
+        terminalSize
+    }),
     createAndConnect: (deviceProfile: DeviceProfileDto, terminalSize: TerminalSize) => ipcRenderer.invoke("createAndConnect", {
         deviceProfile,
         terminalSize
     }),
-    attachDeviceProfiles: (deviceProfileIdList: Array<number>) => ipcRenderer.invoke("attachDeviceProfiles", {deviceProfileIdList}),
-    attachAndConnect: (deviceProfileIdList: Array<number>, terminalSize: TerminalSize) => ipcRenderer.invoke("attachAndConnect", {deviceProfileIdList, terminalSize}),
+    attachDevices: (deviceProfileIdList: Array<string>) => ipcRenderer.invoke("attachDevices", {deviceProfileIdList}),
+    attachAndConnectDevices: (deviceProfileIdList: Array<string>, terminalSize: TerminalSize) => ipcRenderer.invoke("attachAndConnectDevices", {
+        deviceProfileIdList,
+        terminalSize
+    }),
 
-    detachDevice: (contextDeviceId: number) => ipcRenderer.send("detachDevice", {contextDeviceId}),
-    detachAndDelete: (contextDeviceId: number) => ipcRenderer.send("detachAndDelete", {contextDeviceId}),
+    onDeviceConnectionResult: (cb: (connectionResult: SSHConnectResult) => void) => {
+        const handler = (_: any, connectionResult: SSHConnectResult) => cb(connectionResult);
+        ipcRenderer.on("deviceConnectionResult", handler);
+        return () => ipcRenderer.removeListener("deviceConnectionResult", handler);
+    },
 
-    getSolution: (chatMessageId: number) => ipcRenderer.invoke("getSolution", {chatMessageId}),
+    detachDevice: (contextDeviceId: string) => ipcRenderer.send("detachDevice", {contextDeviceId}),
+    detachAndDeleteDevice: (contextDeviceId: string) => ipcRenderer.send("detachAndDeleteDevice", {contextDeviceId}),
 
-    acceptCommandSet: (commandSetId: number) => ipcRenderer.invoke("acceptCommandSet", {commandSetId}),
+    getSolution: (chatMessageId: string) => ipcRenderer.invoke("getSolution", {chatMessageId}),
+
+    acceptCommandSet: (commandSetId: string) => ipcRenderer.invoke("acceptCommandSet", {commandSetId}),
 
     sendDataToTerminal: (data: string) => ipcRenderer.send("sendDataToTerminal", {data}),
 
-    disconnectDevice: (contextDeviceId: number)  => ipcRenderer.send("disconnectDevice", {contextDeviceId}),
+    disconnectDevice: (contextDeviceId: string) => ipcRenderer.send("disconnectDevice", {contextDeviceId}),
 
     onNewDataInTerminal: (cb: (chunk: string) => void)=> {
         const handler = (_: any, chunk: string) => cb(chunk);
-        ipcRenderer.on("selectedDeviceData", handler);
-        return () => ipcRenderer.removeListener("selectedDeviceData", handler);
+        ipcRenderer.on("dataFromSelectedDevice", handler);
+        return () => ipcRenderer.removeListener("dataFromSelectedDevice", handler);
     },
 
     // connect: (cfg: ConnectConfig, terminalSize: TerminalSize, allowLegacyAlgorithms: boolean) => ipcRenderer.invoke("ssh:connect", {

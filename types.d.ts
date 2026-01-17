@@ -36,7 +36,7 @@ type DeviceVendor = "cisco" | "mikrotik";
 
 type LanguageModel = "gemini-2"
 
-type ContextOverview = {
+type ContextOverviewDto = {
     id: string;
     name: string;
     aiOverview: string;
@@ -79,11 +79,6 @@ type DeviceProfileDto = {
     connectionConfig: ConnectionConfig;
 }
 
-type CreateAndConnectResponse = {
-    contextDevice: ContextDeviceDto;
-    sshConnectResultPromise: Promise<SSHConnectResult>;
-}
-
 type AttachAndConnectResponse = {
     contextDevice: ContextDeviceDto;
     sshConnectResultPromise: Promise<SSHConnectResult>;
@@ -92,13 +87,14 @@ type AttachAndConnectResponse = {
 
 interface Window {
     electronAPI: {
-        getContextList(): Promise<Array<ContextOverview>>;
+        getContextList(): Promise<Array<ContextOverviewDto>>;
 
-        createContext(contextName: string): Promise<ContextOverview>;
-        openContext(contextId: string): Promise<ContextOverview>;
+        openContext(contextId: string): Promise<ContextOverviewDto>;
+        createContext(contextName: string): Promise<ContextOverviewDto>; // includes opening
+        closeCurrentContext(): void;
         deleteContext(contextId: string): void;
 
-        selectDevice(contextDeviceId: string, currentTerminalBuffer: IBufferNamespace): Promise<IBufferNamespace>; // returns buffer of selected device terminal
+        selectDevice(contextDeviceId: string, currentTerminalBuffer: IBufferNamespace | null): Promise<IBufferNamespace | null>; // returns buffer of selected device terminal
 
         loadChat(): Promise<ChatDto>;
         selectLanguageModel(languageModel: LanguageModel): void;
@@ -112,13 +108,15 @@ interface Window {
         // adds DeviceProfile to profiles db and attaches device to context creating ContextDevice instance
         createDevice(deviceProfile: DeviceProfileDto): Promise<ContextDeviceDto>;
 
-        connectToContextDevice(contextDeviceId: string, terminalSize: TerminalSize): Promise<SSHConnectResult>;
-        createAndConnect(deviceProfile: DeviceProfileDto, terminalSize: TerminalSize): Promise<CreateAndConnectResponse>;
-        attachDeviceProfiles(deviceProfileIdList: Array<number>): Promise<ContextDeviceDto>;
-        attachAndConnect(deviceProfileIdList: Array<number>, terminalSize: TerminalSize): Promise<AttachAndConnectResponse>;
+        connectToContextDevice(contextDeviceId: string, terminalSize: TerminalSize): void;
+        createAndConnect(deviceProfile: DeviceProfileDto, terminalSize: TerminalSize): Promise<ContextDeviceDto>;
+        attachDevices(deviceProfileIdList: Array<string>): Promise<Array<ContextDeviceDto>>;
+        attachAndConnectDevices(deviceProfileIdList: Array<string>, terminalSize: TerminalSize): Promise<Array<ContextDeviceDto>>;
+
+        onDeviceConnectionResult(cb: (connectionResult: SSHConnectResult) => void): () => void;
 
         detachDevice(contextDeviceId: string): void; // includes disconnecting
-        detachAndDelete(contextDeviceId: string): void;
+        detachAndDeleteDevice(contextDeviceId: string): void;
 
         getSolution(chatMessageId: string): Array<CommandsSetDto>;
 
