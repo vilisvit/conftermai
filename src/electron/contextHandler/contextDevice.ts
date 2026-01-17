@@ -7,13 +7,14 @@ export class ContextDevice {
     private readonly id: string;
     private deviceProfile: DeviceProfile;
     private isConnected: boolean;
-    private terminalBuffer: IBufferNamespace | null = null;
+    private log: string;
     private context: Context;
 
     public constructor(deviceProfile: DeviceProfile, context: Context) {
         this.id = randomUUID();
         this.deviceProfile = deviceProfile;
         this.isConnected = false;
+        this.log = "Connected";
         this.context = context;
     }
 
@@ -21,16 +22,12 @@ export class ContextDevice {
         return this.id;
     }
 
+    public getLog(): string {
+        return this.log;
+    }
+
     public getDeviceProfile(): DeviceProfile {
         return this.deviceProfile;
-    }
-
-    public setTerminalBuffer(terminalBuffer: IBufferNamespace | null) {
-        this.terminalBuffer = terminalBuffer;
-    }
-
-    public getTerminalBuffer(): IBufferNamespace | null {
-        return this.terminalBuffer;
     }
 
     public toDto(): ContextDeviceDto {
@@ -49,11 +46,14 @@ export class ContextDevice {
         // TODO
     }
 
+    public handleTerminalResize(newTerminalSize: TerminalSize) {
+        // TODO
+    }
+
     private handleNewData(data: string): void {
+        this.log += data;
         if (this.context.getCurrentSelectedContextDevice() === this) {
             RequestHandler.getInstance().sendDataFromSelectedDevice(data);
-        } else {
-            this.terminalBuffer.append(data);
         }
     }
 }

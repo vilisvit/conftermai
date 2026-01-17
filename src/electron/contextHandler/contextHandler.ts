@@ -17,13 +17,24 @@ export class ContextHandlerError extends Error {
 }
 
 export class ContextHandler {
+    private static instance: ContextHandler | null = null;
+
     private currentContextId: string | null = null;
     private deviceProfiles: Array<DeviceProfile>;
     private contextList: Array<Context>;
+    private terminalSize: TerminalSize;
 
-    public constructor() {
+    private constructor() {
         this.deviceProfiles = [];
         this.contextList = [];
+        this.terminalSize = {cols: 80, rows: 24};
+    }
+
+    public static getInstance(): ContextHandler {
+        if (ContextHandler.instance === null) {
+            ContextHandler.instance = new ContextHandler();
+        }
+        return ContextHandler.instance;
     }
 
     public getContextList(): Array<Context> {
@@ -55,12 +66,12 @@ export class ContextHandler {
         this.contextList = this.contextList.filter(c => c.getId() !== contextId);
     }
 
-    public selectDevice(contextDeviceId: string, currentTerminalBuffer: IBufferNamespace | null): IBufferNamespace | null {
+    public selectDevice(contextDeviceId: string): ContextDevice {
         const context = this.getCurrentContext();
         if (!context) {
             throw new ContextHandlerError("Context not selected");
         }
-        return context.selectDevice(contextDeviceId, currentTerminalBuffer);
+        return context.selectDevice(contextDeviceId);
     }
 
     public getChat(): Chat {
@@ -99,7 +110,7 @@ export class ContextHandler {
         return context.attachDevice(deviceProfile);
     }
 
-    public async connectToContextDevice(contextDeviceId: string, terminalSize: TerminalSize): Promise<SSHConnectResult> {
+    public async connectToContextDevice(contextDeviceId: string): Promise<SSHConnectResult> {
         const context = this.getCurrentContextOrThrow();
 
         const device = context.getContextDevices().find(device => device.getId() === contextDeviceId);
@@ -107,7 +118,7 @@ export class ContextHandler {
             throw new ContextHandlerError("Device not found");
         }
 
-        return device.connect(terminalSize);
+        return device.connect(this.terminalSize);
     }
 
     public attachDevices(deviceProfileIds: Array<string>) {
@@ -126,7 +137,7 @@ export class ContextHandler {
         return devices;
     }
 
-    public attachDevicesAndConnect(deviceProfileIds: Array<string>, terminalSize: TerminalSize): Array<AttachAndConnectResult> {
+    public attachDevicesAndConnect(deviceProfileIds: Array<string>): Array<AttachAndConnectResult> {
         const context = this.getCurrentContextOrThrow();
         const result: Array<AttachAndConnectResult> = []
 
@@ -138,7 +149,7 @@ export class ContextHandler {
             const contextDevice = context.attachDevice(deviceProfile);
             const perDeviceResult: AttachAndConnectResult = {
                 contextDevice,
-                connectionResultPromise: contextDevice.connect(terminalSize)
+                connectionResultPromise: contextDevice.connect(this.terminalSize)
             }
             result.push(perDeviceResult);
         }
@@ -210,5 +221,19 @@ export class ContextHandler {
             throw new ContextHandlerError("Context not selected");
         }
         return context;
+    }
+
+    public getTerminalSize(): TerminalSize {
+        return this.terminalSize;
+    }
+
+    public setTerminalSize(terminalSize: TerminalSize) {
+        this.terminalSize = terminalSize;
+        const context = this.getCurrentContextOrThrow();
+        const device = context.getCurrentSelectedContextDevice();
+        if (device) {
+            device.handleTerminalResize(terminalSize);
+        }
+        // else not an error because proper resize handling is not required then
     }
 }

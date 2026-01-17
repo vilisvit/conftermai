@@ -1,6 +1,6 @@
 import {Client, type ClientChannel} from "ssh2";
 import {algorithms} from "./sshAlgorithms.js";
-import { sleep, escapeRegex } from "./util.js";
+import {escapeRegex, sleep} from "../util.js";
 
 function stripAnsiEscapeCodes(buffer: string) {
     if (!buffer) return "";

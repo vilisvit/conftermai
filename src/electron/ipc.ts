@@ -2,7 +2,7 @@ import {ipcMain} from "electron";
 import {ContextHandler} from "./contextHandler/contextHandler.js";
 import {RequestHandler} from "./requestHandler.js";
 
-const contextHandler = new ContextHandler();
+const contextHandler = ContextHandler.getInstance();
 
 export function registerIPC() {
     ipcMain.handle("getContextList", async () => {
@@ -25,11 +25,8 @@ export function registerIPC() {
         return contextHandler.deleteContext(args.contextId);
     });
 
-    ipcMain.handle("selectDevice", async (_, args: {
-        contextDeviceId: string,
-        currentTerminalBuffer: IBufferNamespace | null
-    }) => {
-        return contextHandler.selectDevice(args.contextDeviceId, args.currentTerminalBuffer);
+    ipcMain.handle("selectDevice", async (_, args: { contextDeviceId: string }) => {
+        return contextHandler.selectDevice(args.contextDeviceId);
     });
 
     ipcMain.handle("loadChat", async () => {
@@ -56,8 +53,8 @@ export function registerIPC() {
         return contextHandler.createDeviceFromDto(args.deviceProfileDto).toDto();
     });
 
-    ipcMain.on("connectToContextDevice", async (_, args: { contextDeviceId: string, terminalSize: TerminalSize }) => {
-        contextHandler.connectToContextDevice(args.contextDeviceId, args.terminalSize).then((connectionResult) => {
+    ipcMain.on("connectToContextDevice", async (_, args: { contextDeviceId: string }) => {
+        contextHandler.connectToContextDevice(args.contextDeviceId).then((connectionResult) => {
             RequestHandler.getInstance().sendDeviceConnectionResult(args.contextDeviceId, connectionResult);
         }).catch(e => {
             RequestHandler.getInstance().sendError(e);
@@ -65,11 +62,10 @@ export function registerIPC() {
     });
 
     ipcMain.handle("createAndConnect", async (_, args: {
-        deviceProfile: DeviceProfileDto,
-        terminalSize: TerminalSize
+        deviceProfile: DeviceProfileDto
     }): Promise<ContextDeviceDto> => {
         const device = contextHandler.createDeviceFromDto(args.deviceProfile);
-        contextHandler.connectToContextDevice(device.getId(), args.terminalSize).then((connectionResult) => {
+        contextHandler.connectToContextDevice(device.getId()).then((connectionResult) => {
             RequestHandler.getInstance().sendDeviceConnectionResult(device.getId(), connectionResult);
         }).catch(e => {
             RequestHandler.getInstance().sendError(e);
@@ -85,9 +81,8 @@ export function registerIPC() {
 
     ipcMain.handle("attachAndConnectDevices", async (_, args: {
         deviceProfileIdList: Array<string>,
-        terminalSize: TerminalSize
     }): Promise<Array<ContextDeviceDto>> => {
-        const results = contextHandler.attachDevicesAndConnect(args.deviceProfileIdList, args.terminalSize);
+        const results = contextHandler.attachDevicesAndConnect(args.deviceProfileIdList);
         const deviceDtos: Array<ContextDeviceDto> = []
         for (const result of results) {
             deviceDtos.push(result.contextDevice.toDto());
@@ -119,5 +114,9 @@ export function registerIPC() {
 
     ipcMain.on("sendDataToTerminal", async (_, args: { data: string }) => {
         contextHandler.sendDataToTerminal(args.data);
+    });
+
+    ipcMain.on("updateTerminalSize", async (_, args: { terminalSize: TerminalSize }) => {
+        contextHandler.setTerminalSize(args.terminalSize);
     });
 }

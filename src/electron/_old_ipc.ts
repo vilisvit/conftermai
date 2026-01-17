@@ -1,5 +1,5 @@
 import {dialog, ipcMain} from "electron";
-import {ConfigSession, SSHSession} from "./sshService.js";
+import {ConfigSession, SSHSession} from "./ssh/sshService.js";
 
 let session: SSHSession | null = null;
 let configSession: ConfigSession | null = null;

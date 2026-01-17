@@ -1,5 +1,3 @@
-type IBufferNamespace = import('xterm').IBufferNamespace;
-
 type ConnectPayload = {
     cfg: ConnectionConfig;
     terminalSize: TerminalSize;
@@ -94,7 +92,7 @@ interface Window {
         closeCurrentContext(): void;
         deleteContext(contextId: string): void;
 
-        selectDevice(contextDeviceId: string, currentTerminalBuffer: IBufferNamespace | null): Promise<IBufferNamespace | null>; // returns buffer of selected device terminal
+        selectDevice(contextDeviceId: string): ContextDeviceDto;
 
         loadChat(): Promise<ChatDto>;
         selectLanguageModel(languageModel: LanguageModel): void;
@@ -108,10 +106,10 @@ interface Window {
         // adds DeviceProfile to profiles db and attaches device to context creating ContextDevice instance
         createDevice(deviceProfile: DeviceProfileDto): Promise<ContextDeviceDto>;
 
-        connectToContextDevice(contextDeviceId: string, terminalSize: TerminalSize): void;
-        createAndConnect(deviceProfile: DeviceProfileDto, terminalSize: TerminalSize): Promise<ContextDeviceDto>;
+        connectToContextDevice(contextDeviceId: string): void;
+        createAndConnect(deviceProfile: DeviceProfileDto): Promise<ContextDeviceDto>;
         attachDevices(deviceProfileIdList: Array<string>): Promise<Array<ContextDeviceDto>>;
-        attachAndConnectDevices(deviceProfileIdList: Array<string>, terminalSize: TerminalSize): Promise<Array<ContextDeviceDto>>;
+        attachAndConnectDevices(deviceProfileIdList: Array<string>): Promise<Array<ContextDeviceDto>>;
 
         onDeviceConnectionResult(cb: (connectionResult: SSHConnectResult) => void): () => void;
 
@@ -128,7 +126,9 @@ interface Window {
 
         // when terminal is not active data are being silently appending to device's buffer
         // but for active one they are immediately sent to frontend to not send entire content every time and so reduce latency on ipc
-        onNewDataInTerminal(cb: (chunk: string) => void): () => void;
+        onDataFromSelectedDevice(cb: (chunk: string) => void): () => void;
+
+        updateTerminalSize(terminalSize: TerminalSize): void;
 
         onError(cb: (err: Error) => void): () => void;
     },

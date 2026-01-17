@@ -48,17 +48,13 @@ export class Context {
         this.name = newName;
     }
 
-    public selectDevice(contextDeviceId: string, currentTerminalBuffer: IBufferNamespace | null): IBufferNamespace | null {
+    public selectDevice(contextDeviceId: string): ContextDevice {
         const newDevice = this.contextDevices.find(contextDevice => contextDeviceId === contextDevice.getId());
         if (!newDevice) {
             throw new ContextError("Device not found");
         }
-        const oldDevice = this.getCurrentSelectedContextDevice()
-        if (oldDevice) {
-            oldDevice.setTerminalBuffer(currentTerminalBuffer);
-        }
         this.selectedContextDeviceId = contextDeviceId;
-        return newDevice.getTerminalBuffer();
+        return newDevice;
     }
 
     public getOverviewDto(): ContextOverviewDto {
@@ -78,7 +74,7 @@ export class Context {
         if (this.contextDevices.some(contextDevice => contextDevice.getDeviceProfile().getId() === deviceProfile.getId())) {
             throw new ContextError("Device already attached");
         }
-        const device = new ContextDevice(deviceProfile);
+        const device = new ContextDevice(deviceProfile, this);
         this.contextDevices.push(device);
         return device;
     }
