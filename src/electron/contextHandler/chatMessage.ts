@@ -15,6 +15,10 @@ export abstract class ChatMessage {
     public getId() {
         return this.id;
     }
+
+    public getText() {
+        return this.text;
+    }
 }
 
 export class UserMessage extends ChatMessage {

@@ -247,4 +247,18 @@ export class ContextHandler {
         }
         // else not an error because proper resize handling is not required then
     }
+
+    public async fetchDeviceConfig(contextDeviceId: string): Promise<string> {
+        const context = this.getCurrentContextOrThrow();
+        if (!context) {
+            throw new ContextHandlerError("Context not selected");
+        }
+
+        const device = context.getContextDevices().find(device => device.getId() === contextDeviceId);
+        if (!device) {
+            throw new ContextHandlerError("Device not found");
+        }
+
+        return device.fetchConfig();
+    }
 }

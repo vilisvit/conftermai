@@ -24,7 +24,7 @@ export class CommandSet {
             throw new CommandSetError("Command set already accepted");
         }
 
-        const device = this.context.getContextDevices().find(contextDevice => contextDevice.getId() === this.id);
+        const device = this.context.getContextDevices().find(contextDevice => contextDevice.getId() === this.contextDeviceId);
         if (!device) {
             throw new CommandSetError("This command set was offered for a device that does not exist yet");
         }

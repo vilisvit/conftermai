@@ -1,4 +1,5 @@
 import {BrowserWindow} from "electron";
+import {LLMMessage} from "./contextHandler/chatMessage.js";
 
 export class RequestHandlerError extends Error {
 }
@@ -39,6 +40,13 @@ export class RequestHandler {
         this.checkIfBrowserWindowPresented();
 
         this.win?.webContents.postMessage("deviceDisconnected", {id});
+    }
+
+    public sendAiMessage(message: LLMMessage) {
+        this.checkIfBrowserWindowPresented();
+
+        const dto = message.toDto();
+        this.win?.webContents.postMessage("aiMessage", {dto});
     }
 
     public setWindow(win: BrowserWindow) {
