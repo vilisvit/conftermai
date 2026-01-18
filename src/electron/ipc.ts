@@ -1,4 +1,4 @@
-import {ipcMain} from "electron";
+import {dialog, ipcMain} from "electron";
 import {ContextHandler} from "./contextHandler/contextHandler.js";
 import {RequestHandler} from "./requestHandler.js";
 
@@ -9,11 +9,15 @@ export function registerIPC() {
         return contextHandler.getContextList();
     });
 
-    ipcMain.handle("openContext", async (_, args: { contextId: string }) => {
+    ipcMain.handle("openContext", async (_, args: {
+        contextId: string
+    }) => {
         return contextHandler.openContext(args.contextId);
     });
 
-    ipcMain.handle("createContext", async (_, args: { contextName: string }) => {
+    ipcMain.handle("createContext", async (_, args: {
+        contextName: string
+    }) => {
         return contextHandler.createContext(args.contextName).getOverviewDto();
     });
 
@@ -21,11 +25,15 @@ export function registerIPC() {
         return contextHandler.closeCurrentContext();
     });
 
-    ipcMain.handle("deleteContext", async (_, args: { contextId: string }) => {
+    ipcMain.handle("deleteContext", async (_, args: {
+        contextId: string
+    }) => {
         return contextHandler.deleteContext(args.contextId);
     });
 
-    ipcMain.handle("selectDevice", async (_, args: { contextDeviceId: string }) => {
+    ipcMain.handle("selectDevice", async (_, args: {
+        contextDeviceId: string
+    }) => {
         return contextHandler.selectDevice(args.contextDeviceId);
     });
 
@@ -33,11 +41,15 @@ export function registerIPC() {
         return contextHandler.getChat().toDto();
     });
 
-    ipcMain.on("selectLanguageModel", async (_, args: { languageModel: LanguageModel }) => {
+    ipcMain.on("selectLanguageModel", async (_, args: {
+        languageModel: LanguageModel
+    }) => {
         contextHandler.selectLanguageModel(args.languageModel);
     });
 
-    ipcMain.on("sendMessage", async (_, args: { message: string }) => {
+    ipcMain.on("sendMessage", async (_, args: {
+        message: string
+    }) => {
         contextHandler.sendMessage(args.message);
     });
 
@@ -49,16 +61,32 @@ export function registerIPC() {
         return contextHandler.getContextDevices().map(contextDevice => contextDevice.toDto());
     });
 
-    ipcMain.handle("createDevice", async (_, args: { deviceProfileDto: DeviceProfileDto }) => {
+    ipcMain.handle("createDevice", async (_, args: {
+        deviceProfileDto: DeviceProfileDto
+    }) => {
         return contextHandler.createDeviceFromDto(args.deviceProfileDto).toDto();
     });
 
-    ipcMain.on("connectToContextDevice", async (_, args: { contextDeviceId: string }) => {
+    ipcMain.on("connectToContextDevice", async (evt, args: {
+        contextDeviceId: string
+    }) => {
+        const contents = evt.sender;
+
+        contents.once("destroyed", () => {
+            contextHandler.disconnectFromContextDevice(args.contextDeviceId);
+        });
+
         contextHandler.connectToContextDevice(args.contextDeviceId).then((connectionResult) => {
             RequestHandler.getInstance().sendDeviceConnectionResult(args.contextDeviceId, connectionResult);
         }).catch(e => {
             RequestHandler.getInstance().sendError(e);
         });
+    });
+
+    ipcMain.on("disconnectFromDevice", async (_, args: {
+        contextDeviceId: string
+    }) => {
+        return contextHandler.disconnectFromContextDevice(args.contextDeviceId);
     });
 
     ipcMain.handle("createAndConnect", async (_, args: {
@@ -96,27 +124,47 @@ export function registerIPC() {
         return deviceDtos;
     });
 
-    ipcMain.on("detachDevice", async (_, args: { contextDeviceId: string }) => {
+    ipcMain.on("detachDevice", async (_, args: {
+        contextDeviceId: string
+    }) => {
         return contextHandler.detachDevice(args.contextDeviceId);
     });
 
-    ipcMain.on("detachAndDeleteDevice", async (_, args: { contextDeviceId: string }) => {
+    ipcMain.on("detachAndDeleteDevice", async (_, args: {
+        contextDeviceId: string
+    }) => {
         return contextHandler.detachAndDeleteDevice(args.contextDeviceId);
     });
 
-    ipcMain.handle("getSolution", async (_, args: { chatMessageId: string }) => {
+    ipcMain.handle("getSolution", async (_, args: {
+        chatMessageId: string
+    }) => {
         return contextHandler.getSolution(args.chatMessageId).toDto();
     });
 
-    ipcMain.handle("acceptCommandSet", async (_, args: { chatMessageId: string, commandSetId: string }) => {
+    ipcMain.handle("acceptCommandSet", async (_, args: {
+        chatMessageId: string, commandSetId: string
+    }) => {
         return contextHandler.acceptCommandSet(args.chatMessageId, args.commandSetId).toDto();
     });
 
-    ipcMain.on("sendDataToTerminal", async (_, args: { data: string }) => {
+    ipcMain.on("sendDataToTerminal", async (_, args: {
+        data: string
+    }) => {
         contextHandler.sendDataToTerminal(args.data);
     });
 
-    ipcMain.on("updateTerminalSize", async (_, args: { terminalSize: TerminalSize }) => {
+    ipcMain.on("updateTerminalSize", async (_, args: {
+        terminalSize: TerminalSize
+    }) => {
         contextHandler.setTerminalSize(args.terminalSize);
+    });
+
+    ipcMain.on("showErrorBox", (_, err: Error) => {
+        dialog.showMessageBoxSync({
+            type: 'error',
+            title: err.name,
+            message: err?.message || 'Unknown error',
+        })
     });
 }

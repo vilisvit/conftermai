@@ -30,6 +30,11 @@ contextBridge.exposeInMainWorld("electronAPI", {
     connectToContextDevice: (contextDeviceId: string) => ipcRenderer.send("connectToContextDevice", {
         contextDeviceId
     }),
+
+    disconnectFromDevice: (contextDeviceId: string) => ipcRenderer.send("disconnectFromDevice", {
+        contextDeviceId
+    }),
+
     createAndConnect: (deviceProfile: DeviceProfileDto) => ipcRenderer.invoke("createAndConnect", {
         deviceProfile
     }),
@@ -63,34 +68,16 @@ contextBridge.exposeInMainWorld("electronAPI", {
 
     updateTerminalSize: (terminalSize: TerminalSize) => ipcRenderer.send("updateTerminalSize", {terminalSize}),
 
-    // connect: (cfg: ConnectConfig, terminalSize: TerminalSize, allowLegacyAlgorithms: boolean) => ipcRenderer.invoke("ssh:connect", {
-    //     cfg,
-    //     terminalSize,
-    //     allowLegacyAlgorithms
-    // }) as Promise<boolean>,
-    //
-    // send: (data: string) => ipcRenderer.send("ssh:stdin", data),
-    //
-    // disconnect: () => ipcRenderer.invoke("ssh:disconnect") as Promise<boolean>,
-    //
-    // onData: (cb: (chunk: string) => void) => {
-    //     const handler = (_: any, chunk: string) => cb(chunk);
-    //     ipcRenderer.on("ssh:data", handler);
-    //     return () => ipcRenderer.removeListener("ssh:data", handler);
-    // },
-
     onError: (cb: (chunk: string) => void) => {
         const handler = (_: any, message: string) => cb(message);
         ipcRenderer.on("error", handler);
         return () => ipcRenderer.removeListener("error", handler);
     },
-});
 
-contextBridge.exposeInMainWorld("dialog", {
-    showError: (error: Error) => {
-        ipcRenderer.send("show-error-box", error);
+    showErrorBox: (error: Error) => {
+        ipcRenderer.send("showErrorBox", error);
     }
-})
+});
 
 
 // TODO add custom ipcRenderer methods with typification

@@ -29,4 +29,12 @@ export class DeviceProfile {
             connectionConfig: this.connectionConfig,
         }
     }
+
+    public getConnectionConfig() {
+        return this.connectionConfig;
+    }
+
+    public getVendor() {
+        return this.vendor;
+    }
 }

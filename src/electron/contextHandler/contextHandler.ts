@@ -118,7 +118,18 @@ export class ContextHandler {
             throw new ContextHandlerError("Device not found");
         }
 
-        return device.connect(this.terminalSize);
+        return device.connect();
+    }
+
+    public async disconnectFromContextDevice(contextDeviceId: string) {
+        const context = this.getCurrentContextOrThrow();
+
+        const device = context.getContextDevices().find(device => device.getId() === contextDeviceId);
+        if (!device) {
+            throw new ContextHandlerError("Device not found");
+        }
+
+        await device.disconnect();
     }
 
     public attachDevices(deviceProfileIds: Array<string>) {
@@ -149,7 +160,7 @@ export class ContextHandler {
             const contextDevice = context.attachDevice(deviceProfile);
             const perDeviceResult: AttachAndConnectResult = {
                 contextDevice,
-                connectionResultPromise: contextDevice.connect(this.terminalSize)
+                connectionResultPromise: contextDevice.connect()
             }
             result.push(perDeviceResult);
         }
@@ -168,10 +179,10 @@ export class ContextHandler {
             throw new ContextHandlerError("Device not found");
         }
         context.detachDevice(contextDeviceId);
-        this.deleteDevice(deviceProfile.getId());
+        this.deleteDeviceProfile(deviceProfile.getId());
     }
 
-    public deleteDevice(deviceProfileId: string) {
+    public deleteDeviceProfile(deviceProfileId: string) {
         this.deviceProfiles = this.deviceProfiles.filter(deviceProfile => deviceProfile.getId() !== deviceProfileId);
     }
 

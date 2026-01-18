@@ -80,9 +80,11 @@ export class Context {
     }
 
     public detachDevice(contextDeviceId: string) {
-        if (!this.contextDevices.some(d => d.getId() === contextDeviceId)) {
+        const device = this.contextDevices.find(d => d.getId() === contextDeviceId);
+        if (!device) {
             throw new ContextError("Device not found");
         }
+        device.disconnect();
         this.contextDevices = this.contextDevices.filter(d => d.getId() !== contextDeviceId);
 
         const lastDevice = this.contextDevices.at(this.contextDevices.length - 1)

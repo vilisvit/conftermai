@@ -1,5 +1,8 @@
 import {BrowserWindow} from "electron";
 
+export class RequestHandlerError extends Error {
+}
+
 export class RequestHandler {
     private static instance: RequestHandler | null = null;
     private win: BrowserWindow | null = null;
@@ -15,30 +18,36 @@ export class RequestHandler {
     }
 
     public sendDeviceConnectionResult(contextDeviceId: string, connectionResult: SSHConnectResult) {
-        if (!this.win) {
-            throw new Error("No browser window present");
-        }
+        this.checkIfBrowserWindowPresented();
 
-        this.win.webContents.postMessage("deviceConnectionResult", {contextDeviceId, connectionResult});
+        this.win?.webContents.postMessage("deviceConnectionResult", {contextDeviceId, connectionResult});
     }
 
     public sendDataFromSelectedDevice(chunk: string) {
-        if (!this.win) {
-            throw new Error("No browser window present");
-        }
+        this.checkIfBrowserWindowPresented();
 
-        this.win.webContents.postMessage("dataFromSelectedDevice", {chunk});
+        this.win?.webContents.postMessage("dataFromSelectedDevice", {chunk});
     }
 
     public sendError(error: Error) {
-        if (!this.win) {
-            throw new Error("No browser window present");
-        }
+        this.checkIfBrowserWindowPresented();
 
-        this.win.webContents.postMessage("error", {error});
+        this.win?.webContents.postMessage("error", {error});
+    }
+
+    public notifyDeviceDisconnected(id: string) {
+        this.checkIfBrowserWindowPresented();
+
+        this.win?.webContents.postMessage("deviceDisconnected", {id});
     }
 
     public setWindow(win: BrowserWindow) {
         this.win = win;
+    }
+
+    private checkIfBrowserWindowPresented(): void {
+        if (!this.win) {
+            throw new RequestHandlerError("No browser window present");
+        }
     }
 }

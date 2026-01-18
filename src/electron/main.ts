@@ -2,7 +2,7 @@ import {app, BrowserWindow, dialog} from "electron";
 import path from "node:path";
 import {getPreloadPath} from "./pathResolver.js";
 import {isDev} from "./util.js";
-import {registerIPC} from "./_old_ipc.js";
+import {registerIPC} from "./ipc.js";
 import {RequestHandler} from "./requestHandler.js";
 
 let win: BrowserWindow | null = null;

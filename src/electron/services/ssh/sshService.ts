@@ -1,6 +1,6 @@
 import {Client, type ClientChannel} from "ssh2";
 import {algorithms} from "./sshAlgorithms.js";
-import {escapeRegex, sleep} from "../util.js";
+import {escapeRegex, sleep} from "../../util.js";
 
 function stripAnsiEscapeCodes(buffer: string) {
     if (!buffer) return "";
@@ -139,7 +139,6 @@ function stripCommand(command: string, output: string): string {
 
 function stripPrompt(prompt: string, output: string) {
     const responseList = output.split('\n');
-    const lastLine = responseList[-1];
 
     if (output.includes(prompt)) {
         return responseList.slice(0, -1).join('\n');
@@ -260,7 +259,8 @@ export class SSHSession {
     }
 }
 
-export class ConfigSession extends SSHSession {
+// second session established with each device, which needed for parallel config fetching (or doing some other parallel management)
+export class ManagementSession extends SSHSession {
 
     private readBuffer: string = "";
 
@@ -280,7 +280,7 @@ export class ConfigSession extends SSHSession {
 
         this.write("\n");
 
-        let prompt = "";
+        let prompt;
 
         // Initial read
         await sleep(sleepTime);
@@ -374,7 +374,6 @@ export class ConfigSession extends SSHSession {
     private async readUntilPattern(pattern: string, readTimeout: number): Promise<string> {
         let output = "";
         let matchStr = "";
-        let buffer = "";
         const loopDelay = 0.01;
         const startTime = Date.now();
 
@@ -397,7 +396,6 @@ export class ConfigSession extends SSHSession {
                 const index = match.index;
                 if (index) {
                     output = output.slice(0, index);
-                    buffer = output.slice(index + matchStr.length);
                 }
 
                 output = output + matchStr;
@@ -426,76 +424,74 @@ export class ConfigSession extends SSHSession {
         return newData;
     }
 
-    async sendCommand(command: string): Promise<string> {
-        return new Promise(async (resolve, reject) => {
+    public async sendCommand(command: string): Promise<string> {
+        if (!this.stream) {
+            throw new Error("SSH not connected.");
+        }
 
-            if (!this.stream) {
-                reject(new Error("SSH not connected."));
-            }
+        const loopDelay = 0.025;
+        const readTimeout = 10.0;
 
-            const loopDelay = 0.025;
-            const readTimeout = 10.0;
+        const prompt = await this.findPrompt();
+        if (!prompt) {
+            throw new Error("Unable to fetch cli prompt");
+        }
 
-            const prompt = await this.findPrompt();
+        const searchPattern = new RegExp(prompt);
 
-            if (!prompt) {
-                reject(new Error("Unable to fetch cli prompt"));
-            }
+        command = normalizeCmd(command);
 
-            const searchPattern = new RegExp(prompt);
+        const startTime = Date.now();
+        this.write(command);
 
-            command = normalizeCmd(command);
+        let newData = "";
 
-            const startTime = Date.now();
-            this.write(command);
-            let newData = "";
+        // Verify command echo
+        const cmd = command.trim();
+        if (cmd) {
+            newData = await this.commandEchoRead(cmd, 10);
+        }
 
-            // Verify command echo
-            const cmd = command.trim();
-            if (cmd) {
-                newData = await this.commandEchoRead(cmd, 10);
-            }
+        const maxChars = 2_000_000;
+        let output = "";
 
-            const maxCharts = 2_000_000
-            let output = "";
+        const pastReads: string[] = [];
+        let firstLineProcessed = false;
 
-            const pastReads = [];
-            let firstLineProcessed = false;
+        while (Date.now() - startTime < readTimeout * 1000) {
+            if (newData) {
+                output += newData;
 
-            while (Date.now() - startTime < readTimeout * 1000) {
-                if (newData) {
-                    // console.debug('newData: ' + newData);
-                    output += newData;
-                    pastReads.push(newData);
-                    if (pastReads.length > 20) pastReads.shift();
+                pastReads.push(newData);
+                if (pastReads.length > 20) pastReads.shift();
 
-                    if (!firstLineProcessed) {
-                        firstLineProcessed = true;
+                if (!firstLineProcessed) {
+                    firstLineProcessed = true;
+                    if (searchPattern.test(output)) break;
+                } else {
+                    if (output.length <= maxChars) {
                         if (searchPattern.test(output)) break;
                     } else {
-                        if (output.length <= maxCharts) {
-                            if (searchPattern.test(output)) break;
-                        } else {
-                            const recentData = pastReads.join("");
-                            if (searchPattern.test(recentData)) break;
-                        }
+                        const recentData = pastReads.join("");
+                        if (searchPattern.test(recentData)) break;
                     }
                 }
-                await sleep(loopDelay);
-                newData = await this.readChannel();
             }
 
-            if (!searchPattern.test(output)) {
-                reject(new Error(
-                    `ReadTimeout: Pattern not detected: ${searchPattern} in output.`
-                ));
-            }
+            await sleep(loopDelay);
+            newData = await this.readChannel();
+        }
 
-            output = stripCommand(command, output);
-            output = stripPrompt(prompt, output);
+        if (!searchPattern.test(output)) {
+            throw new Error(
+                `ReadTimeout: Pattern not detected: ${searchPattern} in output.`
+            );
+        }
 
-            resolve(output);
-        });
+        output = stripCommand(command, output);
+        output = stripPrompt(prompt, output);
+
+        return output;
     }
 
 }

@@ -2,13 +2,22 @@ import {randomUUID} from "node:crypto";
 import {DeviceProfile} from "./deviceProfile.js";
 import {Context} from "./context.js";
 import {RequestHandler} from "../requestHandler.js";
+import {ManagementSession, SSHSession} from "../services/ssh/sshService.js";
+import {dialog} from "electron";
+import {ContextHandler} from "./contextHandler.js";
+
+export class ContextDeviceError extends Error {
+}
 
 export class ContextDevice {
     private readonly id: string;
-    private deviceProfile: DeviceProfile;
+    private readonly deviceProfile: DeviceProfile;
     private isConnected: boolean;
     private log: string;
     private context: Context;
+
+    private mainSession: SSHSession | null = null;
+    private managementSession: ManagementSession | null = null;
 
     public constructor(deviceProfile: DeviceProfile, context: Context) {
         this.id = randomUUID();
@@ -38,12 +47,94 @@ export class ContextDevice {
         }
     }
 
-    public async connect(terminalSize: TerminalSize): Promise<SSHConnectResult> {
-        // TODO connecting with SSH using sshService probably
+    public async disconnect() {
+        // well maybe we should just ignore it and not throw an error but nevermind (for now)
+        if (this.isConnected) {
+            throw new ContextDeviceError("already not connected");
+        }
+
+        this.managementSession?.disconnect();
+        this.managementSession = null;
+
+        this.mainSession?.disconnect();
+        this.mainSession = null;
+
+        this.isConnected = false;
+
+        RequestHandler.getInstance().notifyDeviceDisconnected(this.id);
     }
 
-    public sendData(command: string) {
-        // TODO
+    public async connect(): Promise<SSHConnectResult> {
+        if (this.isConnected) {
+            throw new ContextDeviceError("Device already connected");
+        }
+
+        this.mainSession = new SSHSession();
+        this.managementSession = new ManagementSession();
+
+        this.mainSession.setOnDataCallback((chunk: string) => this.handleNewData(chunk));
+
+        this.mainSession.setOnCloseCallback(() => this.disconnect());
+        this.managementSession.setOnCloseCallback(() => this.disconnect());
+
+        this.mainSession.setOnErrorCallback((err: Error) => RequestHandler.getInstance().sendError(err));
+        this.managementSession.setOnErrorCallback((err: Error) => RequestHandler.getInstance().sendError(err));
+
+        const connectPayload: ConnectPayload = {
+            cfg: this.deviceProfile.getConnectionConfig(),
+            terminalSize: ContextHandler.getInstance().getTerminalSize()
+        }
+
+        try {
+            await this.mainSession.connect(connectPayload);
+            console.log('Main session established');
+
+            try {
+                await this.managementSession.connect(connectPayload);
+                console.log('Config session established');
+                return {success: true};
+            } catch {
+                const choice = dialog.showMessageBoxSync({
+                    type: 'warning',
+                    title: 'SSH Session Limit',
+                    message: 'This app requires two parallel SSH sessions.\n\nIt looks like a device only allows one session or other users are connected.\n\nDo you want to continue with a single session? (Some features might be unavailable.)',
+                    buttons: ['Yes', 'No'],
+                    defaultId: 1,
+                    cancelId: 1,
+                });
+
+                if (choice === 0) {
+                    return {success: true};
+                } else {
+                    await this.mainSession?.disconnect();
+                    return {success: false, error: "User declined to continue with a single SSH session"};
+                }
+            }
+        } catch (err: unknown) {
+            const errorMessage = err instanceof Error ? err.message : String(err);
+            return {success: false, error: errorMessage};
+        }
+    }
+
+    public async fetchConfig(): Promise<string> {
+        if (!this.managementSession) {
+            throw new ContextDeviceError("No management sessions found");
+        }
+
+        switch (this.deviceProfile.getVendor()) {
+            case "cisco":
+                try {
+                    await this.managementSession.sendCommand("terminal length 0");
+                    return await this.managementSession.sendCommand("show running-config");
+                } catch (err) {
+                    throw new ContextDeviceError(`Unable to fetch device config. - ${err}`)
+                }
+        }
+        return "unimplemented";
+    }
+
+    public sendData(data: string) {
+        this.mainSession?.write(data);
     }
 
     public handleTerminalResize(newTerminalSize: TerminalSize) {

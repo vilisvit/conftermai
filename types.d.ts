@@ -107,6 +107,7 @@ interface Window {
         createDevice(deviceProfile: DeviceProfileDto): Promise<ContextDeviceDto>;
 
         connectToContextDevice(contextDeviceId: string): void;
+        disconnectFromDevice(contextDeviceId: string): void;
         createAndConnect(deviceProfile: DeviceProfileDto): Promise<ContextDeviceDto>;
         attachDevices(deviceProfileIdList: Array<string>): Promise<Array<ContextDeviceDto>>;
         attachAndConnectDevices(deviceProfileIdList: Array<string>): Promise<Array<ContextDeviceDto>>;
@@ -131,8 +132,7 @@ interface Window {
         updateTerminalSize(terminalSize: TerminalSize): void;
 
         onError(cb: (err: Error) => void): () => void;
-    },
-    dialog: {
+
         showError(error: Error): void;
-    }
+    },
 }
