@@ -96,8 +96,7 @@ interface Window {
 
         loadChat(): Promise<ChatDto>;
         selectLanguageModel(languageModel: LanguageModel): void;
-        sendMessage(message: string): void;
-        onMessage(cb: (message: ChatMessageDto) => void): () => void;
+        sendMessage(message: string): Promise<ChatMessageDto>;
 
         getDeviceProfilesList(): Promise<Array<DeviceProfileDto>>;
 
@@ -109,10 +108,10 @@ interface Window {
         connectToContextDevice(contextDeviceId: string): void;
         disconnectFromDevice(contextDeviceId: string): void;
         createAndConnect(deviceProfile: DeviceProfileDto): Promise<ContextDeviceDto>;
-        attachDevices(deviceProfileIdList: Array<string>): Promise<Array<ContextDeviceDto>>;
+        attachDevices(deviceProfileIdList: Array<string>): Promise<Array<ContextDeviceDto>>; // returns list of newly attached devices
         attachAndConnectDevices(deviceProfileIdList: Array<string>): Promise<Array<ContextDeviceDto>>;
 
-        onDeviceConnectionResult(cb: (connectionResult: SSHConnectResult) => void): () => void;
+        onDeviceConnectionResult(cb: (contextDeviceId: string, connectionResult: SSHConnectResult) => void): () => void;
 
         detachDevice(contextDeviceId: string): void; // includes disconnecting
         detachAndDeleteDevice(contextDeviceId: string): void;
@@ -122,8 +121,6 @@ interface Window {
         acceptCommandSet(commandSetId: string): Promise<CommandsSetDto>;
 
         sendDataToTerminal(data: string): void;
-
-        disconnectDevice(contextDeviceId: string): void;
 
         // when terminal is not active data are being silently appending to device's buffer
         // but for active one they are immediately sent to frontend to not send entire content every time and so reduce latency on ipc

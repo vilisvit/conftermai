@@ -1,19 +1,13 @@
-// import { StrictMode } from 'react'
+import {StrictMode} from 'react'
 import {createRoot} from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import {createTheme, ThemeProvider} from '@mui/material/styles';
-
-const darkTheme = createTheme({
-    palette: {
-        mode: 'dark',
-    },
-});
+import {AppProvider} from "./api/AppProvider.tsx";
 
 createRoot(document.getElementById('root')!).render(
-    // <StrictMode>
-    <ThemeProvider theme={darkTheme}>
-        <App/>
-    </ThemeProvider>
-    // </StrictMode>,
+    <StrictMode>
+        <AppProvider>
+            <App/>
+        </AppProvider>
+    </StrictMode>,
 )

@@ -14,12 +14,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
 
     loadChat: () => ipcRenderer.invoke("loadChat"),
     selectLanguageModel: (languageModel: LanguageModel) => ipcRenderer.send("selectLanguageModel", {languageModel}),
-    sendMessage: (message: string) => ipcRenderer.send("sendMessage", {message}),
-    onMessage: (cb: (message: ChatMessageDto) => void) => {
-        const handler = (_: any, message: ChatMessageDto) => cb(message);
-        ipcRenderer.on("aiMessage", handler);
-        return () => ipcRenderer.removeListener("aiMessage", handler);
-    },
+    sendMessage: (message: string) => ipcRenderer.invoke("sendMessage", {message}),
 
     getDeviceProfilesList: () => ipcRenderer.invoke("getDeviceProfilesList"),
 
@@ -43,8 +38,11 @@ contextBridge.exposeInMainWorld("electronAPI", {
         deviceProfileIdList
     }),
 
-    onDeviceConnectionResult: (cb: (connectionResult: SSHConnectResult) => void) => {
-        const handler = (_: any, connectionResult: SSHConnectResult) => cb(connectionResult);
+    onDeviceConnectionResult: (cb: (contextDeviceId: string, connectionResult: SSHConnectResult) => void) => {
+        const handler = (_: any, message: {
+            contextDeviceId: string,
+            connectionResult: SSHConnectResult
+        }) => cb(message.contextDeviceId, message.connectionResult);
         ipcRenderer.on("deviceConnectionResult", handler);
         return () => ipcRenderer.removeListener("deviceConnectionResult", handler);
     },

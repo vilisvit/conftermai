@@ -1,6 +1,5 @@
-import {ChatMessage} from "./chatMessage.js";
+import {ChatMessage, LLMMessage} from "./chatMessage.js";
 import {sendMessage} from "../services/llm/llmService.js";
-import {RequestHandler} from "../requestHandler.js";
 
 export class ChatError extends Error {
 }
@@ -17,10 +16,10 @@ export class Chat {
         this.history = history;
     }
 
-    public async sendMessage(message: string) {
+    public async sendMessage(message: string): Promise<LLMMessage> {
         const aiMessage = await sendMessage(message, this.languageModel, this.history);
         this.history.push(aiMessage);
-        RequestHandler.getInstance().sendAiMessage(aiMessage);
+        return aiMessage;
     }
 
     public getMessageById(id: string): ChatMessage {

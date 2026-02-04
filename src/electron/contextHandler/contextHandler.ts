@@ -87,9 +87,9 @@ export class ContextHandler {
         context.getChat().setLanguageModel(languageModel);
     }
 
-    public sendMessage(message: string) {
+    public async sendMessage(message: string): Promise<LLMMessage> {
         const context = this.getCurrentContextOrThrow();
-        context.getChat().sendMessage(message);
+        return await context.getChat().sendMessage(message);
     }
 
     public getDeviceProfiles(): Array<DeviceProfile> {
@@ -132,6 +132,7 @@ export class ContextHandler {
         await device.disconnect();
     }
 
+    // returns list of newly attached devices
     public attachDevices(deviceProfileIds: Array<string>) {
         const context = this.getCurrentContextOrThrow();
         const devices: Array<ContextDevice> = [];

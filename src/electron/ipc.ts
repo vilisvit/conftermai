@@ -47,10 +47,11 @@ export function registerIPC() {
         contextHandler.selectLanguageModel(args.languageModel);
     });
 
-    ipcMain.on("sendMessage", async (_, args: {
+    ipcMain.handle("sendMessage", async (_, args: {
         message: string
     }) => {
-        contextHandler.sendMessage(args.message);
+        const msg = await contextHandler.sendMessage(args.message);
+        return msg.toDto();
     });
 
     ipcMain.handle("getDeviceProfilesList", async () => {
