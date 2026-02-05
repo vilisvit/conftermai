@@ -1,5 +1,4 @@
-import React, {useEffect, useState} from "react";
-import {AppContext} from "./appContext";
+import React, {createContext, useContext, useEffect, useState} from "react";
 
 // the same as in globals, but with connecting
 type ProjectDevice = {
@@ -28,6 +27,8 @@ type ProjectContextType = {
 
     deviceProfiles: Array<DeviceProfileDto>;
 
+    selectedDeviceId: string | null;
+
     // methods
 
     openProject: (contextId: string) => void;
@@ -44,9 +45,12 @@ type ProjectContextType = {
     attachAndConnectDevices: (deviceProfileIdList: Array<string>) => void;
     detachDevice: (contextDeviceId: string) => void;
     detachAndDeleteDevice: (contextDeviceId: string) => void;
+    selectDevice: (deviceId: string) => void;
 
     acceptCommandSet: (commandSetId: string) => void;
 };
+
+const AppContext = createContext<ProjectContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children}) => {
     const [projectName, setProjectName] = useState<string | null>(null);
@@ -55,6 +59,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
     const [projectDevices, setProjectDevices] = useState<Array<ProjectDevice>>([]);
     const [commandSets, setCommandSets] = useState<Array<CommandsSetDto>>([]);
     const [deviceProfiles, setDeviceProfiles] = useState<Array<DeviceProfileDto>>([]);
+    const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
 
     const setConnectingById = (id: string, value: boolean) => {
         setProjectDevices(prev =>
@@ -64,7 +69,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
 
     const setConnectedById = (id: string, value: boolean) => {
         setProjectDevices(prev =>
-            prev.map(d => (d.id === id ? {...d, connecting: value} : d))
+            prev.map(d => (d.id === id ? {...d, isConnected: value} : d))
         );
     };
 
@@ -86,6 +91,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         selectedLanguageModel,
         projectDevices,
         commandSets,
+        selectedDeviceId,
         deviceProfiles,
         openProject: async (projectId: string) => {
             const projectOverview = await window.electronAPI.openContext(projectId)
@@ -152,7 +158,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             const deviceProfile = projectDevices.find((d) => d.id === contextDeviceId)?.device;
             setDeviceProfiles(prev => [...prev.filter(d => d.id !== deviceProfile?.id)]);
         },
-
+        selectDevice: setSelectedDeviceId,
         acceptCommandSet: async (commandSetId: string) => {
             const commandSet = await window.electronAPI.acceptCommandSet(commandSetId);
             setCommandSets(prev => [...prev.map(cs => (cs.id === commandSetId ? {
@@ -163,4 +169,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
     };
 
     return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+};
+
+export const useAppContext = () => {
+    const context = useContext(AppContext);
+    if (!context) throw new Error("useAppContext must be used within AppProvider");
+    return context;
 };

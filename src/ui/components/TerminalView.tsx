@@ -1,38 +1,37 @@
 import './TerminalView.css'
 import {FitAddon} from 'xterm-addon-fit'
-import {forwardRef, useEffect, useImperativeHandle, useMemo} from 'react'
+import React, {useEffect, useMemo, useRef} from 'react'
 import {useXTerm} from 'react-xtermjs'
+import {useAppContext} from "../api/AppProvider.tsx";
 
 type TerminalViewProps = {
-    connected: boolean;
-    onSend: (data: string) => void;
+    focusChatInput: (initialString: string) => void;
 };
 
-const TerminalView = forwardRef<TerminalViewHandle, TerminalViewProps>(
-  ({ connected, onSend }, ref) => {
-    const { instance: terminal, ref: terminalRef } = useXTerm()
-      const fitAddon = useMemo(() => new FitAddon(), [])
+const TerminalView: React.FC<TerminalViewProps> = ({focusChatInput}) => {
 
-    useImperativeHandle(ref, () => ({
-        pushData(msg: string) {
-            terminal?.write(msg)
-        },
-        getLog(): string {
-            if (!terminal) return ""
-            const buffer = terminal.buffer.active
-            let out = ""
-            for (let i = 0; i < buffer.length; i++) {
-                const line = buffer.getLine(i)
-                out += (line?.translateToString() ?? "") + "\n"
-            }
-            return out
-        }
-    }), [terminal])
+    const {instance: terminal, ref: terminalRef} = useXTerm();
+    const fitAddon = useMemo(() => new FitAddon(), []);
+    const appContext = useAppContext();
+
+    const buffer = useRef("");
 
     useEffect(() => {
+
+        terminal?.clear();
+        terminal?.clearSelection();
+
+        const onDataHandler = (chunk: string) => {
+            if (appContext.selectedDeviceId !== null) {
+                terminal?.write(chunk);
+            } else {
+                buffer.current += chunk;
+            }
+        }
+
+        const unsubscribeOnData = window.electronAPI.onDataFromSelectedDevice(onDataHandler);
         if (!terminal) return
 
-        // ✅ Set options individually (do NOT replace terminal.options object)
         terminal.options.fontFamily =
             'JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace'
         terminal.options.fontSize = 14
@@ -51,21 +50,25 @@ const TerminalView = forwardRef<TerminalViewHandle, TerminalViewProps>(
         requestAnimationFrame(fit)
 
         window.addEventListener('resize', fit)
-        const disp = terminal.onData(onSend)
+
+        const disposable = terminal.onData((data: string) => {
+            const sharpIndex = data.indexOf('#')
+            if (sharpIndex != -1) {
+                window.electronAPI.sendDataToTerminal(data.slice(0, sharpIndex));
+                focusChatInput(data.slice(sharpIndex + 1));
+            } else {
+                window.electronAPI.sendDataToTerminal(data);
+            }
+        })
 
         return () => {
-            window.removeEventListener('resize', fit)
-            disp.dispose()
+            // window.removeEventListener('resize', fit)
+            disposable.dispose()
+            unsubscribeOnData()
         }
-    }, [terminal, fitAddon, onSend])
-
-    useEffect(() => {
-        if (!terminal) return
-        if (!connected) terminal.writeln("\r\n[disconnected]")
-    }, [connected, terminal])
+    }, [terminal, fitAddon, focusChatInput, appContext.selectedDeviceId])
 
     return <div className="terminal" ref={terminalRef} style={{ height: '100%', width: '100%' }} />
-  }
-)
+}
 
 export default TerminalView

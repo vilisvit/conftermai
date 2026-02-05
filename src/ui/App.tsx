@@ -3,7 +3,7 @@ import Project from "./components/Project.tsx";
 import Menu from "./components/Menu.tsx";
 import Dashboard from "./components/Dashboard.tsx";
 import React from "react";
-import {useAppContext} from "./api/useAppContext.ts";
+import {useAppContext} from "./api/AppProvider.tsx";
 
 const App: React.FC = () => {
 
