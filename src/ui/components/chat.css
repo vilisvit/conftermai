@@ -1,0 +1,35 @@
+.chat-container {
+    display: flex;
+    padding: 6px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    flex: 1 0 0;
+    align-self: stretch;
+    border-radius: 22px 22px 4px 4px;
+    background: #210D02;
+}
+
+.input-container {
+    display: flex;
+    height: 65px;
+    padding: 0 15px;
+    justify-content: space-between;
+    align-items: center;
+    align-self: stretch;
+    border-radius: 4px 4px 22px 22px;
+    background: #3A2313;
+}
+
+.chat-input {
+    border: none;
+    color: rgba(255, 255, 255, 0.60);
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+
+    background: none;
+    width: 100%;
+    height: 100%;
+}

@@ -19,6 +19,7 @@ const createWindow = async () => {
             nodeIntegration: false,
             devTools: true,
         },
+        frame: false,
     });
     RequestHandler.getInstance().setWindow(win);
     win.maximize();

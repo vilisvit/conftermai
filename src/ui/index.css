@@ -16,6 +16,7 @@
 button {
   outline: none;
   user-select: none;
+  -webkit-app-region: no-drag;
 }
 
 input {
@@ -38,6 +39,7 @@ body {
   display: flex;
   height: 100vh;
   width: 100vw;
+  flex-direction: column;
 }
 
 h1 {
@@ -47,4 +49,137 @@ h1 {
 
 *, *::before, *::after {
   box-sizing: border-box;
+}
+
+*:focus,
+*:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* oh, radial gradients... */
+
+.glass-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  height: 40px;
+  padding: 8px 27px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 20px;
+  border: 0; /* we draw border ourselves */
+  color: #F9E6D0;
+  font-size: 20px;
+  font-weight: 400;
+  background: transparent;
+}
+
+.glass-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  border: 0;
+  /*border gradient*/
+  background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #FEFFD9 0%, rgba(255, 209, 160, 0) 100%),
+  radial-gradient(80.69% 208.78% at 108.28% 112.58%, #FFFFFF 0%, rgba(239, 186, 157, 0) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box,
+  linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -2;
+}
+
+.glass-button::after {
+  content: "";
+  position: absolute;
+  inset: 1px; /* must match ::before padding */
+  border-radius: calc(20px - 1px);
+  /*inside gradient*/
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)),
+  radial-gradient(123.11% 70.71% at 50% 50%, rgba(255, 255, 255, 0.00) 34.62%, rgba(255, 255, 255, 0.35) 100%);
+  z-index: -1;
+}
+
+.glass-button:hover::before {
+  background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #FEFFD9 0%, rgba(249, 230, 208, 0) 100%),
+  radial-gradient(80.69% 208.78% at 108.28% 112.58%, #FFFFFF 0%, rgba(239, 186, 157, 0) 100%);
+}
+
+.glass-button:hover::after {
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)),
+  radial-gradient(123.11% 70.71% at 50% 50%, rgba(255, 255, 255, 0.00) 28.85%, rgba(255, 255, 255, 0.25) 100%);
+}
+
+.glass-button:active::after {
+  background: transparent;
+}
+
+.glass-button:active::before {
+  background: transparent;
+}
+
+/* round one */
+
+.glass-button-round {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+
+  width: 40px;
+  height: 40px;
+  padding: 5px 5px 5px 5px;
+  align-items: center;
+  border-radius: 20px;
+  border: 0;
+  color: #F9E6D0;
+  font-size: 20px;
+  font-weight: 400;
+  background: transparent;
+}
+
+.glass-button-round::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  border: 0;
+  /*border gradient*/
+  background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #FEFFD9 0%, rgba(255, 209, 160, 0) 100%),
+  radial-gradient(80.69% 208.78% at 108.28% 112.58%, #FFFFFF 0%, rgba(239, 186, 157, 0) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box,
+  linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -2;
+}
+
+.glass-button-round::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: calc(20px - 1px);
+  /*inside gradient*/
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.10) 100%), radial-gradient(123.11% 70.71% at 50% 50%, rgba(255, 255, 255, 0.00) 0%, rgba(255, 255, 255, 0.30) 100%);
+  z-index: -1;
+}
+
+
+.glass-button-round:hover::after {
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.10) 100%),
+  radial-gradient(123.11% 70.71% at 50% 50%, rgba(255, 255, 255, 0.00) 0%, rgba(255, 255, 255, 0.50) 100%);
+}
+
+.glass-button-round:active::after {
+  background: linear-gradient(0deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.10) 100%),
+  radial-gradient(123.11% 70.71% at 50% 50%, rgba(255, 255, 255, 0.00) 0%, rgba(255, 255, 255, 0.15) 100%);
+}
+
+.glass-button-round:active::before {
+  background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, rgba(254, 255, 217, 0.6) 0%, rgba(255, 209, 160, 0) 100%),
+  radial-gradient(80.69% 208.78% at 108.28% 112.58%, rgba(255, 255, 255, 0.6) 0%, rgba(239, 186, 157, 0) 100%),
+  linear-gradient(0deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2));
 }

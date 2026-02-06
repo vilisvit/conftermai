@@ -1,7 +1,7 @@
 import TerminalView from "./TerminalView.tsx";
 import Devices from "./Devices.tsx";
 import Solution from "./Solution.tsx";
-import LLMChat from "./LLMChat.tsx";
+import Chat from "./Сhat.tsx";
 import {useRef} from "react";
 import "./project.css"
 
@@ -25,7 +25,7 @@ function Project() {
                 </div>
             </div>
             <div className="column-right">
-                <LLMChat
+                <Chat
                     ref={llmChatRef}
                 />
             </div>
