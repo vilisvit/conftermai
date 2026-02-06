@@ -12,7 +12,7 @@ const App: React.FC = () => {
     return (
         <>
             <Menu/>
-            {context.projectName === null ? (
+            {context.projectName !== null ? ( // temporary reverse
                 <Dashboard/>
             ) : (
                 <Project/>

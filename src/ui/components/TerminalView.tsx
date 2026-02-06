@@ -1,4 +1,4 @@
-import './TerminalView.css'
+import './terminalView.css'
 import {FitAddon} from 'xterm-addon-fit'
 import React, {useEffect, useMemo, useRef} from 'react'
 import {useXTerm} from 'react-xtermjs'
@@ -7,6 +7,8 @@ import {useAppContext} from "../api/AppProvider.tsx";
 type TerminalViewProps = {
     focusChatInput: (initialString: string) => void;
 };
+
+const FIXED_COLS = 80;
 
 const TerminalView: React.FC<TerminalViewProps> = ({focusChatInput}) => {
 
@@ -17,58 +19,89 @@ const TerminalView: React.FC<TerminalViewProps> = ({focusChatInput}) => {
     const buffer = useRef("");
 
     useEffect(() => {
+        if (!terminal) return;
 
-        terminal?.clear();
-        terminal?.clearSelection();
+        terminal.clear();
+        terminal.clearSelection();
 
         const onDataHandler = (chunk: string) => {
             if (appContext.selectedDeviceId !== null) {
-                terminal?.write(chunk);
+                terminal.write(chunk);
             } else {
                 buffer.current += chunk;
             }
-        }
+        };
 
         const unsubscribeOnData = window.electronAPI.onDataFromSelectedDevice(onDataHandler);
-        if (!terminal) return
 
         terminal.options.fontFamily =
-            'JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace'
-        terminal.options.fontSize = 14
-        terminal.options.lineHeight = 1.2
-        terminal.options.letterSpacing = 0
+            'JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace';
+        terminal.options.fontSize = 14;
+        terminal.options.lineHeight = 1.2;
+        terminal.options.letterSpacing = 0;
 
-        // Load fit addon once
-        terminal.loadAddon(fitAddon)
+        terminal.options.theme = {background: "#210D02"}
 
-        const fit = () => {
-            fitAddon.fit()
-            terminal.refresh(0, terminal.rows - 1)
-        }
+        terminal.loadAddon(fitAddon);
 
-        // Fit once after mount/layout
-        requestAnimationFrame(fit)
+        const computeCellSize = () => {
+            fitAddon.fit();
 
-        window.addEventListener('resize', fit)
+            const dims = fitAddon.proposeDimensions();
+            if (!dims) return null;
+
+            const container = terminalRef.current as HTMLDivElement | null;
+            if (!container) return null;
+
+            const containerWidth = container.clientWidth;
+            const containerHeight = container.clientHeight;
+
+            const cellW = containerWidth / dims.cols;
+            const cellH = containerHeight / dims.rows;
+
+            if (!Number.isFinite(cellW) || !Number.isFinite(cellH) || cellW <= 0 || cellH <= 0) {
+                return null;
+            }
+
+            return {cellW, cellH, containerWidth, containerHeight};
+        };
+
+        const resizeFixedCols = () => {
+            const container = terminalRef.current as HTMLDivElement | null;
+            if (!container) return;
+
+            const cell = computeCellSize();
+            if (!cell) return;
+
+            const rows = Math.max(2, Math.floor(cell.containerHeight / cell.cellH));
+            terminal.resize(FIXED_COLS, rows);
+            terminal.refresh(0, terminal.rows - 1);
+        };
+
+        // First layout pass
+        requestAnimationFrame(() => {
+            resizeFixedCols();
+        });
 
         const disposable = terminal.onData((data: string) => {
-            const sharpIndex = data.indexOf('#')
-            if (sharpIndex != -1) {
-                window.electronAPI.sendDataToTerminal(data.slice(0, sharpIndex));
-                focusChatInput(data.slice(sharpIndex + 1));
-            } else {
-                window.electronAPI.sendDataToTerminal(data);
+            if (appContext.selectedDeviceId !== null) {
+                const sharpIndex = data.indexOf('#');
+                if (sharpIndex !== -1) {
+                    window.electronAPI.sendDataToTerminal(data.slice(0, sharpIndex));
+                    focusChatInput(data.slice(sharpIndex + 1));
+                } else {
+                    window.electronAPI.sendDataToTerminal(data);
+                }
             }
-        })
+        });
 
         return () => {
-            // window.removeEventListener('resize', fit)
-            disposable.dispose()
-            unsubscribeOnData()
-        }
-    }, [terminal, fitAddon, focusChatInput, appContext.selectedDeviceId])
+            disposable.dispose();
+            unsubscribeOnData();
+        };
+    }, [terminal, fitAddon, focusChatInput, appContext.selectedDeviceId, terminalRef]);
 
-    return <div className="terminal" ref={terminalRef} style={{ height: '100%', width: '100%' }} />
-}
+    return <div className="terminal" ref={terminalRef}/>;
+};
 
-export default TerminalView
+export default TerminalView;

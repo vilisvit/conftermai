@@ -10,8 +10,8 @@ let win: BrowserWindow | null = null;
 const createWindow = async () => {
     win = new BrowserWindow({
         autoHideMenuBar: true,
-        width: 1100,
-        height: 700,
+        width: 1920,
+        height: 1024,
         useContentSize: true,
         webPreferences: {
             contextIsolation: true,
@@ -21,6 +21,7 @@ const createWindow = async () => {
         },
     });
     RequestHandler.getInstance().setWindow(win);
+    win.maximize();
 
     if (isDev()) {
         await win.loadURL("http://localhost:5123/");
