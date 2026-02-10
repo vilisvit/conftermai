@@ -3,7 +3,7 @@ import Devices from "./Devices.tsx";
 import Solution from "./Solution.tsx";
 import Chat from "./Сhat.tsx";
 import {useRef} from "react";
-import "./project.css"
+import "./Project.css"
 
 
 function Project() {

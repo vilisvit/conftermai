@@ -1,4 +1,4 @@
-import "./devices.css"
+import "./Devices.css"
 
 function Devices() {
     return (

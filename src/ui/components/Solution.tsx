@@ -1,4 +1,4 @@
-import "./solution.css"
+import "./Solution.css"
 
 function Solution() {
     return (

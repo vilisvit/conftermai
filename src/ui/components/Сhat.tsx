@@ -1,4 +1,4 @@
-import "./chat.css"
+import "./Chat.css"
 import {forwardRef, useImperativeHandle, useRef} from "react"
 
 const Chat = forwardRef<LLMChatHandle>((_, ref) => {

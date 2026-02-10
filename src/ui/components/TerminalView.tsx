@@ -1,4 +1,4 @@
-import './terminalView.css'
+import './TerminalView.css'
 import {FitAddon} from 'xterm-addon-fit'
 import React, {useEffect, useMemo, useRef} from 'react'
 import {useXTerm} from 'react-xtermjs'
