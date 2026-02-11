@@ -41,7 +41,7 @@
     background: linear-gradient(270deg, #150803 0%, #1D0401 50%, #150803 99.99%);
 }
 
-.buttons-container {
+.devices-buttons-container {
     position: absolute;
     top: 0;
     display: flex;

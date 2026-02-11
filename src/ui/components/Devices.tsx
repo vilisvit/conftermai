@@ -27,7 +27,7 @@ function Devices() {
 
     return (
         <>
-            <div className="buttons-container">
+            <div className="devices-buttons-container">
                 <div className="button-add-container">
                     <button className="glass-button">Add device</button>
                 </div>

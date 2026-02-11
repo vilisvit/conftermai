@@ -17,7 +17,7 @@ const Device: React.FC<DeviceProps> = ({collapsed, device}) => {
 
                 </div>
             </div>
-            <div className="device-container">
+            <div className="device-content">
                 <div className="device-info">
                     {"Host: " + device.device.connectionConfig.host + "\n"}
                     {!collapsed ?

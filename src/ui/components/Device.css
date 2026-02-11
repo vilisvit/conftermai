@@ -4,7 +4,7 @@
     width: 100%;
 }
 
-.device-container {
+.device-content {
     display: flex;
     padding: 6px;
     flex-direction: column;
@@ -18,7 +18,7 @@
     background: transparent;
 }
 
-.device-container::before {
+.device-content::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -34,7 +34,7 @@
     z-index: 1;
 }
 
-.device-container::after {
+.device-content::after {
     content: "";
     position: absolute;
     inset: 1px; /* must match ::before padding */
