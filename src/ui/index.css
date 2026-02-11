@@ -1,11 +1,12 @@
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
+  font-family: "Source Sans Pro", sans-serif;
+  font-style: normal;
+  line-height: normal;
   font-weight: 400;
 
   color-scheme: light dark;
   color: rgba(255, 255, 255, 0.87);
-  background-color: #240F00;
+  background-color: #150303;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -42,11 +43,6 @@ body {
   flex-direction: column;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
-}
-
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -64,7 +60,7 @@ h1 {
   isolation: isolate;
   display: inline-flex;
   height: 40px;
-  padding: 8px 27px;
+  padding: 6px 25px;
   justify-content: center;
   align-items: center;
   border-radius: 20px;
@@ -73,6 +69,9 @@ h1 {
   font-size: 20px;
   font-weight: 400;
   background: transparent;
+  white-space: nowrap;
+  transition: padding 300ms ease-out;
+  will-change: padding;
 }
 
 .glass-button::before {
@@ -90,6 +89,7 @@ h1 {
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   z-index: -2;
+  color: #F9E6D0;
 }
 
 .glass-button::after {
@@ -103,6 +103,10 @@ h1 {
   z-index: -1;
 }
 
+.glass-button:hover {
+  padding: 8px 27px;
+}
+
 .glass-button:hover::before {
   background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #FEFFD9 0%, rgba(249, 230, 208, 0) 100%),
   radial-gradient(80.69% 208.78% at 108.28% 112.58%, #FFFFFF 0%, rgba(239, 186, 157, 0) 100%);
@@ -112,6 +116,14 @@ h1 {
   background: linear-gradient(0deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)),
   radial-gradient(123.11% 70.71% at 50% 50%, rgba(255, 255, 255, 0.00) 28.85%, rgba(255, 255, 255, 0.25) 100%);
 }
+
+.glass-button:active {
+  padding: 6px 25px;
+  transform: translateY(1px);
+  filter: brightness(1.08);
+  transition: transform 600ms cubic-bezier(0.2, 0, 0, 1), filter 600ms cubic-bezier(0.2, 0, 0, 1);
+}
+
 
 .glass-button:active::after {
   background: transparent;

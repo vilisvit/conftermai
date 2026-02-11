@@ -2,8 +2,10 @@ import "./Solution.css"
 
 function Solution() {
     return (
-        <div className="solution">
+        <div className="solution-container">
+            <div className="solution">
 
+            </div>
         </div>
     )
 }

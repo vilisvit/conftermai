@@ -1,5 +1,21 @@
 .chat-container {
     display: flex;
+    min-width: 375px;
+    padding: 6px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    flex: 1 0 0;
+    align-self: stretch;
+    border-radius: 20px;
+    /*border: 1px solid #885D32;*/
+    background: linear-gradient(147deg, rgba(95, 54, 22, 0.40) 0%, rgba(57, 22, 7, 0.40) 100%);
+    width: 100%;
+    height: 100%;
+}
+
+.messages-container {
+    display: flex;
     padding: 6px;
     flex-direction: column;
     align-items: flex-start;
@@ -12,13 +28,22 @@
 
 .input-container {
     display: flex;
-    height: 65px;
-    padding: 0 15px;
+    height: fit-content;
+    padding: 15px;
     justify-content: space-between;
-    align-items: center;
+    align-items: end;
+    gap: 10px;
     align-self: stretch;
     border-radius: 4px 4px 22px 22px;
     background: #3A2313;
+}
+
+.chat-input-container {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 40px;
+    align-items: center;
+    overflow-y: auto;
 }
 
 .chat-input {
@@ -30,6 +55,19 @@
     line-height: normal;
 
     background: none;
+
+    resize: none;
+
     width: 100%;
-    height: 100%;
+    height: fit-content;
+
+    box-sizing: border-box;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.chat-input::-webkit-scrollbar {
+    /*width: 0;*/
+    /*height: 0;*/
+    display: none;
 }

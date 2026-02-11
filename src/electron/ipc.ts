@@ -1,10 +1,10 @@
-import {dialog, ipcMain} from "electron";
+import {BrowserWindow, dialog, ipcMain} from "electron";
 import {ContextHandler} from "./contextHandler/contextHandler.js";
 import {RequestHandler} from "./requestHandler.js";
 
 const contextHandler = ContextHandler.getInstance();
 
-export function registerIPC() {
+export function registerIPC(mainWindow: BrowserWindow) {
     ipcMain.handle("getContextList", async () => {
         return contextHandler.getContextList();
     });
@@ -168,4 +168,16 @@ export function registerIPC() {
             message: err?.message || 'Unknown error',
         })
     });
+
+    ipcMain.on("windowClose", () => {
+        mainWindow.close();
+    });
+
+    ipcMain.on("windowMaximize", () => {
+        mainWindow.maximize();
+    });
+
+    ipcMain.on("windowMinimize", () => {
+        mainWindow.minimize();
+    })
 }

@@ -101,7 +101,11 @@ const TerminalView: React.FC<TerminalViewProps> = ({focusChatInput}) => {
         };
     }, [terminal, fitAddon, focusChatInput, appContext.selectedDeviceId, terminalRef]);
 
-    return <div className="terminal" ref={terminalRef}/>;
+    return (
+        <div className="terminal-container">
+            <div className="terminal" ref={terminalRef}/>
+        </div>
+    );
 };
 
 export default TerminalView;

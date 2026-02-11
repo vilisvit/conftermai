@@ -12,6 +12,7 @@ const createWindow = async () => {
         autoHideMenuBar: true,
         width: 1920,
         height: 1024,
+        minWidth: 1516,
         useContentSize: true,
         webPreferences: {
             contextIsolation: true,
@@ -31,9 +32,13 @@ const createWindow = async () => {
     }
 };
 
-app.whenReady().then(() => {
-    registerIPC();
-    createWindow();
+app.whenReady().then(async () => {
+    await createWindow();
+    if (win !== null) {
+        registerIPC(win);
+    } else {
+        throw Error("Could not register IPC because window does not exist");
+    }
 });
 app.on("window-all-closed", () => {
     if (process.platform !== "darwin") app.quit();

@@ -74,7 +74,11 @@ contextBridge.exposeInMainWorld("electronAPI", {
 
     showErrorBox: (error: Error) => {
         ipcRenderer.send("showErrorBox", error);
-    }
+    },
+
+    windowClose: () => ipcRenderer.send("windowClose"),
+    windowMaximize: () => ipcRenderer.send("windowMaximize"),
+    windowMinimize: () => ipcRenderer.send("windowMinimize"),
 });
 
 

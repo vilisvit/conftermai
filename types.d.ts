@@ -131,5 +131,9 @@ interface Window {
         onError(cb: (err: Error) => void): () => void;
 
         showError(error: Error): void;
+
+        windowClose(): void;
+        windowMaximize(): void;
+        windowMinimize(): void;
     },
 }
