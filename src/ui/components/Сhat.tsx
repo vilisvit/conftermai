@@ -27,7 +27,6 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
         const text = el.value.trim();
         if (!text) return;
 
-        // TODO: your send logic here (append message, call backend, etc.)
         console.log("SEND:", text);
 
         el.value = "";
@@ -43,7 +42,6 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
             if (initialString !== undefined) {
                 el.value = initialString;
                 autoResize();
-                // put caret at end
                 el.setSelectionRange(el.value.length, el.value.length);
             }
         },
