@@ -13,6 +13,7 @@ const createWindow = async () => {
         width: 1920,
         height: 1024,
         minWidth: 1516,
+        minHeight: 758,
         useContentSize: true,
         webPreferences: {
             contextIsolation: true,

@@ -31,7 +31,8 @@
 
 .device-list {
     display: flex;
-    width: 100%;
+    width: 389px;
+    gap: 6px;
     height: 100%;
     padding: 61px 6px 6px 6px;
     flex-direction: column;
@@ -39,6 +40,11 @@
     flex: 1 0 0;
     border-radius: 22px;
     background: linear-gradient(270deg, #150803 0%, #1D0401 50%, #150803 99.99%);
+    overflow-y: scroll;
+}
+
+.device-list::-webkit-scrollbar {
+    display: none;
 }
 
 .devices-buttons-container {
@@ -48,6 +54,7 @@
     justify-content: space-between;
     flex-direction: row;
     width: 100%;
+    z-index: 5;
 }
 
 .button-add-container {

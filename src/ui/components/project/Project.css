@@ -10,11 +10,17 @@
     align-self: stretch;
 }
 
+
 .column-left,
 .column-right {
     flex: 1 1 0;
     min-width: 0;
     position: relative;
+}
+
+.column-left {
+    flex: 0 0 auto;
+    width: fit-content;
 }
 
 .column-center {

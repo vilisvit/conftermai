@@ -18,6 +18,7 @@ button {
   outline: none;
   user-select: none;
   -webkit-app-region: no-drag;
+    cursor: pointer;
 }
 
 input {
@@ -59,7 +60,7 @@ body {
   position: relative;
   isolation: isolate;
   display: inline-flex;
-  height: 40px;
+    line-height: 25px;
   padding: 6px 25px;
   justify-content: center;
   align-items: center;
@@ -70,8 +71,8 @@ body {
   font-weight: 400;
   background: transparent;
   white-space: nowrap;
-  transition: padding 300ms ease-out;
-  will-change: padding;
+    transition: transform 300ms ease-out;
+    will-change: transform;
 }
 
 .glass-button::before {
@@ -103,27 +104,31 @@ body {
   z-index: -1;
 }
 
-.glass-button:hover {
-  padding: 8px 27px;
+.glass-button:disabled {
+    opacity: 0.5;
 }
 
-.glass-button:hover::before {
+.glass-button:hover:not(:active):not(:disabled) {
+    transform: scaleX(1.03) scaleY(1.05);
+}
+
+.glass-button:disabled::before,
+.glass-button:hover:not(:active)::before {
   background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #FEFFD9 0%, rgba(249, 230, 208, 0) 100%),
   radial-gradient(80.69% 208.78% at 108.28% 112.58%, #FFFFFF 0%, rgba(239, 186, 157, 0) 100%);
 }
 
-.glass-button:hover::after {
+.glass-button:disabled::after,
+.glass-button:hover:not(:active)::after {
   background: linear-gradient(0deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)),
   radial-gradient(123.11% 70.71% at 50% 50%, rgba(255, 255, 255, 0.00) 28.85%, rgba(255, 255, 255, 0.25) 100%);
 }
 
 .glass-button:active {
-  padding: 6px 25px;
-  transform: translateY(1px);
+    transform: scaleX(0.99) scaleY(0.98); /* downscale while pressed */
   filter: brightness(1.08);
-  transition: transform 600ms cubic-bezier(0.2, 0, 0, 1), filter 600ms cubic-bezier(0.2, 0, 0, 1);
+    transition: transform 0ms;
 }
-
 
 .glass-button:active::after {
   background: transparent;
@@ -131,6 +136,14 @@ body {
 
 .glass-button:active::before {
   background: transparent;
+}
+
+.glass-button.top-right {
+    transform-origin: left bottom;
+}
+
+.glass-button.top-left {
+    transform-origin: right bottom;
 }
 
 /* round one */

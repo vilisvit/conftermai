@@ -54,5 +54,5 @@ export async function sendMessage(
     // (?) force LLM to send every message in form {message: string, solution: {[{forDeviceWithId: string, commandText: string}, ...]}}
     // (?) A tool that pushes solution into a stack and when message is ready we fetch the last element from this stack and this should be our solution
 
-    return new LLMMessage(textOutput, new Solution([]));
+    return new LLMMessage(textOutput, model, new Solution([]));
 }

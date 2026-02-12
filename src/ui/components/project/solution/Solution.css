@@ -11,12 +11,12 @@
     position: absolute;
     display: flex;
     justify-content: space-between;
-    padding: 1px;
+    z-index: 5;
 }
 
 .command-set-list {
     display: flex;
-    padding: 6px;
+    padding: 54px 6px 6px 6px;
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
@@ -26,6 +26,12 @@
     height: 100%;
     border-radius: 14px;
     background: linear-gradient(108deg, #1D0401 0%, #150803 99.99%);
+    overflow-y: scroll;
+    z-index: 2;
+}
+
+.command-set-list::-webkit-scrollbar {
+    display: none;
 }
 
 .solution-content {
@@ -39,7 +45,7 @@
     flex: 1 0 0;
     align-self: stretch;
     border-radius: 20px;
-    border: 1px solid #000;
+    border: 0;
     background: transparent;
 }
 
@@ -50,14 +56,13 @@
     border-radius: inherit;
     padding: 1px;
     border: 0;
-    background: linear-gradient(0deg, #000000, #000000),
-    radial-gradient(80.38% 222.5% at -13.75% -12.36%, #885D32 0%, rgba(126, 61, 37, 0) 55.29%),
+    background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #885D32 0%, rgba(126, 61, 37, 0) 55.29%),
     radial-gradient(80.69% 208.78% at 108.28% 112.58%, #260D00 0%, rgba(209, 178, 153, 0) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    z-index: -2;
+    z-index: 0;
 }
 
 .solution-content::after {
@@ -67,7 +72,7 @@
     border-radius: calc(20px - 1px);
     /*inside gradient*/
     background: linear-gradient(147deg, rgba(223, 122, 0, 0.40) 0%, rgba(50, 31, 25, 0.40) 50.48%, rgba(99, 5, 3, 0.40) 100%);
-    z-index: -1;
+    z-index: 1;
 }
 
 .solution-title {
@@ -79,6 +84,7 @@
     border-radius: 20px 0;
     background: #522805;
     height: fit-content;
+    margin: 1px;
 }
 
 .solution-buttons-container {
@@ -92,4 +98,5 @@
     gap: 10px;
     border-radius: 0 20px;
     background: #422008;
+    margin: 1px;
 }

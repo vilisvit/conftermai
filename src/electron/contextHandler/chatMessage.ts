@@ -37,16 +37,19 @@ export class UserMessage extends ChatMessage {
 
 export class LLMMessage extends ChatMessage {
     private solution: Solution;
+    private languageModel: LanguageModel;
 
-    public constructor(text: string, solution: Solution) {
+    public constructor(text: string, languageModel: LanguageModel, solution: Solution) {
         super(text);
         this.solution = solution;
+        this.languageModel = languageModel;
     }
 
     public toDto(): ChatMessageDto {
         return {
             id: this.id,
             type: "LLMMessage",
+            languageModel: this.languageModel,
             text: this.text,
             solution: this.solution.toDto()
         }

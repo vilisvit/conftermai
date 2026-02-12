@@ -60,6 +60,7 @@ type ChatMessageDto = {
 } | {
     id: string;
     type: "LLMMessage";
+    languageModel: LanguageModel;
     text: string;
     solution: Array<CommandsSetDto>;
 }

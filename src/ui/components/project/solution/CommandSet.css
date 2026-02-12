@@ -1,0 +1,95 @@
+.command-set {
+    position: relative;
+    width: 100%;
+}
+
+.command-set-header {
+    width: 100%;
+    position: absolute;
+    display: flex;
+    justify-content: space-between;
+    padding: 1px;
+    z-index: 3;
+}
+
+.relevant-device-name-container {
+    display: flex;
+    height: 33px;
+    padding: 6px 20px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px 0 20px 0;
+    background: #3A1403;
+    color: #F9E6D0;
+    font-size: 17px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+}
+
+.accept-command-set-button-container {
+    display: flex;
+    padding: 6px 12px 6px 8px;
+    align-items: center;
+    gap: 6px;
+    border-radius: 0 8px 0 20px;
+    background: #341501;
+}
+
+.command-set-content {
+    display: flex;
+    padding: 6px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    flex-shrink: 0;
+    align-self: stretch;
+    border-radius: 8px;
+    background: transparent;
+}
+
+.command-set-content::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    border: 0;
+    background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #885D32 0%, rgba(126, 61, 37, 0) 55.29%),
+    radial-gradient(80.69% 208.78% at 108.28% 112.58%, #260D00 0%, rgba(209, 178, 153, 0) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    z-index: 0;
+}
+
+.command-set-content::after {
+    content: "";
+    position: absolute;
+    inset: 1px; /* must match ::before padding */
+    border-radius: calc(8px - 1px);
+    /*inside gradient*/
+    background: linear-gradient(92deg, rgba(123, 52, 2, 0.40) 0%, rgba(75, 5, 4, 0.40) 100%);
+    z-index: 1;
+}
+
+.command-set-text-container {
+    display: flex;
+    font-family: "SFMono-Regular", ui-monospace;
+    padding: 48px 8px 8px 8px;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+    align-self: stretch;
+    border-radius: 4px;
+    background: linear-gradient(108deg, #290802 0%, #100 100%);
+    align-items: flex-start;
+    white-space: pre-line;
+    z-index: 2;
+}
+
+.text-accepted {
+    text-decoration: line-through;
+}
