@@ -1,7 +1,7 @@
-import TerminalView from "./TerminalView.tsx";
-import Devices from "./Devices.tsx";
-import Solution from "./Solution.tsx";
-import Chat from "./Сhat.tsx";
+import TerminalView from "./terminal/TerminalView.tsx";
+import Devices from "./devices/Devices.tsx";
+import Solution from "./solution/Solution.tsx";
+import Chat from "./chat/Сhat.tsx";
 import {useRef} from "react";
 import "./Project.css"
 

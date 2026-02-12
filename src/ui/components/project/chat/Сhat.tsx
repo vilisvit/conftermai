@@ -1,10 +1,6 @@
 import "./Chat.css";
 import {forwardRef, useCallback, useImperativeHandle, useRef} from "react";
 
-type LLMChatHandle = {
-    focusInputField: (initialString?: string) => void;
-};
-
 const MAX_HEIGHT_PX = 300;
 
 const Chat = forwardRef<LLMChatHandle>((_, ref) => {
@@ -35,15 +31,13 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
     }, [autoResize]);
 
     useImperativeHandle(ref, () => ({
-        focusInputField(initialString?: string) {
+        focusInputField(initialString: string) {
             const el = inputRef.current;
             if (!el) return;
             el.focus();
-            if (initialString !== undefined) {
-                el.value = initialString;
-                autoResize();
-                el.setSelectionRange(el.value.length, el.value.length);
-            }
+            el.value = initialString;
+            autoResize();
+            el.setSelectionRange(el.value.length, el.value.length);
         },
     }), [autoResize]);
 

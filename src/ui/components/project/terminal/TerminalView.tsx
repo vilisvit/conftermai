@@ -2,7 +2,7 @@ import './TerminalView.css'
 import {FitAddon} from 'xterm-addon-fit'
 import React, {useEffect, useMemo, useRef} from 'react'
 import {useXTerm} from 'react-xtermjs'
-import {useAppContext} from "../api/AppProvider.tsx";
+import {useAppContext} from "../../../api/AppProvider.tsx";
 
 type TerminalViewProps = {
     focusChatInput: (initialString: string) => void;

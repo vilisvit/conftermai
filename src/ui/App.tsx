@@ -1,6 +1,6 @@
 import "./App.css"
-import Project from "./components/Project.tsx";
-import Menu from "./components/Menu.tsx";
+import Project from "./components/project/Project.tsx";
+import Menu from "./components/menu/Menu.tsx";
 import Dashboard from "./components/Dashboard.tsx";
 import React from "react";
 import {useAppContext} from "./api/AppProvider.tsx";
