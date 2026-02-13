@@ -1,5 +1,5 @@
 import {randomUUID} from "node:crypto";
-import {Context} from "./context.js";
+import {ContextHandler} from "./contextHandler.js";
 
 export class CommandSetError extends Error {
 }
@@ -9,22 +9,23 @@ export class CommandSet {
     private contextDeviceId: string;
     private text: string;
     private isAccepted: boolean;
-    private context: Context;
 
-    public constructor(contextDeviceId: string, text: string, context: Context) {
+    public constructor(contextDeviceId: string, text: string) {
         this.id = randomUUID();
         this.contextDeviceId = contextDeviceId;
         this.text = text;
         this.isAccepted = false;
-        this.context = context;
     }
 
     public accept(): void {
         if (this.isAccepted) {
             throw new CommandSetError("Command set already accepted");
         }
-
-        const device = this.context.getContextDevices().find(contextDevice => contextDevice.getId() === this.contextDeviceId);
+        const currentContext = ContextHandler.getInstance().getCurrentContext();
+        if (!currentContext) {
+            throw new CommandSetError("Current context not found");
+        }
+        const device = currentContext.getContextDevices().find(contextDevice => contextDevice.getId() === this.contextDeviceId);
         if (!device) {
             throw new CommandSetError("This command set was offered for a device that does not exist yet");
         }

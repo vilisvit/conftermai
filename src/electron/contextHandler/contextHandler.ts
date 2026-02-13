@@ -214,7 +214,7 @@ export class ContextHandler {
         device.sendData(data);
     }
 
-    private getCurrentContext(): Context | null {
+    public getCurrentContext(): Context | null {
         if (!this.currentContextId) {
             return null;
         }

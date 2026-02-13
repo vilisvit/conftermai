@@ -2,6 +2,8 @@ import {AIMessage, BaseMessage, createAgent, HumanMessage} from "langchain";
 import {fetchDeviceConfig} from "./tools/deviceTools.js";
 import {ChatMessage, LLMMessage, UserMessage} from "../../contextHandler/chatMessage.js";
 import {Solution} from "../../contextHandler/solution.js";
+import {setSolution} from "./tools/solutionTools.js";
+import {SolutionKeeper} from "./solutionKeeper.js";
 
 
 function chatHistoryToLcMessages(chatHistory: Array<ChatMessage>): Array<BaseMessage> {
@@ -37,7 +39,7 @@ export async function sendMessage(
 ): Promise<LLMMessage> {
     const agent = createAgent({
         model,
-        tools: [fetchDeviceConfig],
+        tools: [fetchDeviceConfig, setSolution],
     });
 
     chatHistory.push(new UserMessage(message));
@@ -52,7 +54,9 @@ export async function sendMessage(
 
     // TODO make up solution extraction logic
     // (?) force LLM to send every message in form {message: string, solution: {[{forDeviceWithId: string, commandText: string}, ...]}}
-    // (?) A tool that pushes solution into a stack and when message is ready we fetch the last element from this stack and this should be our solution
+    // **Let's try this** (?) A tool that pushes solution into a stack and when message is ready we fetch the last element from this stack and this should be our solution
 
-    return new LLMMessage(textOutput, model, new Solution([]));
+    const solution = SolutionKeeper.getInstance().getSolution();
+
+    return new LLMMessage(textOutput, model, solution || new Solution([]));
 }
