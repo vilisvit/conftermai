@@ -3,6 +3,7 @@ import {forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useStat
 import {useAppContext} from "../../../api/AppProvider.tsx";
 import LLMMessageView from "./LLMMessageView.tsx";
 import UserMessageView from "./UserMessageView.tsx";
+import {LANGUAGE_MODELS} from "../../../../shared/enums.ts";
 
 const MAX_HEIGHT_PX = 300;
 
@@ -107,50 +108,68 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
     const mockTyping: TypingMessage = {languageModel: "gemini-2"}
 
     return (
-        <div className="chat-container">
-            <div className="messages-container">
-                <div className="messages">
-                    {mockTyping !== null ?
-                        <LLMMessageView
-                            languageModel={mockTyping.languageModel}
-                            typing={true}
-                        /> : ""
-                    }
-                    {mockChat?.reverse().map((message) => (
-                        message.type === "LLMMessage" ?
-                            <LLMMessageView
-                                languageModel={message.languageModel}
-                                typing={false}
-                                text={message.text}
-                            /> :
-                            <UserMessageView
-                                text={message.text}
-                            />
-                    ))}
-                </div>
-            </div>
-            <div className="input-container">
-                <div className="chat-input-container">
-                    <textarea
-                        className="chat-input"
-                        ref={inputRef}
-                        placeholder="Ask AI..."
-                        rows={1}
-                        onInput={autoResize}
-                        spellCheck={false}
-                        onKeyDown={(e) => {
-                            if (e.key !== "Enter") return;
+        <div className="chat">
+            <div className="model-selector-container">
+                <div className="model-image-container">
 
-                            if (e.shiftKey) {
-                                requestAnimationFrame(autoResize);
-                            } else {
-                                e.preventDefault();
-                                send();
-                            }
-                        }}
-                    />
                 </div>
-                <button className="glass-button-round" onClick={send}/>
+                <select
+                    className="model-selector"
+                    value={appContext.selectedLanguageModel || "gemini-2"}
+                    onChange={(e) => appContext.selectLanguageModel(e.target.value as LanguageModel)}
+                >
+                    {LANGUAGE_MODELS.map((model) => (
+                        <option key={model} value={model}>
+                            {model}{"    >"}
+                        </option>
+                    ))}
+                </select>
+            </div>
+            <div className="chat-container">
+                <div className="messages-container">
+                    <div className="messages">
+                        {mockTyping !== null ?
+                            <LLMMessageView
+                                languageModel={mockTyping.languageModel}
+                                typing={true}
+                            /> : ""
+                        }
+                        {mockChat?.reverse().map((message) => (
+                            message.type === "LLMMessage" ?
+                                <LLMMessageView
+                                    languageModel={message.languageModel}
+                                    typing={false}
+                                    text={message.text}
+                                /> :
+                                <UserMessageView
+                                    text={message.text}
+                                />
+                        ))}
+                    </div>
+                </div>
+                <div className="input-container">
+                    <div className="chat-input-container">
+                        <textarea
+                            className="chat-input"
+                            ref={inputRef}
+                            placeholder="Ask AI..."
+                            rows={1}
+                            onInput={autoResize}
+                            spellCheck={false}
+                            onKeyDown={(e) => {
+                                if (e.key !== "Enter") return;
+
+                                if (e.shiftKey) {
+                                    requestAnimationFrame(autoResize);
+                                } else {
+                                    e.preventDefault();
+                                    send();
+                                }
+                            }}
+                        />
+                    </div>
+                    <button className="glass-button-round" onClick={send}/>
+                </div>
             </div>
         </div>
     );

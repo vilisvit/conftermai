@@ -10,7 +10,7 @@ type LLMMessageViewProps = {
 const LLMMessageView: React.FC<LLMMessageViewProps> = ({languageModel, typing, text}) => {
     return (
         <div className="llm-message-container">
-            <div className="llm-author-image">
+            <div className="llm-author-image-container">
 
             </div>
             <div className="llm-message">

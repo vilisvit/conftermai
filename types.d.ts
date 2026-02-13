@@ -32,7 +32,7 @@ type SSHConnectResult = {
 
 type DeviceVendor = "cisco" | "mikrotik";
 
-type LanguageModel = "gemini-2"
+type LanguageModel = "gemini-2" | "gpt-5"
 
 type ContextOverviewDto = {
     id: string;
@@ -77,12 +77,6 @@ type DeviceProfileDto = {
     vendor: DeviceVendor;
     connectionConfig: ConnectionConfig;
 }
-
-type AttachAndConnectResponse = {
-    contextDevice: ContextDeviceDto;
-    sshConnectResultPromise: Promise<SSHConnectResult>;
-}
-
 
 interface Window {
     electronAPI: {
