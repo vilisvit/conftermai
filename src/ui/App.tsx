@@ -1,7 +1,7 @@
 import "./App.css"
 import Project from "./components/project/Project.tsx";
 import Menu from "./components/menu/Menu.tsx";
-import Dashboard from "./components/Dashboard.tsx";
+import Dashboard from "./components/dashboard/Dashboard.tsx";
 import React from "react";
 import {useAppContext} from "./api/AppProvider.tsx";
 
@@ -12,7 +12,7 @@ const App: React.FC = () => {
     return (
         <>
             <Menu/>
-            {context.projectName !== null ? ( // temporary reverse
+            {context.projectName === null ? (
                 <Dashboard/>
             ) : (
                 <Project/>
