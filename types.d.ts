@@ -32,7 +32,7 @@ type SSHConnectResult = {
 
 type DeviceVendor = "cisco" | "mikrotik";
 
-type LanguageModel = "gemini-2" | "gpt-5"
+type LanguageModel = "gemini-2.5-flash" | "gpt-5"
 
 type ContextOverviewDto = {
     id: string;

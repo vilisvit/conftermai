@@ -41,11 +41,19 @@ export class ContextHandler {
         return this.contextList;
     }
 
-    public openContext(contextId: string): void {
+    public openContext(contextId: string): Context {
         if (!this.contextList.some(context => context.getId() === contextId)) {
             throw new ContextHandlerError("Context not found");
         }
+
+        const newCurrentContext = this.contextList.find(c => c.getId() === contextId);
+        if (!newCurrentContext) {
+            throw new ContextHandlerError(`Context with id ${contextId} not found`);
+        }
+
         this.currentContextId = contextId;
+
+        return newCurrentContext;
     }
 
     public closeCurrentContext(): void {
@@ -249,7 +257,7 @@ export class ContextHandler {
         // else not an error because proper resize handling is not required then
     }
 
-    public async fetchDeviceConfig(contextDeviceId: string): Promise<string> {
+    public async fetchContextDeviceConfig(contextDeviceId: string): Promise<string> {
         const context = this.getCurrentContextOrThrow();
         if (!context) {
             throw new ContextHandlerError("Context not selected");

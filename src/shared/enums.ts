@@ -1,1 +1,1 @@
-export const LANGUAGE_MODELS: Array<LanguageModel> = ["gemini-2", "gpt-5"] as const;
+export const LANGUAGE_MODELS: Array<LanguageModel> = ["gemini-2.5-flash", "gpt-5"] as const;

@@ -1,4 +1,4 @@
-import {ChatMessage, LLMMessage} from "./chatMessage.js";
+import {ChatMessage, LLMMessage, UserMessage} from "./chatMessage.js";
 import {sendMessage} from "../services/llm/llmService.js";
 
 export class ChatError extends Error {
@@ -11,14 +11,16 @@ export class Chat {
     public constructor();
     public constructor(languageModel: LanguageModel, history: Array<ChatMessage>);
 
-    public constructor(languageModel: LanguageModel = "gemini-2" as LanguageModel, history: Array<ChatMessage> = []) {
+    public constructor(languageModel: LanguageModel = "gemini-2.5-flash" as LanguageModel, history: Array<ChatMessage> = []) {
         this.languageModel = languageModel;
         this.history = history;
     }
 
     public async sendMessage(message: string): Promise<LLMMessage> {
-        const aiMessage = await sendMessage(message, this.languageModel, this.history);
+        this.history.push(new UserMessage(message));
+        const aiMessage = await sendMessage(this.languageModel, this.history);
         this.history.push(aiMessage);
+        console.log(this.history);
         return aiMessage;
     }
 

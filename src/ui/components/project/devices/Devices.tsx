@@ -1,173 +1,173 @@
 import "./Devices.css"
-// import {useAppContext} from "../api/AppProvider.tsx";
 import Device from "./Device.tsx";
+import {useAppContext} from "../../../api/AppProvider.tsx";
 
 function Devices() {
 
-    // const appContext = useAppContext();
+    const appContext = useAppContext();
 
-    const mockDevices: Array<ContextDeviceDto> = [
-        {
-            id: "id",
-            device: {
-                id: "id2",
-                name: "SW-1",
-                vendor: "cisco",
-                connectionConfig: {
-                    host: "192.168.0.1",
-                    username: "admin",
-                    password: "secret",
-                    port: 22,
-                    allowLegacyAlgorithms: false,
-                }
-            },
-            isConnected: true,
-        },
-        {
-            id: "id",
-            device: {
-                id: "id2",
-                name: "SW-1",
-                vendor: "cisco",
-                connectionConfig: {
-                    host: "192.168.0.1",
-                    username: "admin",
-                    password: "secret",
-                    port: 22,
-                    allowLegacyAlgorithms: false,
-                }
-            },
-            isConnected: true,
-        },
-        {
-            id: "id",
-            device: {
-                id: "id2",
-                name: "SW-1",
-                vendor: "cisco",
-                connectionConfig: {
-                    host: "192.168.0.1",
-                    username: "admin",
-                    password: "secret",
-                    port: 22,
-                    allowLegacyAlgorithms: false,
-                }
-            },
-            isConnected: true,
-        },
-        {
-            id: "id",
-            device: {
-                id: "id2",
-                name: "SW-1",
-                vendor: "cisco",
-                connectionConfig: {
-                    host: "192.168.0.1",
-                    username: "admin",
-                    password: "secret",
-                    port: 22,
-                    allowLegacyAlgorithms: false,
-                }
-            },
-            isConnected: true,
-        },
-        {
-            id: "id",
-            device: {
-                id: "id2",
-                name: "SW-1",
-                vendor: "cisco",
-                connectionConfig: {
-                    host: "192.168.0.1",
-                    username: "admin",
-                    password: "secret",
-                    port: 22,
-                    allowLegacyAlgorithms: false,
-                }
-            },
-            isConnected: true,
-        },
-        {
-            id: "id",
-            device: {
-                id: "id2",
-                name: "SW-1",
-                vendor: "cisco",
-                connectionConfig: {
-                    host: "192.168.0.1",
-                    username: "admin",
-                    password: "secret",
-                    port: 22,
-                    allowLegacyAlgorithms: false,
-                }
-            },
-            isConnected: true,
-        },
-        {
-            id: "id",
-            device: {
-                id: "id2",
-                name: "SW-1",
-                vendor: "cisco",
-                connectionConfig: {
-                    host: "192.168.0.1",
-                    username: "admin",
-                    password: "secret",
-                    port: 22,
-                    allowLegacyAlgorithms: false,
-                }
-            },
-            isConnected: true,
-        },
-        {
-            id: "id",
-            device: {
-                id: "id2",
-                name: "SW-1",
-                vendor: "cisco",
-                connectionConfig: {
-                    host: "192.168.0.1",
-                    username: "admin",
-                    password: "secret",
-                    port: 22,
-                    allowLegacyAlgorithms: false,
-                }
-            },
-            isConnected: true,
-        },
-        {
-            id: "id",
-            device: {
-                id: "id2",
-                name: "SW-1",
-                vendor: "cisco",
-                connectionConfig: {
-                    host: "192.168.0.1",
-                    username: "admin",
-                    password: "secret",
-                    port: 22,
-                    allowLegacyAlgorithms: false,
-                }
-            },
-            isConnected: true,
-        },
-        {
-            id: "id",
-            device: {
-                id: "id2",
-                name: "SW-1",
-                vendor: "cisco",
-                connectionConfig: {
-                    host: "192.168.0.1",
-                    username: "admin",
-                    password: "secret",
-                    port: 22,
-                    allowLegacyAlgorithms: false,
-                }
-            },
-            isConnected: true,
-        },
-    ]
+    // const mockDevices: Array<ContextDeviceDto> = [
+    //     {
+    //         id: "id",
+    //         device: {
+    //             id: "id2",
+    //             name: "SW-1",
+    //             vendor: "cisco",
+    //             connectionConfig: {
+    //                 host: "192.168.0.1",
+    //                 username: "admin",
+    //                 password: "secret",
+    //                 port: 22,
+    //                 allowLegacyAlgorithms: false,
+    //             }
+    //         },
+    //         isConnected: true,
+    //     },
+    //     {
+    //         id: "id",
+    //         device: {
+    //             id: "id2",
+    //             name: "SW-1",
+    //             vendor: "cisco",
+    //             connectionConfig: {
+    //                 host: "192.168.0.1",
+    //                 username: "admin",
+    //                 password: "secret",
+    //                 port: 22,
+    //                 allowLegacyAlgorithms: false,
+    //             }
+    //         },
+    //         isConnected: true,
+    //     },
+    //     {
+    //         id: "id",
+    //         device: {
+    //             id: "id2",
+    //             name: "SW-1",
+    //             vendor: "cisco",
+    //             connectionConfig: {
+    //                 host: "192.168.0.1",
+    //                 username: "admin",
+    //                 password: "secret",
+    //                 port: 22,
+    //                 allowLegacyAlgorithms: false,
+    //             }
+    //         },
+    //         isConnected: true,
+    //     },
+    //     {
+    //         id: "id",
+    //         device: {
+    //             id: "id2",
+    //             name: "SW-1",
+    //             vendor: "cisco",
+    //             connectionConfig: {
+    //                 host: "192.168.0.1",
+    //                 username: "admin",
+    //                 password: "secret",
+    //                 port: 22,
+    //                 allowLegacyAlgorithms: false,
+    //             }
+    //         },
+    //         isConnected: true,
+    //     },
+    //     {
+    //         id: "id",
+    //         device: {
+    //             id: "id2",
+    //             name: "SW-1",
+    //             vendor: "cisco",
+    //             connectionConfig: {
+    //                 host: "192.168.0.1",
+    //                 username: "admin",
+    //                 password: "secret",
+    //                 port: 22,
+    //                 allowLegacyAlgorithms: false,
+    //             }
+    //         },
+    //         isConnected: true,
+    //     },
+    //     {
+    //         id: "id",
+    //         device: {
+    //             id: "id2",
+    //             name: "SW-1",
+    //             vendor: "cisco",
+    //             connectionConfig: {
+    //                 host: "192.168.0.1",
+    //                 username: "admin",
+    //                 password: "secret",
+    //                 port: 22,
+    //                 allowLegacyAlgorithms: false,
+    //             }
+    //         },
+    //         isConnected: true,
+    //     },
+    //     {
+    //         id: "id",
+    //         device: {
+    //             id: "id2",
+    //             name: "SW-1",
+    //             vendor: "cisco",
+    //             connectionConfig: {
+    //                 host: "192.168.0.1",
+    //                 username: "admin",
+    //                 password: "secret",
+    //                 port: 22,
+    //                 allowLegacyAlgorithms: false,
+    //             }
+    //         },
+    //         isConnected: true,
+    //     },
+    //     {
+    //         id: "id",
+    //         device: {
+    //             id: "id2",
+    //             name: "SW-1",
+    //             vendor: "cisco",
+    //             connectionConfig: {
+    //                 host: "192.168.0.1",
+    //                 username: "admin",
+    //                 password: "secret",
+    //                 port: 22,
+    //                 allowLegacyAlgorithms: false,
+    //             }
+    //         },
+    //         isConnected: true,
+    //     },
+    //     {
+    //         id: "id",
+    //         device: {
+    //             id: "id2",
+    //             name: "SW-1",
+    //             vendor: "cisco",
+    //             connectionConfig: {
+    //                 host: "192.168.0.1",
+    //                 username: "admin",
+    //                 password: "secret",
+    //                 port: 22,
+    //                 allowLegacyAlgorithms: false,
+    //             }
+    //         },
+    //         isConnected: true,
+    //     },
+    //     {
+    //         id: "id",
+    //         device: {
+    //             id: "id2",
+    //             name: "SW-1",
+    //             vendor: "cisco",
+    //             connectionConfig: {
+    //                 host: "192.168.0.1",
+    //                 username: "admin",
+    //                 password: "secret",
+    //                 port: 22,
+    //                 allowLegacyAlgorithms: false,
+    //             }
+    //         },
+    //         isConnected: true,
+    //     },
+    // ]
 
     return (
         <>
@@ -181,7 +181,7 @@ function Devices() {
             </div>
             <div className="devices-container">
                 <div className="device-list">
-                    {mockDevices.map((device) => (
+                    {appContext.projectDevices.map((device) => (
                         <Device collapsed={false} device={device}/>
                     ))}
                 </div>

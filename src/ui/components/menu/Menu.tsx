@@ -1,16 +1,61 @@
-import "./Menu.css"
+import "./Menu.css";
+import {useEffect, useRef, useState} from "react";
+import {useAppContext} from "../../api/AppProvider.tsx";
 
 function Menu() {
+    const [projectMenuOpen, setProjectMenuOpen] = useState(false);
+    const projectMenuRef = useRef<HTMLDivElement | null>(null);
+
+    const appContext = useAppContext();
+
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (!projectMenuRef.current) return;
+            if (!projectMenuRef.current.contains(e.target as Node)) {
+                setProjectMenuOpen(false);
+            }
+        };
+
+        const handleEsc = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setProjectMenuOpen(false);
+        };
+
+        document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("keydown", handleEsc);
+
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("keydown", handleEsc);
+        };
+    }, []);
+
     return (
         <div className="menu-bar">
             <div className="menu-buttons">
-                <button className="glass-button" onClick={() => {
+                <div className="menu-dropdown" ref={projectMenuRef}>
+                    <button
+                        className="glass-button"
+                        onClick={() => setProjectMenuOpen((v) => !v)}
+                    >
+                        Project
+                    </button>
 
-                }}>
-                    Project
-                </button>
-                <button className="glass-button" onClick={() => {
+                    {projectMenuOpen && (
+                        <div className="dropdown-panel">
+                            <button
+                                className="dropdown-item"
+                                onClick={() => {
+                                    setProjectMenuOpen(false);
+                                    appContext.closeCurrentProject();
+                                }}
+                            >
+                                Go back
+                            </button>
+                        </div>
+                    )}
+                </div>
 
+                <button className="glass-button" onClick={() => {
                 }}>
                     Edit
                 </button>
@@ -33,7 +78,7 @@ function Menu() {
                 </button>
             </div>
         </div>
-    )
+    );
 }
 
-export default Menu
+export default Menu;

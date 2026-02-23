@@ -73,39 +73,43 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
         },
     }), [autoResize]);
 
-    const mockChat: Array<ChatMessageDto> = [
-        {
-            id: "asfasdf",
-            type: "userMessage",
-            text: "hello"
-        },
-        {
-            id: "asfasdf",
-            type: "LLMMessage",
-            text: "hello",
-            languageModel: "gemini-2",
-            solution: []
-        },
-        {
-            id: "asfasdf",
-            type: "userMessage",
-            text: "veeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeery long message"
-        },
-        {
-            id: "asfasdf",
-            type: "LLMMessage",
-            text: "veeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeery long ai message",
-            languageModel: "gemini-2",
-            solution: []
-        },
-        {
-            id: "asfasdf",
-            type: "userMessage",
-            text: "test test"
-        },
-    ];
+    // const mockChat: Array<ChatMessageDto> = [
+    //     {
+    //         id: "asfasdf",
+    //         type: "userMessage",
+    //         text: "hello"
+    //     },
+    //     {
+    //         id: "asfasdf",
+    //         type: "LLMMessage",
+    //         text: "hello",
+    //         languageModel: "gemini-2",
+    //         solution: []
+    //     },
+    //     {
+    //         id: "asfasdf",
+    //         type: "userMessage",
+    //         text: "veeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeery long message"
+    //     },
+    //     {
+    //         id: "asfasdf",
+    //         type: "LLMMessage",
+    //         text: "veeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeery long ai message",
+    //         languageModel: "gemini-2",
+    //         solution: []
+    //     },
+    //     {
+    //         id: "asfasdf",
+    //         type: "userMessage",
+    //         text: "test test"
+    //     },
+    // ];
 
-    const mockTyping: TypingMessage = {languageModel: "gemini-2"}
+    // const mockTyping: TypingMessage = {languageModel: "gemini-2"}
+
+    useEffect(() => {
+        console.log(appContext.chatHistory);
+    }, [appContext.chatHistory]);
 
     return (
         <div className="chat">
@@ -128,22 +132,26 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
             <div className="chat-container">
                 <div className="messages-container">
                     <div className="messages">
-                        {mockTyping !== null ?
+                        {typingMessage !== null ?
                             <LLMMessageView
-                                languageModel={mockTyping.languageModel}
+                                languageModel={typingMessage.languageModel}
                                 typing={true}
                             /> : ""
                         }
-                        {mockChat?.reverse().map((message) => (
-                            message.type === "LLMMessage" ?
+                        {appContext.chatHistory?.slice().reverse().map((message, index) => (
+                            message.type === "LLMMessage" ? (
                                 <LLMMessageView
+                                    key={index}
                                     languageModel={message.languageModel}
                                     typing={false}
                                     text={message.text}
-                                /> :
+                                />
+                            ) : (
                                 <UserMessageView
+                                    key={index}
                                     text={message.text}
                                 />
+                            )
                         ))}
                     </div>
                 </div>

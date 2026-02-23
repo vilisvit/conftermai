@@ -12,11 +12,13 @@ const App: React.FC = () => {
     return (
         <>
             <Menu/>
-            {context.projectName === null ? (
-                <Dashboard/>
-            ) : (
-                <Project/>
-            )}
+            <div className="app-body">
+                {context.projectName === null ? (
+                    <Dashboard/>
+                ) : (
+                    <Project/>
+                )}
+            </div>
         </>
     );
 };

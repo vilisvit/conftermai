@@ -31,6 +31,7 @@ type ProjectContextType = {
 
     // methods
 
+    createAndOpenProject: (name: string) => void;
     openProject: (contextId: string) => void;
     closeCurrentProject: () => void;
 
@@ -85,6 +86,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         };
     }, []);
 
+    const handleOpenProject = async (projectOverview: ContextOverviewDto) => {
+        setProjectName(projectOverview.name);
+        const chat = await window.electronAPI.loadChat()
+        setChatHistory(chat.history);
+        setSelectedLanguageModel(chat.languageModel);
+        const devices = await window.electronAPI.getContextDevicesList();
+        setProjectDevices(devices.map(device => ({...device, connecting: false})));
+        const lastLlm = [...chat.history].reverse().find(
+            (m: ChatMessageDto) => m.type === "LLMMessage"
+        );
+        setCommandSets(lastLlm?.solution ?? []);
+    }
+
     const value: ProjectContextType = {
         projectName,
         chatHistory,
@@ -93,34 +107,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         commandSets,
         selectedDeviceId,
         deviceProfiles,
+        createAndOpenProject: async (name) => {
+            const projectOverview = await window.electronAPI.createContext(name);
+            await handleOpenProject(projectOverview);
+        },
         openProject: async (projectId: string) => {
             const projectOverview = await window.electronAPI.openContext(projectId)
-            setProjectName(projectOverview.name);
-            const chat = await window.electronAPI.loadChat()
-            setChatHistory(chat.history);
-            setSelectedLanguageModel(chat.languageModel);
-            const devices = await window.electronAPI.getContextDevicesList();
-            setProjectDevices(devices.map(device => ({...device, connecting: false})));
-            const lastLlm = [...chat.history].reverse().find(
-                (m: ChatMessageDto) => m.type === "LLMMessage"
-            );
-            setCommandSets(lastLlm?.solution ?? []);
+            console.log(`opened project with id ${projectId}: `, projectOverview);
+            await handleOpenProject(projectOverview);
         },
         closeCurrentProject: () => {
-            window.electronAPI.closeCurrentContext();
             setProjectName(null);
             setChatHistory([]);
             setSelectedLanguageModel(null);
             setProjectDevices([]);
             setCommandSets([]);
+            window.electronAPI.closeCurrentContext();
         },
         selectLanguageModel: (languageModel: LanguageModel) => {
             window.electronAPI.selectLanguageModel(languageModel);
             setSelectedLanguageModel(languageModel);
         },
         sendMessage: async (message: string) => {
-            const response = await window.electronAPI.sendMessage(message);
-            setChatHistory(prev => [...prev, response]);
+            window.electronAPI.sendMessage(message).then(async () => {
+                const chat = await window.electronAPI.loadChat()
+                setChatHistory(chat.history);
+            });
+            const chat = await window.electronAPI.loadChat()
+            setChatHistory(chat.history);
         },
         createDevice: async (deviceProfile: DeviceProfileDto) => {
             const newProjectDevice = await window.electronAPI.createDevice(deviceProfile);

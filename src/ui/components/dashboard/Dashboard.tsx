@@ -1,53 +1,95 @@
 import './Dashboard.css'
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import ProjectCard from "./ProjectCard.tsx";
 import CreateProject from "./CreateProject.tsx";
+import PopupWrapper from "../popup/PopupWrapper.tsx";
+import {useAppContext} from "../../api/AppProvider.tsx";
 
 const Dashboard: React.FC = () => {
     const [projectList, setProjectList] = useState<ContextOverviewDto[]>([]);
 
-    // useEffect(() => {
-    //     window.electronAPI.getContextList().then(contextList => setProjectList(contextList));
-    // }, []);
+    useEffect(() => {
+        window.electronAPI.getContextList().then(contextList => {
+            setProjectList(contextList);
+            console.log(contextList);
+        });
+    }, []);
 
-    const mockProjectList: Array<ContextOverviewDto> = [
-        {
-            id: "asfdasf",
-            name: "project1",
-            aiOverview: "safasgsag",
-            attachedDeviceCount: 1,
-        },
-        {
-            id: "asfdasf",
-            name: "project1",
-            aiOverview: "safasgsag",
-            attachedDeviceCount: 1,
-        },
-        {
-            id: "asfdasf",
-            name: "project1",
-            aiOverview: "safasgsag",
-            attachedDeviceCount: 1,
-        },
-        {
-            id: "asfdasf",
-            name: "project1",
-            aiOverview: "safasgsag",
-            attachedDeviceCount: 1,
-        },
-    ]
+    const appContext = useAppContext();
+
+    const [popupOpened, setPopupOpened] = useState(false);
+    const [projectName, setProjectName] = useState("");
+
+    const handleCreate = () => {
+        const name = projectName.trim();
+        if (!name) return;
+
+        appContext.createAndOpenProject(name);
+    };
+
+    // const mockProjectList: Array<ContextOverviewDto> = [
+    //     {
+    //         id: "asfdasf",
+    //         name: "project1",
+    //         aiOverview: "safasgsag",
+    //         attachedDeviceCount: 1,
+    //     },
+    //     {
+    //         id: "asfdasf",
+    //         name: "project1",
+    //         aiOverview: "safasgsag",
+    //         attachedDeviceCount: 1,
+    //     },
+    //     {
+    //         id: "asfdasf",
+    //         name: "project1",
+    //         aiOverview: "safasgsag",
+    //         attachedDeviceCount: 1,
+    //     },
+    //     {
+    //         id: "asfdasf",
+    //         name: "project1",
+    //         aiOverview: "safasgsag",
+    //         attachedDeviceCount: 1,
+    //     },
+    // ]
 
     return (
         <div className="dashboard">
             <div className="projects-grid-container">
                 <div className="projects-grid">
-                    {mockProjectList.map((item) => (
+                    {projectList.map((item) => (
                         <ProjectCard key={item.id} projectId={item.id} name={item.name} aiOverview={item.aiOverview}
                                      attachedDeviceCount={item.attachedDeviceCount}/>
                     ))}
-                    <CreateProject/>
+                    <CreateProject
+                        onClick={() => setPopupOpened(true)}
+                    />
                 </div>
             </div>
+            <PopupWrapper
+                isOpen={popupOpened}
+                onClose={() => setPopupOpened(false)}
+            >
+                <div className="create-project-popup">
+                    <input
+                        placeholder="Project name"
+                        value={projectName}
+                        onChange={(e) => setProjectName(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter") handleCreate();
+                        }}
+                    />
+
+                    <button
+                        className="create-project-button"
+                        onClick={handleCreate}
+                        disabled={projectName.trim().length === 0}
+                    >
+                        Create
+                    </button>
+                </div>
+            </PopupWrapper>
             <div className="device-profiles">
 
             </div>

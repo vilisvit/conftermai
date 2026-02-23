@@ -43,6 +43,11 @@
     z-index: 1;
 }
 
+.chat-container::before,
+.chat-container::after {
+    pointer-events: none;
+}
+
 .messages-container {
     display: flex;
     padding: 6px;

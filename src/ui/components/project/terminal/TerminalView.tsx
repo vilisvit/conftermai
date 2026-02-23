@@ -18,6 +18,8 @@ const TerminalView: React.FC<TerminalViewProps> = ({focusChatInput}) => {
 
     const buffer = useRef("");
 
+    const addonLoadedRef = useRef(false);
+
     useEffect(() => {
         if (!terminal) return;
 
@@ -42,7 +44,10 @@ const TerminalView: React.FC<TerminalViewProps> = ({focusChatInput}) => {
 
         terminal.options.theme = {background: "#210D02"}
 
-        terminal.loadAddon(fitAddon);
+        if (!addonLoadedRef.current) {
+            terminal.loadAddon(fitAddon);
+            addonLoadedRef.current = true;
+        }
 
         const computeCellSize = () => {
             fitAddon.fit();

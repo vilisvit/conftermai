@@ -1,9 +1,11 @@
 import {AIMessage, BaseMessage, createAgent, HumanMessage} from "langchain";
-import {fetchDeviceConfig} from "./tools/deviceTools.js";
+import {fetchDeviceConfig, getAttachedDevices} from "./tools/deviceTools.js";
 import {ChatMessage, LLMMessage, UserMessage} from "../../contextHandler/chatMessage.js";
 import {Solution} from "../../contextHandler/solution.js";
 import {setSolution} from "./tools/solutionTools.js";
 import {SolutionKeeper} from "./solutionKeeper.js";
+import {ChatGoogleGenerativeAI} from "@langchain/google-genai";
+import "dotenv/config";
 
 
 function chatHistoryToLcMessages(chatHistory: Array<ChatMessage>): Array<BaseMessage> {
@@ -32,23 +34,60 @@ function extractAssistantText(result: unknown): string {
     return JSON.stringify(result);
 }
 
+function getModel(modelName: LanguageModel) {
+    // TODO: Add caching models
+    switch (modelName) {
+        case "gemini-2.5-flash":
+            return new ChatGoogleGenerativeAI({
+                model: modelName,
+                apiKey: process.env.GOOGLE_API_KEY,
+            });
+        default:
+            throw new Error(`Unsupported model: ${modelName}`);
+    }
+}
+
 export async function sendMessage(
-    message: string,
-    model: LanguageModel,
+    modelName: LanguageModel,
     chatHistory: Array<ChatMessage>
 ): Promise<LLMMessage> {
-    const agent = createAgent({
-        model,
-        tools: [fetchDeviceConfig, setSolution],
-    });
 
-    chatHistory.push(new UserMessage(message));
+    const modelInstance = getModel(modelName);
+
+    const agent = createAgent({
+        model: modelInstance,
+        tools: [getAttachedDevices, fetchDeviceConfig, setSolution],
+    });
 
     const lcMessages = chatHistoryToLcMessages(chatHistory);
 
-    const result = await agent.invoke({
-        messages: lcMessages,
-    });
+    const executedTools: Array<{ name: string; input: unknown; output?: unknown }> = [];
+
+    // TODO: add proper error handling for rate limited case
+    const result = await agent.invoke(
+        {messages: lcMessages},
+        {
+            callbacks: [
+                {
+                    handleToolStart(tool, input) {
+                        executedTools.push({
+                            name: tool?.name ?? "unknown",
+                            input,
+                        });
+                    },
+                    handleToolEnd(output) {
+                        const last = executedTools[executedTools.length - 1];
+                        if (last) last.output = output;
+                    },
+                    handleToolError(err) {
+                        console.error("[TOOL ERROR]", err);
+                    },
+                },
+            ],
+        }
+    );
+
+    // console.log("Executed tools:", executedTools);
 
     const textOutput = extractAssistantText(result);
 
@@ -58,5 +97,5 @@ export async function sendMessage(
 
     const solution = SolutionKeeper.getInstance().getSolution();
 
-    return new LLMMessage(textOutput, model, solution || new Solution([]));
+    return new LLMMessage(textOutput, modelName, solution || new Solution([]));
 }

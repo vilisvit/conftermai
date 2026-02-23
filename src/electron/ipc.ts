@@ -6,13 +6,13 @@ const contextHandler = ContextHandler.getInstance();
 
 export function registerIPC(mainWindow: BrowserWindow) {
     ipcMain.handle("getContextList", async () => {
-        return contextHandler.getContextList();
+        return contextHandler.getContextList().map(context => context.getOverviewDto());
     });
 
     ipcMain.handle("openContext", async (_, args: {
         contextId: string
     }) => {
-        return contextHandler.openContext(args.contextId);
+        return contextHandler.openContext(args.contextId).getOverviewDto();
     });
 
     ipcMain.handle("createContext", async (_, args: {
