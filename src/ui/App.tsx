@@ -12,7 +12,7 @@ const App: React.FC = () => {
     return (
         <>
             <Menu/>
-            <div className="app-body">
+            <div className="app-body"> {/* className should persist for correct popup showing*/}
                 {context.projectName === null ? (
                     <Dashboard/>
                 ) : (

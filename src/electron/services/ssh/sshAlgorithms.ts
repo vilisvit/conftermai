@@ -1,7 +1,6 @@
 import {CipherAlgorithm, KexAlgorithm, MacAlgorithm, ServerHostKeyAlgorithm} from "ssh2";
 
 const secureCiphers = [
-    "chacha20-poly1305@openssh.com",
     "aes128-gcm@openssh.com",
     "aes256-gcm@openssh.com",
     "aes128-ctr",
@@ -18,7 +17,6 @@ const legacyCiphers = [
     "arcfour128",
     "arcfour",
     "blowfish-cbc",
-    "cast128-cbc",
 ] as const satisfies readonly CipherAlgorithm[];
 
 const secureHmacs = [

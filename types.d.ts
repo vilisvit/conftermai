@@ -11,6 +11,13 @@ type ConnectionConfig = {
     allowLegacyAlgorithms: boolean;
 }
 
+type ConnectionConfigSafe = {
+    host: string;
+    username: string;
+    port: number;
+    allowLegacyAlgorithms: boolean;
+}
+
 type TerminalSize = {
     rows: number;
     cols: number;
@@ -32,7 +39,7 @@ type SSHConnectResult = {
 
 type DeviceVendor = "cisco" | "mikrotik";
 
-type LanguageModel = "gemini-2.5-flash" | "gpt-5"
+type LanguageModel = "gemini-2.5-flash" | "gpt-4o-mini"
 
 type ContextOverviewDto = {
     id: string;
@@ -67,7 +74,7 @@ type ChatMessageDto = {
 
 type ContextDeviceDto = {
     id: string;
-    device: DeviceProfileDto;
+    deviceProfile: DeviceProfileDto;
     isConnected: boolean;
 }
 
@@ -75,7 +82,7 @@ type DeviceProfileDto = {
     id: string;
     name: string;
     vendor: DeviceVendor;
-    connectionConfig: ConnectionConfig;
+    connectionConfig: ConnectionConfigSafe;
 }
 
 interface Window {
@@ -98,7 +105,7 @@ interface Window {
         getContextDevicesList(): Promise<Array<ContextDeviceDto>>;
 
         // adds DeviceProfile to profiles db and attaches device to context creating ContextDevice instance
-        createDevice(deviceProfile: DeviceProfileDto): Promise<ContextDeviceDto>;
+        createDeviceProfile(name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig): Promise<DeviceProfileDto>;
 
         connectToContextDevice(contextDeviceId: string): void;
         disconnectFromDevice(contextDeviceId: string): void;
@@ -125,7 +132,7 @@ interface Window {
 
         onError(cb: (err: Error) => void): () => void;
 
-        showError(error: Error): void;
+        showErrorBox(error: Error): void;
 
         windowClose(): void;
         windowMaximize(): void;

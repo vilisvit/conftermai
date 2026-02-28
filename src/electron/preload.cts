@@ -20,7 +20,11 @@ contextBridge.exposeInMainWorld("electronAPI", {
 
     getContextDevicesList: () => ipcRenderer.invoke("getContextDevicesList"),
 
-    createDevice: (deviceProfile: DeviceProfileDto) => ipcRenderer.invoke("createDevice", {deviceProfile}), // includes selecting
+    createDeviceProfile: (name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => ipcRenderer.invoke("createDeviceProfile", {
+        name,
+        vendor,
+        connectionConfig
+    }),
 
     connectToContextDevice: (contextDeviceId: string) => ipcRenderer.send("connectToContextDevice", {
         contextDeviceId
@@ -30,9 +34,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
         contextDeviceId
     }),
 
-    createAndConnect: (deviceProfile: DeviceProfileDto) => ipcRenderer.invoke("createAndConnect", {
-        deviceProfile
-    }),
     attachDevices: (deviceProfileIdList: Array<string>) => ipcRenderer.invoke("attachDevices", {deviceProfileIdList}),
     attachAndConnectDevices: (deviceProfileIdList: Array<string>) => ipcRenderer.invoke("attachAndConnectDevices", {
         deviceProfileIdList
@@ -63,8 +64,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
         ipcRenderer.on("dataFromSelectedDevice", handler);
         return () => ipcRenderer.removeListener("dataFromSelectedDevice", handler);
     },
-
-    updateTerminalSize: (terminalSize: TerminalSize) => ipcRenderer.send("updateTerminalSize", {terminalSize}),
 
     onError: (cb: (chunk: string) => void) => {
         const handler = (_: any, message: string) => cb(message);

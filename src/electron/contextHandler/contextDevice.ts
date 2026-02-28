@@ -42,7 +42,7 @@ export class ContextDevice {
     public toDto(): ContextDeviceDto {
         return {
             id: this.id,
-            device: this.deviceProfile.toDto(),
+            deviceProfile: this.deviceProfile.toDto(),
             isConnected: this.isConnected,
         }
     }
@@ -50,7 +50,7 @@ export class ContextDevice {
     public async disconnect() {
         // well maybe we should just ignore it and not throw an error but nevermind (for now)
         if (this.isConnected) {
-            throw new ContextDeviceError("already not connected");
+            return;
         }
 
         this.managementSession?.disconnect();
@@ -66,7 +66,7 @@ export class ContextDevice {
 
     public async connect(): Promise<SSHConnectResult> {
         if (this.isConnected) {
-            throw new ContextDeviceError("Device already connected");
+            throw new ContextDeviceError("ProjectDevice already connected");
         }
 
         this.mainSession = new SSHSession();
@@ -88,10 +88,10 @@ export class ContextDevice {
         try {
             await this.mainSession.connect(connectPayload);
             console.log('Main session established');
-
+            this.isConnected = true;
             try {
                 await this.managementSession.connect(connectPayload);
-                console.log('Config session established');
+                console.log('Management session established');
                 return {success: true};
             } catch {
                 const choice = dialog.showMessageBoxSync({
@@ -107,6 +107,7 @@ export class ContextDevice {
                     return {success: true};
                 } else {
                     await this.mainSession?.disconnect();
+                    this.isConnected = false;
                     return {success: false, error: "User declined to continue with a single SSH session"};
                 }
             }
@@ -137,11 +138,8 @@ export class ContextDevice {
         this.mainSession?.write(data);
     }
 
-    public handleTerminalResize(newTerminalSize: TerminalSize) {
-        // TODO
-    }
-
     private handleNewData(data: string): void {
+        console.log(`Received chunk in main session: ${JSON.stringify(data)}`);
         this.log += data;
         if (this.context.getCurrentSelectedContextDevice() === this) {
             RequestHandler.getInstance().sendDataFromSelectedDevice(data);

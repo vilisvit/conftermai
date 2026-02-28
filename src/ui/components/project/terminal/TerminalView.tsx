@@ -109,7 +109,7 @@ const TerminalView: React.FC<TerminalViewProps> = ({focusChatInput}) => {
     return (
         <div className="terminal">
             <div className="terminal-device-name-container">
-                {appContext.projectDevices.find(device => device.id === appContext.selectedDeviceId)?.device.name || "[Unknown device]"}
+                {appContext.projectDevices.find(device => device.id === appContext.selectedDeviceId)?.deviceProfile.name || "[no devices selected]"}
             </div>
             <div className="terminal-container">
                 <div className="terminal-content" ref={terminalRef}/>

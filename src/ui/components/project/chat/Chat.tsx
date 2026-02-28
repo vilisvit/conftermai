@@ -119,12 +119,12 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
                 </div>
                 <select
                     className="model-selector"
-                    value={appContext.selectedLanguageModel || "gemini-2"}
+                    value={appContext.selectedLanguageModel || "none"}
                     onChange={(e) => appContext.selectLanguageModel(e.target.value as LanguageModel)}
                 >
                     {LANGUAGE_MODELS.map((model) => (
                         <option key={model} value={model}>
-                            {model}{"    >"}
+                            {model}
                         </option>
                     ))}
                 </select>

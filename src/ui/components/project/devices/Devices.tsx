@@ -1,179 +1,28 @@
 import "./Devices.css"
-import Device from "./Device.tsx";
+import ProjectDevice from "./ProjectDevice.tsx";
 import {useAppContext} from "../../../api/AppProvider.tsx";
+import React, {useState} from "react";
+import PopupWrapper from "../../popup/PopupWrapper.tsx";
+import DeviceProfile from "./DeviceProfile.tsx";
+import CreateDeviceProfilePopup from "./CreateDeviceProfilePopup.tsx";
 
-function Devices() {
-
+const Devices: React.FC = () => {
     const appContext = useAppContext();
 
-    // const mockDevices: Array<ContextDeviceDto> = [
-    //     {
-    //         id: "id",
-    //         device: {
-    //             id: "id2",
-    //             name: "SW-1",
-    //             vendor: "cisco",
-    //             connectionConfig: {
-    //                 host: "192.168.0.1",
-    //                 username: "admin",
-    //                 password: "secret",
-    //                 port: 22,
-    //                 allowLegacyAlgorithms: false,
-    //             }
-    //         },
-    //         isConnected: true,
-    //     },
-    //     {
-    //         id: "id",
-    //         device: {
-    //             id: "id2",
-    //             name: "SW-1",
-    //             vendor: "cisco",
-    //             connectionConfig: {
-    //                 host: "192.168.0.1",
-    //                 username: "admin",
-    //                 password: "secret",
-    //                 port: 22,
-    //                 allowLegacyAlgorithms: false,
-    //             }
-    //         },
-    //         isConnected: true,
-    //     },
-    //     {
-    //         id: "id",
-    //         device: {
-    //             id: "id2",
-    //             name: "SW-1",
-    //             vendor: "cisco",
-    //             connectionConfig: {
-    //                 host: "192.168.0.1",
-    //                 username: "admin",
-    //                 password: "secret",
-    //                 port: 22,
-    //                 allowLegacyAlgorithms: false,
-    //             }
-    //         },
-    //         isConnected: true,
-    //     },
-    //     {
-    //         id: "id",
-    //         device: {
-    //             id: "id2",
-    //             name: "SW-1",
-    //             vendor: "cisco",
-    //             connectionConfig: {
-    //                 host: "192.168.0.1",
-    //                 username: "admin",
-    //                 password: "secret",
-    //                 port: 22,
-    //                 allowLegacyAlgorithms: false,
-    //             }
-    //         },
-    //         isConnected: true,
-    //     },
-    //     {
-    //         id: "id",
-    //         device: {
-    //             id: "id2",
-    //             name: "SW-1",
-    //             vendor: "cisco",
-    //             connectionConfig: {
-    //                 host: "192.168.0.1",
-    //                 username: "admin",
-    //                 password: "secret",
-    //                 port: 22,
-    //                 allowLegacyAlgorithms: false,
-    //             }
-    //         },
-    //         isConnected: true,
-    //     },
-    //     {
-    //         id: "id",
-    //         device: {
-    //             id: "id2",
-    //             name: "SW-1",
-    //             vendor: "cisco",
-    //             connectionConfig: {
-    //                 host: "192.168.0.1",
-    //                 username: "admin",
-    //                 password: "secret",
-    //                 port: 22,
-    //                 allowLegacyAlgorithms: false,
-    //             }
-    //         },
-    //         isConnected: true,
-    //     },
-    //     {
-    //         id: "id",
-    //         device: {
-    //             id: "id2",
-    //             name: "SW-1",
-    //             vendor: "cisco",
-    //             connectionConfig: {
-    //                 host: "192.168.0.1",
-    //                 username: "admin",
-    //                 password: "secret",
-    //                 port: 22,
-    //                 allowLegacyAlgorithms: false,
-    //             }
-    //         },
-    //         isConnected: true,
-    //     },
-    //     {
-    //         id: "id",
-    //         device: {
-    //             id: "id2",
-    //             name: "SW-1",
-    //             vendor: "cisco",
-    //             connectionConfig: {
-    //                 host: "192.168.0.1",
-    //                 username: "admin",
-    //                 password: "secret",
-    //                 port: 22,
-    //                 allowLegacyAlgorithms: false,
-    //             }
-    //         },
-    //         isConnected: true,
-    //     },
-    //     {
-    //         id: "id",
-    //         device: {
-    //             id: "id2",
-    //             name: "SW-1",
-    //             vendor: "cisco",
-    //             connectionConfig: {
-    //                 host: "192.168.0.1",
-    //                 username: "admin",
-    //                 password: "secret",
-    //                 port: 22,
-    //                 allowLegacyAlgorithms: false,
-    //             }
-    //         },
-    //         isConnected: true,
-    //     },
-    //     {
-    //         id: "id",
-    //         device: {
-    //             id: "id2",
-    //             name: "SW-1",
-    //             vendor: "cisco",
-    //             connectionConfig: {
-    //                 host: "192.168.0.1",
-    //                 username: "admin",
-    //                 password: "secret",
-    //                 port: 22,
-    //                 allowLegacyAlgorithms: false,
-    //             }
-    //         },
-    //         isConnected: true,
-    //     },
-    // ]
+    const [attachDevicePopupOpened, setAttachDevicePopupOpened] = useState(false);
+    const [createDevicePopupOpened, setCreateDevicePopupOpened] = useState(false);
 
     return (
         <>
             <div className="devices-buttons-container">
                 <div className="button-add-container">
-                    <button className="glass-button top-left">Add device</button>
+                    <button
+                        className="glass-button top-left"
+                        onClick={() => {
+                            setAttachDevicePopupOpened(true);
+                        }}
+                    >Add device
+                    </button>
                 </div>
                 <div className="button-connect-all-container">
                     <button className="glass-button top-right">Connect all</button>
@@ -182,10 +31,43 @@ function Devices() {
             <div className="devices-container">
                 <div className="device-list">
                     {appContext.projectDevices.map((device) => (
-                        <Device collapsed={false} device={device}/>
+                        <ProjectDevice key={device.id} collapsed={appContext.selectedDeviceId !== device.id}
+                                       device={device}/>
                     ))}
                 </div>
             </div>
+            <PopupWrapper
+                isOpen={attachDevicePopupOpened}
+                onClose={() => setAttachDevicePopupOpened(false)}
+            >
+                <div className="add-device-popup">
+                    <div className="device-profiles-list-container">
+                        {appContext.deviceProfiles
+                            .filter(
+                                (deviceProfile) =>
+                                    !appContext.projectDevices.some(
+                                        (contextDevice) => contextDevice.deviceProfile.id === deviceProfile.id
+                                    )
+                            )
+                            .map((deviceProfile) => (
+                                <DeviceProfile key={deviceProfile.id} deviceProfile={deviceProfile}/>
+                            ))}
+                    </div>
+                    <button
+                        className="glass-button"
+                        onClick={() => {
+                            setCreateDevicePopupOpened(true);
+                        }}>
+                        Add device
+                    </button>
+                </div>
+            </PopupWrapper>
+            <PopupWrapper
+                isOpen={createDevicePopupOpened}
+                onClose={() => setCreateDevicePopupOpened(false)}
+            >
+                <CreateDeviceProfilePopup closeSelf={() => setCreateDevicePopupOpened(false)}/>
+            </PopupWrapper>
         </>
     )
 }

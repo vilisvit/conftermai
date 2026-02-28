@@ -109,13 +109,10 @@ export class ContextHandler {
         return context.getContextDevices();
     }
 
-    public createDeviceFromDto(deviceProfileDto: DeviceProfileDto): ContextDevice {
-        const context = this.getCurrentContextOrThrow();
-
-        const deviceProfile = DeviceProfile.fromDto(deviceProfileDto);
+    public createDeviceProfile(name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig): DeviceProfile {
+        const deviceProfile = new DeviceProfile(name, vendor, connectionConfig);
         this.deviceProfiles.push(deviceProfile);
-
-        return context.attachDevice(deviceProfile);
+        return deviceProfile;
     }
 
     public async connectToContextDevice(contextDeviceId: string): Promise<SSHConnectResult> {
@@ -123,7 +120,7 @@ export class ContextHandler {
 
         const device = context.getContextDevices().find(device => device.getId() === contextDeviceId);
         if (!device) {
-            throw new ContextHandlerError("Device not found");
+            throw new ContextHandlerError(`ProjectDevice with id ${contextDeviceId} not found`);
         }
 
         return device.connect();
@@ -134,7 +131,7 @@ export class ContextHandler {
 
         const device = context.getContextDevices().find(device => device.getId() === contextDeviceId);
         if (!device) {
-            throw new ContextHandlerError("Device not found");
+            throw new ContextHandlerError("ProjectDevice not found");
         }
 
         await device.disconnect();
@@ -148,7 +145,7 @@ export class ContextHandler {
         for (const deviceProfileId of deviceProfileIds) {
             const deviceProfile = this.deviceProfiles.find(deviceProfile => deviceProfile.getId() === deviceProfileId);
             if (!deviceProfile) {
-                throw new ContextHandlerError("Device profile not found");
+                throw new ContextHandlerError("ProjectDevice profile not found");
             }
             const contextDevice = context.attachDevice(deviceProfile);
             devices.push(contextDevice);
@@ -164,7 +161,7 @@ export class ContextHandler {
         for (const deviceProfileId of deviceProfileIds) {
             const deviceProfile = this.deviceProfiles.find(deviceProfile => deviceProfile.getId() === deviceProfileId);
             if (!deviceProfile) {
-                throw new ContextHandlerError("Device profile not found");
+                throw new ContextHandlerError("ProjectDevice profile not found");
             }
             const contextDevice = context.attachDevice(deviceProfile);
             const perDeviceResult: AttachAndConnectResult = {
@@ -185,7 +182,7 @@ export class ContextHandler {
         const context = this.getCurrentContextOrThrow();
         const deviceProfile = context.getContextDevices().find(deviceProfile => deviceProfile.getId() === contextDeviceId)?.getDeviceProfile();
         if (!deviceProfile) {
-            throw new ContextHandlerError("Device not found");
+            throw new ContextHandlerError("ProjectDevice not found");
         }
         context.detachDevice(contextDeviceId);
         this.deleteDeviceProfile(deviceProfile.getId());
@@ -247,16 +244,6 @@ export class ContextHandler {
         return this.terminalSize;
     }
 
-    public setTerminalSize(terminalSize: TerminalSize) {
-        this.terminalSize = terminalSize;
-        const context = this.getCurrentContextOrThrow();
-        const device = context.getCurrentSelectedContextDevice();
-        if (device) {
-            device.handleTerminalResize(terminalSize);
-        }
-        // else not an error because proper resize handling is not required then
-    }
-
     public async fetchContextDeviceConfig(contextDeviceId: string): Promise<string> {
         const context = this.getCurrentContextOrThrow();
         if (!context) {
@@ -265,7 +252,7 @@ export class ContextHandler {
 
         const device = context.getContextDevices().find(device => device.getId() === contextDeviceId);
         if (!device) {
-            throw new ContextHandlerError("Device not found");
+            throw new ContextHandlerError("ProjectDevice not found");
         }
 
         return device.fetchConfig();

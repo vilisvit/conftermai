@@ -20,7 +20,6 @@ export class Chat {
         this.history.push(new UserMessage(message));
         const aiMessage = await sendMessage(this.languageModel, this.history);
         this.history.push(aiMessage);
-        console.log(this.history);
         return aiMessage;
     }
 

@@ -267,8 +267,8 @@ export class ManagementSession extends SSHSession {
     protected override handleReceivedData(chunk: Buffer) {
         const str = chunk.toString("utf-8");
         this.readBuffer += str;
-        console.debug('chunk: ' + chunk);
-        console.debug('readBuffer: ' + this.readBuffer);
+        // console.debug('chunk: ' + chunk);
+        // console.debug('readBuffer: ' + this.readBuffer);
     }
 
     async findPrompt(delayFactor = 1.0): Promise<string> {

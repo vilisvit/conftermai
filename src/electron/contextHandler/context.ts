@@ -51,7 +51,7 @@ export class Context {
     public selectDevice(contextDeviceId: string): ContextDevice {
         const newDevice = this.contextDevices.find(contextDevice => contextDeviceId === contextDevice.getId());
         if (!newDevice) {
-            throw new ContextError("Device not found");
+            throw new ContextError("ProjectDevice not found");
         }
         this.selectedContextDeviceId = contextDeviceId;
         return newDevice;
@@ -72,7 +72,7 @@ export class Context {
 
     public attachDevice(deviceProfile: DeviceProfile): ContextDevice {
         if (this.contextDevices.some(contextDevice => contextDevice.getDeviceProfile().getId() === deviceProfile.getId())) {
-            throw new ContextError("Device already attached");
+            throw new ContextError("ProjectDevice already attached");
         }
         const device = new ContextDevice(deviceProfile, this);
         this.contextDevices.push(device);
@@ -82,7 +82,7 @@ export class Context {
     public detachDevice(contextDeviceId: string) {
         const device = this.contextDevices.find(d => d.getId() === contextDeviceId);
         if (!device) {
-            throw new ContextError("Device not found");
+            throw new ContextError("ProjectDevice not found");
         }
         device.disconnect();
         this.contextDevices = this.contextDevices.filter(d => d.getId() !== contextDeviceId);

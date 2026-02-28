@@ -14,7 +14,7 @@ const CommandSet: React.FC<CommandSetProps> = ({commandSet}) => {
         <div className="command-set">
             <div className="command-set-header">
                 <div className="relevant-device-name-container">
-                    {appContext.projectDevices.find(projectDevice => projectDevice.id === commandSet.contextDeviceId)?.device.name || "[Unattached device]"}
+                    {appContext.projectDevices.find(projectDevice => projectDevice.id === commandSet.contextDeviceId)?.deviceProfile.name || "[Unattached device]"}
                 </div>
                 <div className="accept-command-set-button-container">
                     <button className="glass-button top-right"

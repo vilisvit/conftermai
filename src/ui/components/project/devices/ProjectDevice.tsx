@@ -1,0 +1,46 @@
+import './ProjectDevice.css'
+import React from "react";
+import {type ProjectDeviceType, useAppContext} from "../../../api/AppProvider.tsx";
+import ConnectSwitch from "./ConnectSwitch.tsx";
+
+type ProjectDeviceProps = {
+    collapsed: boolean,
+    device: ProjectDeviceType;
+};
+
+const ProjectDevice: React.FC<ProjectDeviceProps> = ({collapsed, device}) => {
+    const appContext = useAppContext();
+
+    return (
+        <div
+            className="device"
+            onClick={() => appContext.selectDevice(device.id)}
+        >
+            <div className="device-header">
+                <div className="device-name-container">
+                    {device.deviceProfile.name}
+                </div>
+                <div className="device-buttons">
+                    <ConnectSwitch
+                        connected={device.isConnected}
+                        connecting={device.connecting}
+                        connect={() => appContext.connectToContextDevice(device.id)}
+                        disconnect={() => appContext.disconnectFromDevice(device.id)}
+                    />
+                </div>
+            </div>
+            <div className="device-content">
+                <div className="device-info">
+                    <div className={"device-info-text " + (collapsed ? "device-info-text-collapsed" : "")}>
+                        {"Host: " + device.deviceProfile.connectionConfig.host +
+                            "\nPort: " + device.deviceProfile.connectionConfig.port +
+                            "\nUsername: " + device.deviceProfile.connectionConfig.username +
+                            "\nVendor: " + device.deviceProfile.vendor}
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default ProjectDevice;

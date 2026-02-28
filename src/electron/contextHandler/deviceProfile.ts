@@ -13,10 +13,6 @@ export class DeviceProfile {
         this.connectionConfig = connectionConfig;
     }
 
-    public static fromDto(deviceProfileDto: DeviceProfileDto) {
-        return new DeviceProfile(deviceProfileDto.name, deviceProfileDto.vendor, deviceProfileDto.connectionConfig);
-    }
-
     public getId(): string {
         return this.id;
     }
@@ -26,7 +22,12 @@ export class DeviceProfile {
             id: this.id,
             name: this.name,
             vendor: this.vendor,
-            connectionConfig: this.connectionConfig,
+            connectionConfig: {
+                host: this.connectionConfig.host,
+                port: this.connectionConfig.port,
+                username: this.connectionConfig.username,
+                allowLegacyAlgorithms: this.connectionConfig.allowLegacyAlgorithms
+            },
         }
     }
 

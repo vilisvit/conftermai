@@ -1,9 +1,9 @@
 import React, {createContext, useContext, useEffect, useState} from "react";
 
 // the same as in globals, but with connecting
-type ProjectDevice = {
+export type ProjectDeviceType = {
     id: string;
-    device: DeviceProfileDto;
+    deviceProfile: DeviceProfileDto;
     isConnected: boolean;
     connecting: boolean;
 }
@@ -21,7 +21,7 @@ type ProjectContextType = {
 
     // terminal not needed as it would handle itself by itself
 
-    projectDevices: Array<ProjectDevice>;
+    projectDevices: Array<ProjectDeviceType>;
 
     commandSets: Array<CommandsSetDto>; // solution
 
@@ -38,10 +38,9 @@ type ProjectContextType = {
     selectLanguageModel: (languageModel: LanguageModel) => void;
     sendMessage: (message: string) => void;
 
-    createDevice: (deviceProfile: DeviceProfileDto) => void;
+    createDeviceProfile: (name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => void;
     connectToContextDevice: (contextDeviceId: string) => void;
     disconnectFromDevice: (contextDeviceId: string) => void;
-    createAndConnect: (deviceProfile: DeviceProfileDto) => void;
     attachDevices: (deviceProfileIdList: Array<string>) => void;
     attachAndConnectDevices: (deviceProfileIdList: Array<string>) => void;
     detachDevice: (contextDeviceId: string) => void;
@@ -57,7 +56,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
     const [projectName, setProjectName] = useState<string | null>(null);
     const [chatHistory, setChatHistory] = useState<Array<ChatMessageDto>>([]);
     const [selectedLanguageModel, setSelectedLanguageModel] = useState<LanguageModel | null>(null);
-    const [projectDevices, setProjectDevices] = useState<Array<ProjectDevice>>([]);
+    const [projectDevices, setProjectDevices] = useState<Array<ProjectDeviceType>>([]);
     const [commandSets, setCommandSets] = useState<Array<CommandsSetDto>>([]);
     const [deviceProfiles, setDeviceProfiles] = useState<Array<DeviceProfileDto>>([]);
     const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
@@ -76,8 +75,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
 
     useEffect(() => {
         const unsubscribeDeviceConnectionResult = window.electronAPI.onDeviceConnectionResult((contextDeviceId, connectionResult) => {
+            setConnectingById(contextDeviceId, false);
             if (connectionResult.success) {
+                setConnectedById(contextDeviceId, true);
+            } else {
                 setConnectingById(contextDeviceId, false);
+                // console.log(`Unable to connect device: ${connectionResult.error}`);
+                window.electronAPI.showErrorBox(new Error(`Unable to connect device: ${connectionResult.error}`)); // temporary solution
             }
         });
 
@@ -113,7 +117,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         },
         openProject: async (projectId: string) => {
             const projectOverview = await window.electronAPI.openContext(projectId)
-            console.log(`opened project with id ${projectId}: `, projectOverview);
             await handleOpenProject(projectOverview);
         },
         closeCurrentProject: () => {
@@ -136,10 +139,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             const chat = await window.electronAPI.loadChat()
             setChatHistory(chat.history);
         },
-        createDevice: async (deviceProfile: DeviceProfileDto) => {
-            const newProjectDevice = await window.electronAPI.createDevice(deviceProfile);
-            setProjectDevices(prev => [...prev, {...newProjectDevice, connecting: false}]);
-            setDeviceProfiles(prev => [...prev, deviceProfile]);
+        createDeviceProfile: async (name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => {
+            const newDeviceProfile = await window.electronAPI.createDeviceProfile(name, vendor, connectionConfig);
+            console.log(newDeviceProfile);
+            setDeviceProfiles(prev => [...prev, newDeviceProfile]);
         },
         connectToContextDevice: (contextDeviceId: string) => {
             window.electronAPI.connectToContextDevice(contextDeviceId);
@@ -149,13 +152,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             window.electronAPI.disconnectFromDevice(contextDeviceId);
             setConnectedById(contextDeviceId, false);
         },
-        createAndConnect: async (deviceProfile: DeviceProfileDto) => {
-            const newDevice = await window.electronAPI.createAndConnect(deviceProfile);
-            setProjectDevices(prev => [...prev, {...newDevice, connecting: true}]);
-            setDeviceProfiles(prev => [...prev, deviceProfile]);
-        },
         attachDevices: async (deviceProfileIdList: Array<string>) => {
             const newProjectDevices = await window.electronAPI.attachDevices(deviceProfileIdList);
+            if (selectedDeviceId === null && newProjectDevices.length > 0) {
+                setSelectedDeviceId(newProjectDevices[0].id);
+            }
             setProjectDevices(prev => [...prev, ...newProjectDevices.map(device => ({...device, connecting: false}))]);
         },
         attachAndConnectDevices: async (deviceProfileIdList: Array<string>) => {
@@ -169,10 +170,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         detachAndDeleteDevice: (contextDeviceId: string) => {
             window.electronAPI.detachDevice(contextDeviceId);
             setProjectDevices(prev => [...prev.filter(d => d.id !== contextDeviceId)]);
-            const deviceProfile = projectDevices.find((d) => d.id === contextDeviceId)?.device;
+            const deviceProfile = projectDevices.find((d) => d.id === contextDeviceId)?.deviceProfile;
             setDeviceProfiles(prev => [...prev.filter(d => d.id !== deviceProfile?.id)]);
         },
-        selectDevice: setSelectedDeviceId,
+        selectDevice: (deviceId) => {
+            window.electronAPI.selectDevice(deviceId);
+            setSelectedDeviceId(deviceId);
+        },
         acceptCommandSet: async (commandSetId: string) => {
             const commandSet = await window.electronAPI.acceptCommandSet(commandSetId);
             setCommandSets(prev => [...prev.map(cs => (cs.id === commandSetId ? {

@@ -15,13 +15,11 @@ export const getAttachedDevices = tool(
             return "Unable to fetch device config. Error: " + e;
         }
 
-        return attachedDevices.map(device => {
-            device.toDto()
-        }) // TODO: IMPORTANT: now causes device password passing to llm, should be fixed
+        return "Attached devices:\n" + JSON.stringify(attachedDevices.map(device => device.toDto()));
     },
     {
         name: "get_attached_devices",
-        description: "Get a list of all attached devices including their ids."
+        description: "Get a list of all attached devices including their ids (ids are needed ony for in-app identification so you are forbidden to tell them). You must use project (context) device id as a parameter, not an id of device profile which is child of project device. If you need this id, use another tool to get it, do not ask user."
     },
 );
 

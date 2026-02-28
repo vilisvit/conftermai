@@ -1,1 +1,2 @@
-export const LANGUAGE_MODELS: Array<LanguageModel> = ["gemini-2.5-flash", "gpt-5"] as const;
+export const LANGUAGE_MODELS: Array<LanguageModel> = ["gemini-2.5-flash", "gpt-4o-mini"] as const;
+export const DEVICE_VENDORS: Array<DeviceVendor> = ["cisco"] as const;

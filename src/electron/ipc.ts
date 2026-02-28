@@ -34,7 +34,7 @@ export function registerIPC(mainWindow: BrowserWindow) {
     ipcMain.handle("selectDevice", async (_, args: {
         contextDeviceId: string
     }) => {
-        return contextHandler.selectDevice(args.contextDeviceId);
+        return contextHandler.selectDevice(args.contextDeviceId).toDto();
     });
 
     ipcMain.handle("loadChat", async () => {
@@ -62,10 +62,12 @@ export function registerIPC(mainWindow: BrowserWindow) {
         return contextHandler.getContextDevices().map(contextDevice => contextDevice.toDto());
     });
 
-    ipcMain.handle("createDevice", async (_, args: {
-        deviceProfileDto: DeviceProfileDto
+    ipcMain.handle("createDeviceProfile", async (_, args: {
+        name: string,
+        vendor: DeviceVendor,
+        connectionConfig: ConnectionConfig
     }) => {
-        return contextHandler.createDeviceFromDto(args.deviceProfileDto).toDto();
+        return contextHandler.createDeviceProfile(args.name, args.vendor, args.connectionConfig).toDto();
     });
 
     ipcMain.on("connectToContextDevice", async (evt, args: {
@@ -88,18 +90,6 @@ export function registerIPC(mainWindow: BrowserWindow) {
         contextDeviceId: string
     }) => {
         return contextHandler.disconnectFromContextDevice(args.contextDeviceId);
-    });
-
-    ipcMain.handle("createAndConnect", async (_, args: {
-        deviceProfile: DeviceProfileDto
-    }): Promise<ContextDeviceDto> => {
-        const device = contextHandler.createDeviceFromDto(args.deviceProfile);
-        contextHandler.connectToContextDevice(device.getId()).then((connectionResult) => {
-            RequestHandler.getInstance().sendDeviceConnectionResult(device.getId(), connectionResult);
-        }).catch(e => {
-            RequestHandler.getInstance().sendError(e);
-        });
-        return device.toDto();
     });
 
     ipcMain.handle("attachDevices", async (_, args: {
@@ -153,12 +143,6 @@ export function registerIPC(mainWindow: BrowserWindow) {
         data: string
     }) => {
         contextHandler.sendDataToTerminal(args.data);
-    });
-
-    ipcMain.on("updateTerminalSize", async (_, args: {
-        terminalSize: TerminalSize
-    }) => {
-        contextHandler.setTerminalSize(args.terminalSize);
     });
 
     ipcMain.on("showErrorBox", (_, err: Error) => {

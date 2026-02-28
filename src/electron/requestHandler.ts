@@ -27,19 +27,19 @@ export class RequestHandler {
     public sendDataFromSelectedDevice(chunk: string) {
         this.checkIfBrowserWindowPresented();
 
-        this.win?.webContents.postMessage("dataFromSelectedDevice", {chunk});
+        this.win?.webContents.postMessage("dataFromSelectedDevice", chunk);
     }
 
     public sendError(error: Error) {
         this.checkIfBrowserWindowPresented();
 
-        this.win?.webContents.postMessage("error", {error});
+        this.win?.webContents.postMessage("error", error);
     }
 
     public notifyDeviceDisconnected(id: string) {
         this.checkIfBrowserWindowPresented();
 
-        this.win?.webContents.postMessage("deviceDisconnected", {id});
+        this.win?.webContents.postMessage("deviceDisconnected", id);
     }
 
     public sendAiMessage(message: LLMMessage) {

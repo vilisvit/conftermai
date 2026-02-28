@@ -5,6 +5,7 @@ import {Solution} from "../../contextHandler/solution.js";
 import {setSolution} from "./tools/solutionTools.js";
 import {SolutionKeeper} from "./solutionKeeper.js";
 import {ChatGoogleGenerativeAI} from "@langchain/google-genai";
+import {ChatOpenAI} from "@langchain/openai";
 import "dotenv/config";
 
 
@@ -41,6 +42,11 @@ function getModel(modelName: LanguageModel) {
             return new ChatGoogleGenerativeAI({
                 model: modelName,
                 apiKey: process.env.GOOGLE_API_KEY,
+            });
+        case "gpt-4o-mini":
+            return new ChatOpenAI({
+                model: modelName,
+                apiKey: process.env.OPENAI_API_KEY,
             });
         default:
             throw new Error(`Unsupported model: ${modelName}`);
@@ -87,7 +93,7 @@ export async function sendMessage(
         }
     );
 
-    // console.log("Executed tools:", executedTools);
+    console.log("Executed tools:", executedTools);
 
     const textOutput = extractAssistantText(result);
 
