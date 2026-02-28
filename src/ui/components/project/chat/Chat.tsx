@@ -107,10 +107,6 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
 
     // const mockTyping: TypingMessage = {languageModel: "gemini-2"}
 
-    useEffect(() => {
-        console.log(appContext.chatHistory);
-    }, [appContext.chatHistory]);
-
     return (
         <div className="chat">
             <div className="model-selector-container">

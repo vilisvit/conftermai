@@ -23,19 +23,6 @@ const TerminalView: React.FC<TerminalViewProps> = ({focusChatInput}) => {
     useEffect(() => {
         if (!terminal) return;
 
-        terminal.clear();
-        terminal.clearSelection();
-
-        const onDataHandler = (chunk: string) => {
-            if (appContext.selectedDeviceId !== null) {
-                terminal.write(chunk);
-            } else {
-                buffer.current += chunk;
-            }
-        };
-
-        const unsubscribeOnData = window.electronAPI.onDataFromSelectedDevice(onDataHandler);
-
         terminal.options.fontFamily =
             'JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace';
         terminal.options.fontSize = 14;
@@ -83,10 +70,24 @@ const TerminalView: React.FC<TerminalViewProps> = ({focusChatInput}) => {
             terminal.refresh(0, terminal.rows - 1);
         };
 
-        // First layout pass
         requestAnimationFrame(() => {
             resizeFixedCols();
         });
+    }, [terminal, fitAddon, focusChatInput, terminalRef]);
+
+    useEffect(() => {
+        if (!terminal) return;
+        terminal.reset();
+
+        const onDataHandler = (chunk: string) => {
+            if (appContext.selectedDeviceId !== null) {
+                terminal.write(chunk);
+            } else {
+                buffer.current += chunk;
+            }
+        };
+
+        const unsubscribeOnData = window.electronAPI.onDataFromSelectedDevice(onDataHandler);
 
         const disposable = terminal.onData((data: string) => {
             if (appContext.selectedDeviceId !== null) {
@@ -104,7 +105,7 @@ const TerminalView: React.FC<TerminalViewProps> = ({focusChatInput}) => {
             disposable.dispose();
             unsubscribeOnData();
         };
-    }, [terminal, fitAddon, focusChatInput, appContext.selectedDeviceId, terminalRef]);
+    }, [appContext.selectedDeviceId]);
 
     return (
         <div className="terminal">

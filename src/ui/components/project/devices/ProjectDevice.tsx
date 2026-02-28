@@ -14,7 +14,11 @@ const ProjectDevice: React.FC<ProjectDeviceProps> = ({collapsed, device}) => {
     return (
         <div
             className="device"
-            onClick={() => appContext.selectDevice(device.id)}
+            onClick={() => {
+                if (appContext.selectedDeviceId !== device.id) {
+                    appContext.selectDevice(device.id)
+                }
+            }}
         >
             <div className="device-header">
                 <div className="device-name-container">

@@ -103,6 +103,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         setCommandSets(lastLlm?.solution ?? []);
     }
 
+    const selectDevice = (deviceId: string) => {
+        setSelectedDeviceId(deviceId); // order matters
+        window.electronAPI.selectDevice(deviceId);
+    }
+
     const value: ProjectContextType = {
         projectName,
         chatHistory,
@@ -141,7 +146,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         },
         createDeviceProfile: async (name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => {
             const newDeviceProfile = await window.electronAPI.createDeviceProfile(name, vendor, connectionConfig);
-            console.log(newDeviceProfile);
             setDeviceProfiles(prev => [...prev, newDeviceProfile]);
         },
         connectToContextDevice: (contextDeviceId: string) => {
@@ -155,7 +159,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         attachDevices: async (deviceProfileIdList: Array<string>) => {
             const newProjectDevices = await window.electronAPI.attachDevices(deviceProfileIdList);
             if (selectedDeviceId === null && newProjectDevices.length > 0) {
-                setSelectedDeviceId(newProjectDevices[0].id);
+                selectDevice(newProjectDevices[0].id);
             }
             setProjectDevices(prev => [...prev, ...newProjectDevices.map(device => ({...device, connecting: false}))]);
         },
@@ -173,10 +177,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             const deviceProfile = projectDevices.find((d) => d.id === contextDeviceId)?.deviceProfile;
             setDeviceProfiles(prev => [...prev.filter(d => d.id !== deviceProfile?.id)]);
         },
-        selectDevice: (deviceId) => {
-            window.electronAPI.selectDevice(deviceId);
-            setSelectedDeviceId(deviceId);
-        },
+        selectDevice,
         acceptCommandSet: async (commandSetId: string) => {
             const commandSet = await window.electronAPI.acceptCommandSet(commandSetId);
             setCommandSets(prev => [...prev.map(cs => (cs.id === commandSetId ? {

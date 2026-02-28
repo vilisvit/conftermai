@@ -25,7 +25,13 @@ const Devices: React.FC = () => {
                     </button>
                 </div>
                 <div className="button-connect-all-container">
-                    <button className="glass-button top-right">Connect all</button>
+                    <button
+                        className="glass-button top-right"
+                        onClick={() => {
+                            appContext.projectDevices.forEach((device) => appContext.connectToContextDevice(device.id));
+                        }}
+                    >Connect all
+                    </button>
                 </div>
             </div>
             <div className="devices-container">

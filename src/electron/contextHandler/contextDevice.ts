@@ -23,7 +23,7 @@ export class ContextDevice {
         this.id = randomUUID();
         this.deviceProfile = deviceProfile;
         this.isConnected = false;
-        this.log = "Connected";
+        this.log = "";
         this.context = context;
     }
 
@@ -139,7 +139,6 @@ export class ContextDevice {
     }
 
     private handleNewData(data: string): void {
-        console.log(`Received chunk in main session: ${JSON.stringify(data)}`);
         this.log += data;
         if (this.context.getCurrentSelectedContextDevice() === this) {
             RequestHandler.getInstance().sendDataFromSelectedDevice(data);

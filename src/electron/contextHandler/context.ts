@@ -3,6 +3,7 @@ import {Chat} from "./chat.js";
 import {ContextDevice} from "./contextDevice.js";
 import {ContextHandlerError} from "./contextHandler.js";
 import {DeviceProfile} from "./deviceProfile.js";
+import {RequestHandler} from "../requestHandler.js";
 
 export class ContextError extends Error {
 }
@@ -54,6 +55,7 @@ export class Context {
             throw new ContextError("ProjectDevice not found");
         }
         this.selectedContextDeviceId = contextDeviceId;
+        RequestHandler.getInstance().sendDataFromSelectedDevice(newDevice.getLog());
         return newDevice;
     }
 
