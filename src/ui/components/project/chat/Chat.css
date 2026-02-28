@@ -87,6 +87,7 @@
     align-self: stretch;
     border-radius: 4px 4px 16px 16px;
     background: #2E140B;
+    z-index: 2;
 }
 
 .chat-input-container {

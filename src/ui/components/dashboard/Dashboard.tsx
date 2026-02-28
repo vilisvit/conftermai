@@ -90,23 +90,41 @@ const Dashboard: React.FC = () => {
                 isOpen={popupOpened}
                 onClose={() => setPopupOpened(false)}
             >
-                <div className="create-project-popup">
-                    <input
-                        placeholder="Project name"
-                        value={projectName}
-                        onChange={(e) => setProjectName(e.target.value)}
-                        onKeyDown={(e) => {
-                            if (e.key === "Enter") handleCreate();
-                        }}
-                    />
-
-                    <button
-                        className="create-project-button"
-                        onClick={handleCreate}
-                        disabled={projectName.trim().length === 0}
-                    >
-                        Create
-                    </button>
+                <div className="popup" style={{width: "729px"}}>
+                    <div className="popup-header">
+                        <div className="popup-title">New Context</div>
+                        <div className="popup-buttons-container">
+                            <button
+                                className="glass-button-round small"
+                                onClick={() => setPopupOpened(false)}
+                            />
+                        </div>
+                    </div>
+                    <div className="popup-container">
+                        <div className="popup-content">
+                            <div className="popup-filler"/>
+                            <div className="popup-items">
+                                <div className="form-input-wrap">
+                                    <input
+                                        className="form-input"
+                                        placeholder="Project name"
+                                        value={projectName}
+                                        onChange={(e) => setProjectName(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter") handleCreate();
+                                        }}
+                                    />
+                                </div>
+                                <button
+                                    className="glass-button"
+                                    onClick={handleCreate}
+                                    disabled={projectName.trim().length === 0}
+                                >
+                                    Create
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </PopupWrapper>
             <div className="device-profiles">

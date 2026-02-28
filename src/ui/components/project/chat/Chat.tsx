@@ -4,6 +4,7 @@ import {useAppContext} from "../../../api/AppProvider.tsx";
 import LLMMessageView from "./LLMMessageView.tsx";
 import UserMessageView from "./UserMessageView.tsx";
 import {LANGUAGE_MODELS} from "../../../../shared/enums.ts";
+import {IconSend} from "../../../icons/IconSend.tsx";
 
 const MAX_HEIGHT_PX = 300;
 
@@ -172,7 +173,9 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
                             }}
                         />
                     </div>
-                    <button className="glass-button-round" onClick={send}/>
+                    <button className="glass-button-round" onClick={send}>
+                        <IconSend/>
+                    </button>
                 </div>
             </div>
         </div>

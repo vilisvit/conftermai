@@ -5,6 +5,7 @@ import React, {useState} from "react";
 import PopupWrapper from "../../popup/PopupWrapper.tsx";
 import DeviceProfile from "./DeviceProfile.tsx";
 import CreateDeviceProfilePopup from "./CreateDeviceProfilePopup.tsx";
+import {IconClose} from "../../../icons/IconClose.tsx";
 
 const Devices: React.FC = () => {
     const appContext = useAppContext();
@@ -46,26 +47,44 @@ const Devices: React.FC = () => {
                 isOpen={attachDevicePopupOpened}
                 onClose={() => setAttachDevicePopupOpened(false)}
             >
-                <div className="add-device-popup">
-                    <div className="device-profiles-list-container">
-                        {appContext.deviceProfiles
-                            .filter(
-                                (deviceProfile) =>
-                                    !appContext.projectDevices.some(
-                                        (contextDevice) => contextDevice.deviceProfile.id === deviceProfile.id
-                                    )
-                            )
-                            .map((deviceProfile) => (
-                                <DeviceProfile key={deviceProfile.id} deviceProfile={deviceProfile}/>
-                            ))}
+                <div className="popup" style={{width: "414px", height: "688px"}}>
+                    <div className="popup-header">
+                        <div className="popup-title">Attach Device</div>
+                        <div className="popup-buttons-container">
+                            <button
+                                className="glass-button"
+                                onClick={() => {
+                                    setCreateDevicePopupOpened(true);
+                                }}>
+                                New Device
+                            </button>
+                            <button
+                                className="glass-button-round small"
+                                onClick={() => setAttachDevicePopupOpened(false)}
+                            >
+                                <IconClose/>
+                            </button>
+                        </div>
                     </div>
-                    <button
-                        className="glass-button"
-                        onClick={() => {
-                            setCreateDevicePopupOpened(true);
-                        }}>
-                        Add device
-                    </button>
+                    <div className="popup-container">
+                        <div className="popup-content">
+                            <div className="popup-filler"/>
+                            <div className="popup-items">
+                                <div className="device-profiles-list-container">
+                                    {appContext.deviceProfiles
+                                        .filter(
+                                            (deviceProfile) =>
+                                                !appContext.projectDevices.some(
+                                                    (contextDevice) => contextDevice.deviceProfile.id === deviceProfile.id
+                                                )
+                                        )
+                                        .map((deviceProfile) => (
+                                            <DeviceProfile key={deviceProfile.id} deviceProfile={deviceProfile}/>
+                                        ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </PopupWrapper>
             <PopupWrapper

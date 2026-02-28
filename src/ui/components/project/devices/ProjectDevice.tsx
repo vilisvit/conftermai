@@ -1,4 +1,4 @@
-import './ProjectDevice.css'
+import './Device.css'
 import React from "react";
 import {type ProjectDeviceType, useAppContext} from "../../../api/AppProvider.tsx";
 import ConnectSwitch from "./ConnectSwitch.tsx";

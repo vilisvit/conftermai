@@ -1,8 +1,9 @@
-// import "./CreateDeviceProfilePopup.css"
+import "./CreateDeviceProfilePopup.css"
 
 import React, {useState} from "react";
 import {useAppContext} from "../../../api/AppProvider.tsx";
 import {DEVICE_VENDORS} from "../../../../shared/enums.ts";
+import {IconClose} from "../../../icons/IconClose.tsx";
 
 type CreateDeviceProfilePopupProps = {
     closeSelf: () => void;
@@ -14,81 +15,138 @@ const CreateDeviceProfilePopup: React.FC<CreateDeviceProfilePopupProps> = ({clos
     const [deviceName, setDeviceName] = useState<string>("");
     const [deviceVendor, setDeviceVendor] = useState<DeviceVendor>("cisco");
     const [host, setHost] = useState<string>("");
-    const [port, setPort] = useState<number>(22);
+    const [port, setPort] = useState<string>("22");
     const [username, setUsername] = useState<string>("");
     const [password, setPassword] = useState<string>("");
     const [allowLegacyAlgorithms, setAllowLegacyAlgorithms] = useState<boolean>(false);
 
     function allFieldsCorrect() {
-        return deviceName.trim() && username.trim();
+        return deviceName.trim() && username.trim() && port.trim();
     }
 
     return (
-        <div className="create-device-popup">
-            <input
-                placeholder="Device name"
-                value={deviceName}
-                onChange={(e) => setDeviceName(e.target.value)}
-            />
-            <select
-                className="device-vendor-selector"
-                value={"cisco"}
-                onChange={(e) => setDeviceVendor(e.target.value as DeviceVendor)}
-            >
-                {DEVICE_VENDORS.map((vendor) => (
-                    <option key={vendor} value={vendor}>
-                        {vendor}
-                    </option>
-                ))}
-            </select>
-            <input
-                placeholder="IP address or Hostname"
-                value={host}
-                onChange={(e) => setHost(e.target.value)}
-            />
-            <input
-                placeholder="Port"
-                value={port}
-                type="number"
-                onChange={(e) => setPort(Number(e.target.value) || 22)}
-            />
-            <input
-                placeholder="Username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-            />
-            <input
-                placeholder="Password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-            />
-            <input
-                type="checkbox"
-                checked={allowLegacyAlgorithms}
-                onChange={(e) => setAllowLegacyAlgorithms(e.target.checked)}
-            />
-            <div className="create-device-buttons">
-                <button
-                    className="glass-button"
-                    onClick={() => {
-                        if (allFieldsCorrect()) {
-                            appContext.createDeviceProfile(
-                                deviceName,
-                                deviceVendor,
-                                {
-                                    host,
-                                    port,
-                                    username,
-                                    password,
-                                    allowLegacyAlgorithms
+        <div className="popup" style={{width: "600px"}}>
+            <div className="popup-header">
+                <div className="popup-title">Create Device</div>
+                <div className="popup-buttons-container">
+                    <button
+                        className="glass-button-round small"
+                        onClick={() => closeSelf()}
+                    >
+                        <IconClose/>
+                    </button>
+                </div>
+            </div>
+            <div className="popup-container">
+                <div className="popup-content">
+                    <div className="popup-filler"/>
+                    <div className="popup-items">
+                        <div className="left-column">
+                            <div className="form-input-wrap">
+                                <input
+                                    className="form-input"
+                                    placeholder="Device name"
+                                    value={deviceName}
+                                    onChange={(e) => setDeviceName(e.target.value)}
+                                />
+                            </div>
+                            <div className="form-input-wrap">
+                                <textarea
+                                    className="form-input"
+                                    placeholder="Device description for AI"
+                                />
+                            </div>
+
+                            <select
+                                className="device-vendor-selector"
+                                value={"cisco"}
+                                onChange={(e) => setDeviceVendor(e.target.value as DeviceVendor)}
+                            >
+                                {DEVICE_VENDORS.map((vendor) => (
+                                    <option key={vendor} value={vendor}>
+                                        {vendor}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="right-column">
+                            <div className="host-container">
+                                <div className="form-input-wrap">
+                                    <input
+                                        className="form-input"
+                                        placeholder="IP or Hostname"
+                                        value={host}
+                                        onChange={(e) => setHost(e.target.value)}
+                                    />
+                                </div>
+                                <div className="form-input-wrap port-container">
+                                    <input
+                                        className="form-input"
+                                        placeholder="Port"
+                                        value={port}
+                                        type="number"
+                                        onChange={(e) => setPort(e.target.value)}
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-input-wrap">
+                                <input
+                                    className="form-input"
+                                    placeholder="Username"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                />
+                            </div>
+                            <div className="form-input-wrap">
+                                <input
+                                    className="form-input"
+                                    placeholder="Password"
+                                    type="password"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                />
+                            </div>
+                            <input
+                                className="form-input"
+                                type="checkbox"
+                                checked={allowLegacyAlgorithms}
+                                onChange={(e) => setAllowLegacyAlgorithms(e.target.checked)}
+                            />
+                        </div>
+                    </div>
+                    <div className="popup-filler"/>
+                </div>
+                <div className="popup-bottom">
+                    <div className="left-bottom-button-container">
+                        <button
+                            className="glass-button"
+                            onClick={() => {
+                                if (allFieldsCorrect()) {
+                                    appContext.createDeviceProfile(
+                                        deviceName,
+                                        deviceVendor,
+                                        {
+                                            host,
+                                            port: Number(port),
+                                            username,
+                                            password,
+                                            allowLegacyAlgorithms
+                                        }
+                                    );
+                                    closeSelf();
                                 }
-                            );
-                            closeSelf();
-                        }
-                    }}>
-                    Create
-                </button>
+                            }}>
+                            Create
+                        </button>
+                    </div>
+                    <div className="right-bottom-button-container">
+                        <button
+                            className="glass-button"
+                            onClick={closeSelf}>
+                            Cancel
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     )

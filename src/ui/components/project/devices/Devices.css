@@ -85,3 +85,11 @@
     background: #422008;
     margin: 1px; /* "border" */
 }
+
+.device-profiles-list-container {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    gap: 8px;
+}

@@ -1,6 +1,7 @@
 import "./Menu.css";
 import {useEffect, useRef, useState} from "react";
 import {useAppContext} from "../../api/AppProvider.tsx";
+import {IconClose} from "../../icons/IconClose.tsx";
 
 function Menu() {
     const [projectMenuOpen, setProjectMenuOpen] = useState(false);
@@ -34,7 +35,7 @@ function Menu() {
             <div className="menu-buttons">
                 <div className="menu-dropdown" ref={projectMenuRef}>
                     <button
-                        className="glass-button"
+                        className="glass-button header"
                         onClick={() => setProjectMenuOpen((v) => !v)}
                     >
                         Project
@@ -55,26 +56,26 @@ function Menu() {
                     )}
                 </div>
 
-                <button className="glass-button" onClick={() => {
+                <button className="glass-button header" onClick={() => {
                 }}>
                     Edit
                 </button>
             </div>
             <div className="window-buttons">
-                <button className="glass-button-round window-button" onClick={() => {
+                <button className="glass-button-round header window-button" onClick={() => {
                     window.electronAPI.windowMinimize();
                 }}>
                     {/*icon*/}
                 </button>
-                <button className="glass-button-round window-button" onClick={() => {
+                <button className="glass-button-round header window-button" onClick={() => {
                     window.electronAPI.windowMaximize();
                 }}>
                     {/*icon*/}
                 </button>
-                <button className="glass-button-round window-button" onClick={() => {
+                <button className="glass-button-round header window-button" onClick={() => {
                     window.electronAPI.windowClose();
                 }}>
-                    {/*icon*/}
+                    <IconClose/>
                 </button>
             </div>
         </div>

@@ -1,107 +1,117 @@
 :root {
-  font-family: "Source Sans Pro", sans-serif;
-  font-style: normal;
-  line-height: normal;
-  font-weight: 400;
+    font-family: "Source Sans Pro", sans-serif;
+    font-style: normal;
+    line-height: normal;
+    font-weight: 400;
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #150303;
+    color-scheme: light dark;
+    color: rgba(255, 255, 255, 0.87);
+    background-color: #150303;
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 button {
-  outline: none;
-  user-select: none;
-  -webkit-app-region: no-drag;
+    outline: none;
+    user-select: none;
+    -webkit-app-region: no-drag;
     cursor: pointer;
 }
 
 input {
-  outline: none;
-  padding-block: 0;
-  padding-inline: 0;
+    outline: none;
+    padding-block: 0;
+    padding-inline: 0;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 body {
-  margin: 0;
-  padding: 0;
-  display: flex;
-  place-items: center;
-  min-width: 320px;
-  height: 100vh;
-  width: 100vw;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    place-items: center;
+    min-width: 320px;
+    height: 100vh;
+    width: 100vw;
 }
 
 #root {
-  display: flex;
-  height: 100vh;
-  width: 100vw;
-  flex-direction: column;
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    flex-direction: column;
+}
+
+textarea {
+    resize: none;
 }
 
 *, *::before, *::after {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 *:focus,
 *:focus-visible {
-  outline: none;
-  box-shadow: none;
+    outline: none;
+    box-shadow: none;
 }
 
 /* oh, radial gradients... */
 
 .glass-button {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
     line-height: 25px;
-  padding: 6px 25px;
-  justify-content: center;
-  align-items: center;
-  border-radius: 20px;
-  border: 0; /* we draw border ourselves */
-  color: #F9E6D0;
-  font-size: 20px;
-  font-weight: 400;
-  background: transparent;
-  white-space: nowrap;
-    transition: transform 300ms ease-out;
-    will-change: transform;
+    padding: 6px 25px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 20px;
+    border: 0; /* we draw border ourselves */
+    color: #F9E6D0;
+    font-size: 20px;
+    font-weight: 400;
+    background: transparent;
+    white-space: nowrap;
+    /*transition: transform 300ms ease-out;*/
+    /*will-change: transform;*/
 }
 
 .glass-button::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  border: 0;
-  /*border gradient*/
-  background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #FEFFD9 0%, rgba(255, 209, 160, 0) 100%),
-  radial-gradient(80.69% 208.78% at 108.28% 112.58%, #FFFFFF 0%, rgba(239, 186, 157, 0) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box,
-  linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  z-index: -2;
-  color: #F9E6D0;
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    border: 0;
+    /*border gradient*/
+    background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, rgba(254, 255, 217, 0.8) 0%, rgba(255, 209, 160, 0) 100%),
+    radial-gradient(80.69% 208.78% at 108.28% 112.58%, rgba(255, 255, 255, 0.8) 0%, rgba(239, 186, 157, 0) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    z-index: -2;
+    color: #F9E6D0;
 }
 
 .glass-button::after {
-  content: "";
-  position: absolute;
-  inset: 1px; /* must match ::before padding */
-  border-radius: calc(20px - 1px);
-  /*inside gradient*/
-  background: linear-gradient(0deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)),
-  radial-gradient(123.11% 70.71% at 50% 50%, rgba(255, 255, 255, 0.00) 34.62%, rgba(255, 255, 255, 0.35) 100%);
-  z-index: -1;
+    content: "";
+    position: absolute;
+    inset: 1px; /* must match ::before padding */
+    border-radius: calc(20px - 1px);
+    /*inside gradient*/
+    background: radial-gradient(50% 112.5% at 50% 50%, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.2) 100%),
+    linear-gradient(0deg, #200502, #200502);
+    z-index: -1;
 }
 
 .glass-button:disabled {
@@ -109,102 +119,198 @@ body {
 }
 
 .glass-button:hover:not(:active):not(:disabled) {
-    transform: scaleX(1.03) scaleY(1.05);
-}
-
-.glass-button:disabled::before,
-.glass-button:hover:not(:active)::before {
-  background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #FEFFD9 0%, rgba(249, 230, 208, 0) 100%),
-  radial-gradient(80.69% 208.78% at 108.28% 112.58%, #FFFFFF 0%, rgba(239, 186, 157, 0) 100%);
+    /*transform: scaleX(1.03) scaleY(1.05);*/
 }
 
 .glass-button:disabled::after,
 .glass-button:hover:not(:active)::after {
-  background: linear-gradient(0deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)),
-  radial-gradient(123.11% 70.71% at 50% 50%, rgba(255, 255, 255, 0.00) 28.85%, rgba(255, 255, 255, 0.25) 100%);
+    background: radial-gradient(50% 112.5% at 50% 50%, rgba(255, 255, 255, 0) 28.85%, rgba(255, 255, 255, 0.15) 100%),
+    linear-gradient(0deg, rgba(35, 8, 5, 0.5), rgba(35, 8, 5, 0.5));
+
 }
 
 .glass-button:active {
-    transform: scaleX(0.99) scaleY(0.98); /* downscale while pressed */
-  filter: brightness(1.08);
-    transition: transform 0ms;
+    /*transform: scaleX(0.99) scaleY(0.98); !* downscale while pressed *!*/
+    /*filter: brightness(1.08);*/
+    /*transition: transform 0ms;*/
 }
 
 .glass-button:active::after {
-  background: transparent;
+    background: radial-gradient(50% 50% at 50% 50%, #230805 0%, rgba(35, 8, 5, 0) 100%);
 }
 
 .glass-button:active::before {
-  background: transparent;
+    background: transparent;
 }
 
 .glass-button.top-right {
-    transform-origin: left bottom;
+    /*transform-origin: left bottom;*/
 }
 
 .glass-button.top-left {
-    transform-origin: right bottom;
+    /*transform-origin: right bottom;*/
+}
+
+.glass-button.small {
+    font-size: 16px;
+    line-height: 20px;
+    padding: 6px 20px;
+}
+
+.glass-button.header::before {
+    background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, rgba(254, 255, 217, 0.8) 0%, rgba(255, 209, 160, 0) 100%),
+    radial-gradient(80.69% 208.78% at 108.28% 112.58%, rgba(255, 255, 255, 0.8) 0%, rgba(239, 186, 157, 0) 100%);
+}
+
+.glass-button.header::after {
+    background: radial-gradient(50% 112.5% at 50% 50%, rgba(249, 230, 208, 0) 0%, rgba(255, 255, 255, 0.4) 100%),
+    linear-gradient(0deg, #825631, #825631);
+}
+
+.glass-button.header:disabled::after,
+.glass-button.header:hover:not(:active)::after {
+    background: radial-gradient(50% 112.5% at 50% 50%, rgba(255, 255, 255, 0) 28.85%, rgba(255, 255, 255, 0.25) 100%),
+    linear-gradient(0deg, rgba(130, 86, 49, 0.7), rgba(130, 86, 49, 0.7));
+}
+
+.glass-button.header:active::after {
+    background: radial-gradient(50% 50% at 50% 50%, #AC8666 0%, rgba(172, 134, 102, 0) 100%);
+}
+
+.glass-button.header:active::before {
+    background: transparent;
 }
 
 /* round one */
 
 .glass-button-round {
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
 
-  width: 40px;
-  height: 40px;
-  padding: 5px 5px 5px 5px;
-  align-items: center;
-  border-radius: 20px;
-  border: 0;
-  color: #F9E6D0;
-  font-size: 20px;
-  font-weight: 400;
-  background: transparent;
+    width: 40px;
+    height: 40px;
+    padding: 5px 5px 5px 5px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    border: 0;
+    color: #F9E6D0;
+    font-size: 20px;
+    font-weight: 400;
+    background: transparent;
 }
 
 .glass-button-round::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  border: 0;
-  /*border gradient*/
-  background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #FEFFD9 0%, rgba(255, 209, 160, 0) 100%),
-  radial-gradient(80.69% 208.78% at 108.28% 112.58%, #FFFFFF 0%, rgba(239, 186, 157, 0) 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box,
-  linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  z-index: -2;
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    border: 0;
+    /*border gradient*/
+    background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #FEFFD9 0%, rgba(255, 209, 160, 0) 100%),
+    radial-gradient(80.69% 208.78% at 108.28% 112.58%, #FFFFFF 0%, rgba(239, 186, 157, 0) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    z-index: -2;
 }
 
 .glass-button-round::after {
-  content: "";
-  position: absolute;
-  inset: 1px;
-  border-radius: calc(20px - 1px);
-  /*inside gradient*/
-  background: linear-gradient(0deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.10) 100%), radial-gradient(123.11% 70.71% at 50% 50%, rgba(255, 255, 255, 0.00) 0%, rgba(255, 255, 255, 0.30) 100%);
-  z-index: -1;
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: calc(20px - 1px);
+    /*inside gradient*/
+    background: radial-gradient(50% 112.5% at 50% 50%, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.25) 100%),
+    linear-gradient(0deg, #200502, #200502);
+    z-index: -1;
 }
 
+.glass-button-round.small {
+    height: 30px;
+    width: 30px;
+}
 
 .glass-button-round:hover::after {
-  background: linear-gradient(0deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.10) 100%),
-  radial-gradient(123.11% 70.71% at 50% 50%, rgba(255, 255, 255, 0.00) 0%, rgba(255, 255, 255, 0.50) 100%);
+    background: radial-gradient(50% 112.5% at 50% 50%, rgba(255, 255, 255, 0) 28.85%, rgba(255, 255, 255, 0.2) 100%),
+    linear-gradient(0deg, rgba(35, 8, 5, 0.5), rgba(35, 8, 5, 0.5));
 }
 
 .glass-button-round:active::after {
-  background: linear-gradient(0deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.10) 100%),
-  radial-gradient(123.11% 70.71% at 50% 50%, rgba(255, 255, 255, 0.00) 0%, rgba(255, 255, 255, 0.15) 100%);
+    background: radial-gradient(50% 50% at 50% 50%, #230805 0%, rgba(35, 8, 5, 0) 100%);
 }
 
 .glass-button-round:active::before {
-  background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, rgba(254, 255, 217, 0.6) 0%, rgba(255, 209, 160, 0) 100%),
-  radial-gradient(80.69% 208.78% at 108.28% 112.58%, rgba(255, 255, 255, 0.6) 0%, rgba(239, 186, 157, 0) 100%),
-  linear-gradient(0deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2));
+    background: transparent;
+}
+
+.glass-button-round.header::after {
+    background: radial-gradient(50% 112.5% at 50% 50%, rgba(249, 230, 208, 0) 0%, rgba(255, 255, 255, 0.4) 100%),
+    linear-gradient(0deg, #845833, #845833);
+}
+
+.glass-button-round.header:hover::after {
+    background: radial-gradient(50% 112.5% at 50% 50%, rgba(255, 255, 255, 0) 28.85%, rgba(255, 255, 255, 0.25) 100%),
+    linear-gradient(0deg, rgba(130, 86, 49, 0.7), rgba(130, 86, 49, 0.7));
+}
+
+.glass-button-round.header:active::before {
+    background: transparent;
+}
+
+.glass-button-round.header:active::after {
+    background: radial-gradient(50% 50% at 50% 50%, #AC8666 0%, rgba(172, 134, 102, 0) 100%);
+}
+
+/* input */
+
+.form-input-wrap {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    border-radius: 4px;
+}
+
+.form-input-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #FFA13C 0%, rgba(254, 255, 217, 0) 100%),
+    radial-gradient(80.69% 208.78% at 108.28% 112.58%, #EB9900 0%, rgba(105, 30, 0, 0) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    z-index: 0;
+}
+
+.form-input-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: calc(4px - 1px);
+    background: #0D0200;
+    z-index: 1;
+}
+
+.form-input {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    outline: none;
+    color: #FFE4D7;
+    font-size: 20px;
+    font-weight: 400;
+    background: transparent;
+}
+
+.form-input::placeholder {
+    color: rgba(249, 230, 208, 0.20);
 }
