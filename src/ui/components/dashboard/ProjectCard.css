@@ -32,11 +32,8 @@
     border-radius: 14px;
     background: linear-gradient(270deg, #150803 0%, #1D0401 50%, #150803 99.99%);
 
-    color: #FFF;
-    font-size: 20px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: normal;
+    color: var(--text-color-basetext);
+    font-size: var(--text-size-basetext);
 }
 
 .project-card-header {
@@ -46,12 +43,9 @@
     flex-direction: row;
     justify-content: space-between;
 
-    color: #F9E6D0;
+    color: var(--text-color-heading);
     text-align: center;
-    font-size: 20px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: normal;
+    font-size: var(--text-size-heading);
 }
 
 .project-card-name {

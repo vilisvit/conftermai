@@ -25,11 +25,19 @@
     flex: 1 0 0;
 }
 
-.host-container {
+.field-container {
     display: flex;
-    align-items: flex-start;
     gap: 10px;
+    height: 42px;
     align-self: stretch;
+    font-size: var(--text-size-heading);
+    color: var(--text-color-tertiary);
+    justify-content: space-between;
+    align-items: center;
+}
+
+.device-description {
+    height: 92px;
 }
 
 .port-container {

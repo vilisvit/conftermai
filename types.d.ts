@@ -37,7 +37,7 @@ type SSHConnectResult = {
     error?: string;
 }
 
-type DeviceVendor = "cisco" | "mikrotik";
+type DeviceVendor = "cisco" | "mikrotik" | "juniper";
 
 type LanguageModel = "gemini-2.5-flash" | "gpt-4o-mini"
 

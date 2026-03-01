@@ -4,6 +4,8 @@ import React, {useState} from "react";
 import {useAppContext} from "../../../api/AppProvider.tsx";
 import {DEVICE_VENDORS} from "../../../../shared/enums.ts";
 import {IconClose} from "../../../icons/IconClose.tsx";
+import Switch from "../../primitives/Switch.tsx";
+import {Select} from "../../primitives/Select.tsx";
 
 type CreateDeviceProfilePopupProps = {
     closeSelf: () => void;
@@ -50,27 +52,25 @@ const CreateDeviceProfilePopup: React.FC<CreateDeviceProfilePopupProps> = ({clos
                                     onChange={(e) => setDeviceName(e.target.value)}
                                 />
                             </div>
-                            <div className="form-input-wrap">
+                            <div className="form-input-wrap device-description">
                                 <textarea
                                     className="form-input"
                                     placeholder="Device description for AI"
                                 />
                             </div>
-
-                            <select
-                                className="device-vendor-selector"
-                                value={"cisco"}
-                                onChange={(e) => setDeviceVendor(e.target.value as DeviceVendor)}
-                            >
-                                {DEVICE_VENDORS.map((vendor) => (
-                                    <option key={vendor} value={vendor}>
-                                        {vendor}
-                                    </option>
-                                ))}
-                            </select>
+                            <div className="field-container">
+                                Vendor:
+                                <Select
+                                    value={deviceVendor}
+                                    options={DEVICE_VENDORS.map((vendor) => {
+                                        return {value: vendor, label: vendor}
+                                    })}
+                                    onChange={setDeviceVendor}
+                                />
+                            </div>
                         </div>
                         <div className="right-column">
-                            <div className="host-container">
+                            <div className="field-container">
                                 <div className="form-input-wrap">
                                     <input
                                         className="form-input"
@@ -106,12 +106,11 @@ const CreateDeviceProfilePopup: React.FC<CreateDeviceProfilePopupProps> = ({clos
                                     onChange={(e) => setPassword(e.target.value)}
                                 />
                             </div>
-                            <input
-                                className="form-input"
-                                type="checkbox"
-                                checked={allowLegacyAlgorithms}
-                                onChange={(e) => setAllowLegacyAlgorithms(e.target.checked)}
-                            />
+                            <div className="field-container">
+                                Allow legacy algorithms:
+                                <Switch checked={allowLegacyAlgorithms}
+                                        onChange={(newValue) => setAllowLegacyAlgorithms(newValue)}/>
+                            </div>
                         </div>
                     </div>
                     <div className="popup-filler"/>

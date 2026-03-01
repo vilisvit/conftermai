@@ -85,6 +85,9 @@
     background: #522805;
     height: fit-content;
     margin: 1px;
+
+    font-size: var(--text-size-heading);
+    color: var(--text-color-heading);
 }
 
 .solution-buttons-container {

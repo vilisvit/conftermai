@@ -63,11 +63,8 @@
     align-items: center;
     border-radius: 8px 0 20px 0;
     background: #3A1403;
-    color: #F9E6D0;
-    font-size: 17px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: normal;
+    color: var(--text-color-heading);
+    font-size: var(--text-size-basetext);
 }
 
 .device-buttons {
@@ -90,11 +87,8 @@
     align-self: stretch;
     border-radius: 4px;
     background: linear-gradient(108deg, #290802 0%, #100 100%);
-    color: rgba(255, 232, 210, 0.90);
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 1.35;
+    color: var(--text-color-basetext);
+    font-size: var(--text-size-basetext);
     z-index: 2;
 }
 

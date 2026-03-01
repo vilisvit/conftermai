@@ -1,0 +1,49 @@
+.select-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.select-trigger-label {
+    flex: 1 1 auto;
+    text-align: left;
+}
+
+.select-caret {
+    flex: 0 0 auto;
+    opacity: 0.9;
+    transition: transform 100ms ease;
+}
+
+.select-caret.open {
+    transform: rotate(180deg);
+}
+
+.select-panel {
+    max-height: 280px;
+    overflow: auto;
+}
+
+.select-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.select-item.is-active {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.select-item.is-selected {
+    background: rgba(255, 255, 255, 0.10);
+}
+
+.select-item.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.select-check {
+    opacity: 0.9;
+}

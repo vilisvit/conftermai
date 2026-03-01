@@ -1,17 +1,50 @@
-:root {
-    font-family: "Source Sans Pro", sans-serif;
-    font-style: normal;
-    line-height: normal;
+@font-face {
+    font-family: "Source Sans Pro";
+    src: url("./assets/fonts/SourceSansPro-Regular.ttf") format("truetype");
     font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --ff-sans: "Source Sans Pro";
+    --fw-regular: 400;
+    --fw-bold: 600;
+    --lh-normal: normal;
+    --lh-24: 24px;
+    --fs-20: 20px;
+    --fs-16: 16px;
+    --fs-12: 12px;
+
+    --text-font: var(--ff-sans);
+    --text-weight-normal: var(--fw-regular);
+    --text-weight-name: var(--fw-bold);
+    --text-size-basetext: var(--fs-16);
+    --text-size-tertiary: var(--fs-12);
+    --text-size-heading: var(--fs-20);
+    --text-line-height: var(--lh-normal);
+    --text-line-height-basetext: var(--lh-24);
+    --text-color-heading: #F9E6D0;
+    --text-color-basetext: #FFE4D7;
+    --text-color-placeholder: #FFE4D733;
+    --text-color-name: #FFB794;
+    --text-color-tertiary: #F9E6D0B3;
 
     color-scheme: light dark;
-    color: rgba(255, 255, 255, 0.87);
     background-color: #150303;
 
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+html, body {
+    font-family: var(--text-font), serif;
+    font-weight: var(--text-weight-normal);
+    font-size: var(--text-size-basetext);
+    line-height: var(--text-line-height);
+    color: var(--text-color-basetext);
 }
 
 button {
@@ -76,9 +109,9 @@ textarea {
     align-items: center;
     border-radius: 20px;
     border: 0; /* we draw border ourselves */
-    color: #F9E6D0;
-    font-size: 20px;
-    font-weight: 400;
+    color: var(--text-color-heading);
+    font-size: var(--text-size-heading);
+
     background: transparent;
     white-space: nowrap;
     /*transition: transform 300ms ease-out;*/
@@ -100,7 +133,7 @@ textarea {
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     z-index: -2;
-    color: #F9E6D0;
+    color: var(--text-color-heading);
 }
 
 .glass-button::after {
@@ -129,17 +162,17 @@ textarea {
 
 }
 
-.glass-button:active {
+.glass-button:not(.nopop):active {
     /*transform: scaleX(0.99) scaleY(0.98); !* downscale while pressed *!*/
     /*filter: brightness(1.08);*/
     /*transition: transform 0ms;*/
 }
 
-.glass-button:active::after {
+.glass-button:not(.nopop):active::after {
     background: radial-gradient(50% 50% at 50% 50%, #230805 0%, rgba(35, 8, 5, 0) 100%);
 }
 
-.glass-button:active::before {
+.glass-button:not(.nopop):active::before {
     background: transparent;
 }
 
@@ -152,7 +185,7 @@ textarea {
 }
 
 .glass-button.small {
-    font-size: 16px;
+    font-size: var(--text-size-basetext);
     line-height: 20px;
     padding: 6px 20px;
 }
@@ -195,9 +228,9 @@ textarea {
     justify-content: center;
     border-radius: 20px;
     border: 0;
-    color: #F9E6D0;
-    font-size: 20px;
-    font-weight: 400;
+    color: var(--text-color-heading);;
+    font-size: var(--text-size-heading);
+
     background: transparent;
 }
 
@@ -271,6 +304,7 @@ textarea {
     position: relative;
     isolation: isolate;
     width: 100%;
+    height: fit-content;
     border-radius: 4px;
 }
 
@@ -280,13 +314,18 @@ textarea {
     inset: 0;
     border-radius: inherit;
     padding: 1px;
-    background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #FFA13C 0%, rgba(254, 255, 217, 0) 100%),
-    radial-gradient(80.69% 208.78% at 108.28% 112.58%, #EB9900 0%, rgba(105, 30, 0, 0) 100%);
+    background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, rgba(255, 161, 60, 0.3) 0%, rgba(254, 255, 217, 0) 100%),
+    radial-gradient(80.69% 208.78% at 108.28% 112.58%, rgba(235, 153, 0, 0.3) 0%, rgba(105, 30, 0, 0) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
     z-index: 0;
+}
+
+.form-input-wrap:focus-within::before {
+    background: radial-gradient(80.38% 222.5% at -13.75% -12.36%, #FFA13C 0%, rgba(254, 255, 217, 0) 100%),
+    radial-gradient(80.69% 208.78% at 108.28% 112.58%, #EB9900 0%, rgba(105, 30, 0, 0) 100%);
 }
 
 .form-input-wrap::after {
@@ -305,12 +344,12 @@ textarea {
     padding: 9px 10px;
     border: 0;
     outline: none;
-    color: #FFE4D7;
-    font-size: 20px;
-    font-weight: 400;
+    color: var(--text-color-basetext);
+    font-size: var(--text-size-heading);
+
     background: transparent;
 }
 
 .form-input::placeholder {
-    color: rgba(249, 230, 208, 0.20);
+    color: var(--text-color-placeholder);
 }

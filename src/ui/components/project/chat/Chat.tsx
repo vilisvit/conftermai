@@ -5,6 +5,7 @@ import LLMMessageView from "./LLMMessageView.tsx";
 import UserMessageView from "./UserMessageView.tsx";
 import {LANGUAGE_MODELS} from "../../../../shared/enums.ts";
 import {IconSend} from "../../../icons/IconSend.tsx";
+import {Select} from "../../primitives/Select.tsx";
 
 const MAX_HEIGHT_PX = 300;
 
@@ -114,17 +115,13 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
                 <div className="model-image-container">
 
                 </div>
-                <select
-                    className="model-selector"
-                    value={appContext.selectedLanguageModel || "none"}
-                    onChange={(e) => appContext.selectLanguageModel(e.target.value as LanguageModel)}
-                >
-                    {LANGUAGE_MODELS.map((model) => (
-                        <option key={model} value={model}>
-                            {model}
-                        </option>
-                    ))}
-                </select>
+                <Select
+                    value={appContext.selectedLanguageModel || "gemini-2.5-flash"}
+                    options={LANGUAGE_MODELS.map((model) => {
+                        return {value: model, label: model}
+                    })}
+                    onChange={appContext.selectLanguageModel}
+                />
             </div>
             <div className="chat-container">
                 <div className="messages-container">
@@ -152,10 +149,10 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
                         ))}
                     </div>
                 </div>
-                <div className="input-container">
-                    <div className="chat-input-container">
+                <div className="input-comment-container">
+                    <div className="form-input-wrap chat-input-container">
                         <textarea
-                            className="chat-input"
+                            className="form-input chat-input"
                             ref={inputRef}
                             placeholder="Ask AI..."
                             rows={1}
@@ -172,10 +169,14 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
                                 }
                             }}
                         />
+                        <button className="glass-button-round send-button" onClick={send}>
+                            <IconSend/>
+                        </button>
                     </div>
-                    <button className="glass-button-round" onClick={send}>
-                        <IconSend/>
-                    </button>
+                    <div className="comment">
+                        Use AI to generate solutions. Switch between AI models anytime without leaving the chat — only
+                        the responder changes.
+                    </div>
                 </div>
             </div>
         </div>

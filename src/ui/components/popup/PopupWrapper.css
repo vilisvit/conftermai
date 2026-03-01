@@ -32,12 +32,11 @@
     align-items: center;
     border-radius: 20px 0;
     background: #522805;
-    color: #F9E6D0;
+    color: var(--text-color-heading);;
     text-align: center;
-    font-size: 20px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: normal;
+    font-size: var(--text-size-heading);
+
+
     height: fit-content;
 }
 
@@ -86,9 +85,15 @@
     align-self: stretch;
     border-radius: 14px;
     background: linear-gradient(270deg, #150803 0%, #1D0401 50%, #150803 99.99%);
+    overflow-y: scroll;
+}
+
+.popup-content::-webkit-scrollbar {
+    display: none;
 }
 
 .popup-filler {
+    flex: 0 0 42px;
     height: 42px;
 }
 

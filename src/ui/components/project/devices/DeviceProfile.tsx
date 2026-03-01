@@ -1,7 +1,7 @@
 import './Device.css'
 import React from "react";
 import {useAppContext} from "../../../api/AppProvider.tsx";
-import {IconEdit} from "../../../icons/IconEdit.tsx";
+// import {IconEdit} from "../../../icons/IconEdit.tsx";
 
 type DeviceProfileProps = {
     deviceProfile: DeviceProfileDto;
@@ -25,22 +25,24 @@ const DeviceProfile: React.FC<DeviceProfileProps> = ({deviceProfile}) => {
                     >
                         Add
                     </button>
-                    <button
-                        className="glass-button-round small"
-                        onClick={() => {
-                            // edit device
-                        }}
-                    >
-                        <IconEdit/>
-                    </button>
+                    {/*<button*/}
+                    {/*    className="glass-button-round small"*/}
+                    {/*    onClick={() => {*/}
+                    {/*        // edit device*/}
+                    {/*    }}*/}
+                    {/*>*/}
+                    {/*    <IconEdit/>*/}
+                    {/*</button>*/}
                 </div>
             </div>
             <div className="device-content">
                 <div className="device-info">
-                    {"Host: " + deviceProfile.connectionConfig.host +
-                        "\nPort: " + deviceProfile.connectionConfig.port +
-                        "\nUsername: " + deviceProfile.connectionConfig.username +
-                        "\nVendor: " + deviceProfile.vendor}
+                    <div className="device-info-text">
+                        {"Host: " + deviceProfile.connectionConfig.host +
+                            "\nPort: " + deviceProfile.connectionConfig.port +
+                            "\nUsername: " + deviceProfile.connectionConfig.username +
+                            "\nVendor: " + deviceProfile.vendor}
+                    </div>
                 </div>
             </div>
         </div>

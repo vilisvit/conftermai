@@ -15,12 +15,11 @@
     right: 0;
     border-radius: 0 20px;
     background: #422008;
-    color: #F9E6D0;
+    color: var(--text-color-heading);;
     text-align: center;
-    font-size: 20px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: normal;
+    font-size: var(--text-size-heading);
+
+
 }
 
 .terminal-content {

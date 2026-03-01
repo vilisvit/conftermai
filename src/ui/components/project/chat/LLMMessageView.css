@@ -34,19 +34,16 @@
 }
 
 .message-text-author {
-    color: #FFB794;
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: normal;
+    color: var(--text-color-name);
+    font-size: var(--text-size-basetext);
+    font-weight: var(--text-weight-name);
+    line-height: var(--text-line-height);
 }
 
 .message-text-text {
-    color: #FFE4D7;
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 24px; /* 150% */
+    color: var(--text-color-basetext);
+    font-size: var(--text-size-basetext);
+    line-height: var(--text-line-height-basetext);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
