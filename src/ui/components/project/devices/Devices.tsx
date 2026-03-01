@@ -5,7 +5,7 @@ import React, {useState} from "react";
 import PopupWrapper from "../../popup/PopupWrapper.tsx";
 import DeviceProfile from "./DeviceProfile.tsx";
 import CreateDeviceProfilePopup from "./CreateDeviceProfilePopup.tsx";
-import {IconClose} from "../../../icons/IconClose.tsx";
+import {IconClose} from "../../icons/IconClose.tsx";
 
 const Devices: React.FC = () => {
     const appContext = useAppContext();

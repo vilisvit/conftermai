@@ -1,6 +1,8 @@
 import './Device.css'
 import React from "react";
 import {useAppContext} from "../../../api/AppProvider.tsx";
+import {IconThreeDots} from "../../icons/IconThreeDots.tsx";
+import {DropdownMenu} from "../../primitives/DropdownMenu.tsx";
 // import {IconEdit} from "../../../icons/IconEdit.tsx";
 
 type DeviceProfileProps = {
@@ -25,6 +27,28 @@ const DeviceProfile: React.FC<DeviceProfileProps> = ({deviceProfile}) => {
                     >
                         Add
                     </button>
+                    <DropdownMenu
+                        button={({toggle}) => (
+                            <button
+                                className="glass-button-round"
+                                onClick={toggle}
+                                type="button"
+                                style={{WebkitAppRegion: "no-drag"} as any}
+                            >
+                                <IconThreeDots/>
+                            </button>
+                        )}
+                        items={[
+                            {
+                                label: "Edit", onClick: () => {
+                                }
+                            }, // TODO
+                            {
+                                label: "Delete", onClick: () => {
+                                }
+                            }, // TODO
+                        ]}
+                    />
                     {/*<button*/}
                     {/*    className="glass-button-round small"*/}
                     {/*    onClick={() => {*/}

@@ -2,6 +2,8 @@ import './Device.css'
 import React from "react";
 import {type ProjectDeviceType, useAppContext} from "../../../api/AppProvider.tsx";
 import ConnectSwitch from "./ConnectSwitch.tsx";
+import {DropdownMenu} from "../../primitives/DropdownMenu.tsx";
+import {IconThreeDots} from "../../icons/IconThreeDots.tsx";
 
 type ProjectDeviceProps = {
     collapsed: boolean,
@@ -30,6 +32,26 @@ const ProjectDevice: React.FC<ProjectDeviceProps> = ({collapsed, device}) => {
                         connecting={device.connecting}
                         connect={() => appContext.connectToContextDevice(device.id)}
                         disconnect={() => appContext.disconnectFromDevice(device.id)}
+                    />
+                    <DropdownMenu
+                        button={({toggle}) => (
+                            <button
+                                className="glass-button-round"
+                                onClick={toggle}
+                                type="button"
+                                style={{WebkitAppRegion: "no-drag"} as any}
+                            >
+                                <IconThreeDots/>
+                            </button>
+                        )}
+                        items={[
+                            {
+                                label: "Edit", onClick: () => {
+                                }
+                            }, // TODO
+                            {label: "Detach", onClick: () => appContext.detachDevice(device.id)},
+                            {label: "Detach and delete", onClick: () => appContext.detachAndDeleteDevice(device.id)},
+                        ]}
                     />
                 </div>
             </div>

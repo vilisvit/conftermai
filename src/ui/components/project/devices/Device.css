@@ -94,7 +94,8 @@
 
 .device-info-text {
     white-space: pre-line;
-    overflow: hidden;
+    overflow-y: hidden;
+    overflow-x: visible;
     max-height: 300px; /* expanded state */
     transition: max-height 300ms linear;
 }

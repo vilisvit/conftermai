@@ -157,8 +157,13 @@ export function registerIPC(mainWindow: BrowserWindow) {
         mainWindow.close();
     });
 
-    ipcMain.on("windowMaximize", () => {
-        mainWindow.maximize();
+    ipcMain.on("windowToggleMaximize", () => {
+        console.log("toggleMaximize");
+        if (mainWindow.isMaximized()) {
+            mainWindow.unmaximize();
+        } else {
+            mainWindow.maximize();
+        }
     });
 
     ipcMain.on("windowMinimize", () => {

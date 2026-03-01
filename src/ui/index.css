@@ -353,3 +353,5 @@ textarea {
 .form-input::placeholder {
     color: var(--text-color-placeholder);
 }
+
+/* TODO: standardize styles and get rid of transparency*/

@@ -1,7 +1,10 @@
 import "./Menu.css";
 import {useAppContext} from "../../api/AppProvider.tsx";
-import {IconClose} from "../../icons/IconClose.tsx";
+import {IconClose} from "../icons/IconClose.tsx";
 import {DropdownMenu} from "../primitives/DropdownMenu.tsx";
+import {IconChevronDown} from "../icons/IconChevronDown.tsx";
+import {IconChevronUp} from "../icons/IconChevronUp.tsx";
+import {IconDiamond} from "../icons/IconDiamond.tsx";
 
 function Menu() {
     const appContext = useAppContext();
@@ -34,12 +37,12 @@ function Menu() {
                 <button className="glass-button-round header window-button" onClick={() => {
                     window.electronAPI.windowMinimize();
                 }}>
-                    {/*icon*/}
+                    <IconChevronDown/>
                 </button>
                 <button className="glass-button-round header window-button" onClick={() => {
-                    window.electronAPI.windowMaximize();
+                    window.electronAPI.windowToggleMaximize();
                 }}>
-                    {/*icon*/}
+                    {appContext.windowMaximized ? <IconDiamond/> : <IconChevronUp/>}
                 </button>
                 <button className="glass-button-round header window-button" onClick={() => {
                     window.electronAPI.windowClose();

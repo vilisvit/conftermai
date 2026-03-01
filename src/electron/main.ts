@@ -36,6 +36,13 @@ const createWindow = async () => {
 app.whenReady().then(async () => {
     await createWindow();
     if (win !== null) {
+        win.on("maximize", () => {
+            RequestHandler.getInstance().sendMaximized(true);
+        });
+
+        win.on("unmaximize", () => {
+            RequestHandler.getInstance().sendMaximized(false);
+        });
         registerIPC(win);
     } else {
         throw Error("Could not register IPC because window does not exist");

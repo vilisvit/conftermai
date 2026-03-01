@@ -128,6 +128,8 @@ interface Window {
         // but for active one they are immediately sent to frontend to not send entire content every time and so reduce latency on ipc
         onDataFromSelectedDevice(cb: (chunk: string) => void): () => void;
 
+        onWindowMaximized(cb: (value: boolean) => void): () => void;
+
         updateTerminalSize(terminalSize: TerminalSize): void;
 
         onError(cb: (err: Error) => void): () => void;
@@ -135,7 +137,7 @@ interface Window {
         showErrorBox(error: Error): void;
 
         windowClose(): void;
-        windowMaximize(): void;
+        windowToggleMaximize(): void;
         windowMinimize(): void;
     },
 }

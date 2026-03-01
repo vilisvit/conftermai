@@ -71,12 +71,18 @@ contextBridge.exposeInMainWorld("electronAPI", {
         return () => ipcRenderer.removeListener("error", handler);
     },
 
+    onWindowMaximized: (cb: (value: boolean) => void) => {
+        const handler = (_: any, value: boolean) => cb(value);
+        ipcRenderer.on("windowMaximized", handler);
+        return () => ipcRenderer.removeListener("windowMaximized", handler);
+    },
+
     showErrorBox: (error: Error) => {
         ipcRenderer.send("showErrorBox", error);
     },
 
     windowClose: () => ipcRenderer.send("windowClose"),
-    windowMaximize: () => ipcRenderer.send("windowMaximize"),
+    windowToggleMaximize: () => ipcRenderer.send("windowToggleMaximize"),
     windowMinimize: () => ipcRenderer.send("windowMinimize"),
 });
 

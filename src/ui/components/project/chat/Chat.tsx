@@ -4,7 +4,7 @@ import {useAppContext} from "../../../api/AppProvider.tsx";
 import LLMMessageView from "./LLMMessageView.tsx";
 import UserMessageView from "./UserMessageView.tsx";
 import {LANGUAGE_MODELS} from "../../../../shared/enums.ts";
-import {IconSend} from "../../../icons/IconSend.tsx";
+import {IconSend} from "../../icons/IconSend.tsx";
 import {Select} from "../../primitives/Select.tsx";
 
 const MAX_HEIGHT_PX = 300;

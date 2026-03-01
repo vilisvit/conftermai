@@ -27,6 +27,8 @@ type ProjectContextType = {
 
     deviceProfiles: Array<DeviceProfileDto>;
 
+    windowMaximized: boolean;
+
     selectedDeviceId: string | null;
 
     // methods
@@ -60,6 +62,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
     const [commandSets, setCommandSets] = useState<Array<CommandsSetDto>>([]);
     const [deviceProfiles, setDeviceProfiles] = useState<Array<DeviceProfileDto>>([]);
     const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
+    const [windowMaximized, setWindowMaximized] = useState<boolean>(true);
 
     const setConnectingById = (id: string, value: boolean) => {
         setProjectDevices(prev =>
@@ -85,8 +88,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             }
         });
 
+        const unsubscribeWindowMaximized = window.electronAPI.onWindowMaximized((maximized) => {
+            setWindowMaximized(maximized);
+        })
+
         return () => {
             unsubscribeDeviceConnectionResult();
+            unsubscribeWindowMaximized();
         };
     }, []);
 
@@ -116,6 +124,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         commandSets,
         selectedDeviceId,
         deviceProfiles,
+        windowMaximized,
         createAndOpenProject: async (name) => {
             const projectOverview = await window.electronAPI.createContext(name);
             await handleOpenProject(projectOverview);

@@ -1,5 +1,4 @@
 import {BrowserWindow} from "electron";
-import {LLMMessage} from "./contextHandler/chatMessage.js";
 
 export class RequestHandlerError extends Error {
 }
@@ -42,11 +41,10 @@ export class RequestHandler {
         this.win?.webContents.postMessage("deviceDisconnected", id);
     }
 
-    public sendAiMessage(message: LLMMessage) {
+    public sendMaximized(value: boolean) {
         this.checkIfBrowserWindowPresented();
 
-        const dto = message.toDto();
-        this.win?.webContents.postMessage("aiMessage", {dto});
+        this.win?.webContents.postMessage("windowMaximized", value);
     }
 
     public setWindow(win: BrowserWindow) {
