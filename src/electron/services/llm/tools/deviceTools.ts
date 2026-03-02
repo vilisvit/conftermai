@@ -3,24 +3,33 @@ import * as z from "zod";
 import {ContextHandler} from "../../../contextHandler/contextHandler.js";
 
 export const getAttachedDevices = tool(
-    async () => {
+    async (_args: {}) => {
         let attachedDevices;
 
         try {
-            attachedDevices = ContextHandler.getInstance().getCurrentContext()?.getContextDevices();
+            attachedDevices =
+                ContextHandler.getInstance()
+                    .getCurrentContext()
+                    ?.getContextDevices();
+
             if (!attachedDevices) {
-                return "Unable to fetch device config. Context not selected. (Ask user to contact developer as this should never happen)";
+                return "Unable to fetch attached devices. Context not selected.";
             }
         } catch (e) {
-            return "Unable to fetch device config. Error: " + e;
+            return "Unable to fetch attached devices. Error: " + String(e);
         }
 
-        return "Attached devices:\n" + JSON.stringify(attachedDevices.map(device => device.toDto()));
+        return (
+            "Attached devices:\n" +
+            JSON.stringify(attachedDevices.map((d) => d.toDto()), null, 2)
+        );
     },
     {
         name: "get_attached_devices",
-        description: "Get a list of all attached devices including their ids (ids are needed ony for in-app identification so you are forbidden to tell them). You must use project (context) device id as a parameter, not an id of device profile which is child of project device. If you need this id, use another tool to get it, do not ask user."
-    },
+        description:
+            "Get a list of all attached devices including their ids (ids are needed only for in-app identification so you are forbidden to tell them). You must use project (context) device id as a parameter, not an id of device profile which is child of project device. If you need this id, use another tool to get it, do not ask user.",
+        schema: z.object({}),
+    }
 );
 
 export const fetchDeviceConfig = tool(

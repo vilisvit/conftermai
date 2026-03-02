@@ -2,7 +2,7 @@ import "./CreateDeviceProfilePopup.css"
 
 import React, {useState} from "react";
 import {useAppContext} from "../../../api/AppProvider.tsx";
-import {DEVICE_VENDORS} from "../../../../shared/enums.ts";
+import {DEVICE_VENDORS} from "../../../../shared/enums.js";
 import {IconClose} from "../../icons/IconClose.tsx";
 import Switch from "../../primitives/Switch.tsx";
 import {Select} from "../../primitives/Select.tsx";

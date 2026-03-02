@@ -7,6 +7,8 @@ type LLMMessageViewProps = {
     text?: string;
 };
 
+// TODO: correctly represent formated text
+
 const LLMMessageView: React.FC<LLMMessageViewProps> = ({languageModel, typing, text}) => {
     return (
         <div className="llm-message-container">

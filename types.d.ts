@@ -23,11 +23,6 @@ type TerminalSize = {
     cols: number;
 }
 
-type TerminalViewHandle = {
-    pushData(msg: string);
-    getLog(): string;
-}
-
 type LLMChatHandle = {
     focusInputField(initialText: string): void;
 }
@@ -39,7 +34,7 @@ type SSHConnectResult = {
 
 type DeviceVendor = "cisco" | "mikrotik" | "juniper";
 
-type LanguageModel = "gemini-2.5-flash" | "gpt-4o-mini"
+type LanguageModel = "gemini-2.5-flash" | "gpt-4o-mini" | "gpt-5.2"
 
 type ContextOverviewDto = {
     id: string;

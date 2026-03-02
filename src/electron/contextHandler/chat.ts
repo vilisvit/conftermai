@@ -1,5 +1,6 @@
 import {ChatMessage, LLMMessage, UserMessage} from "./chatMessage.js";
 import {sendMessage} from "../services/llm/llmService.js";
+import {DEFAULT_MODEL} from "../../shared/enums.js";
 
 export class ChatError extends Error {
 }
@@ -11,7 +12,7 @@ export class Chat {
     public constructor();
     public constructor(languageModel: LanguageModel, history: Array<ChatMessage>);
 
-    public constructor(languageModel: LanguageModel = "gemini-2.5-flash" as LanguageModel, history: Array<ChatMessage> = []) {
+    public constructor(languageModel: LanguageModel = DEFAULT_MODEL as LanguageModel, history: Array<ChatMessage> = []) {
         this.languageModel = languageModel;
         this.history = history;
     }

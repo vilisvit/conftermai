@@ -3,7 +3,7 @@ import {forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useStat
 import {useAppContext} from "../../../api/AppProvider.tsx";
 import LLMMessageView from "./LLMMessageView.tsx";
 import UserMessageView from "./UserMessageView.tsx";
-import {LANGUAGE_MODELS} from "../../../../shared/enums.ts";
+import {DEFAULT_MODEL, LANGUAGE_MODELS} from "../../../../shared/enums.ts";
 import {IconSend} from "../../icons/IconSend.tsx";
 import {Select} from "../../primitives/Select.tsx";
 
@@ -116,7 +116,7 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
 
                 </div>
                 <Select
-                    value={appContext.selectedLanguageModel || "gemini-2.5-flash"}
+                    value={appContext.selectedLanguageModel || DEFAULT_MODEL}
                     options={LANGUAGE_MODELS.map((model) => {
                         return {value: model, label: model}
                     })}

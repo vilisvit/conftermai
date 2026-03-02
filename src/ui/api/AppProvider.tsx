@@ -1,4 +1,5 @@
 import React, {createContext, useContext, useEffect, useState} from "react";
+import {DEFAULT_MODEL} from "../../shared/enums.js";
 
 // the same as in globals, but with connecting
 export type ProjectDeviceType = {
@@ -102,7 +103,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         setProjectName(projectOverview.name);
         const chat = await window.electronAPI.loadChat()
         setChatHistory(chat.history);
-        setSelectedLanguageModel(chat.languageModel);
+        setSelectedLanguageModel(chat.languageModel || DEFAULT_MODEL);
         const devices = await window.electronAPI.getContextDevicesList();
         setProjectDevices(devices.map(device => ({...device, connecting: false})));
         const lastLlm = [...chat.history].reverse().find(
@@ -146,12 +147,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             setSelectedLanguageModel(languageModel);
         },
         sendMessage: async (message: string) => {
+            // TODO: needs optimisation, loading full chat after every message is ineffective
             window.electronAPI.sendMessage(message).then(async () => {
                 const chat = await window.electronAPI.loadChat()
                 setChatHistory(chat.history);
             });
-            const chat = await window.electronAPI.loadChat()
+            const chat = await window.electronAPI.loadChat();
             setChatHistory(chat.history);
+
+            const aiMessages = chat.history.filter(message => message.type === "LLMMessage")
+            setCommandSets(aiMessages.at(aiMessages.length)?.solution || commandSets);
         },
         createDeviceProfile: async (name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => {
             const newDeviceProfile = await window.electronAPI.createDeviceProfile(name, vendor, connectionConfig);

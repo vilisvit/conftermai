@@ -1,5 +1,6 @@
 import "./Select.css"
-import React, {useEffect, useId, useMemo, useRef, useState} from "react";
+import React, {useEffect, useId, useLayoutEffect, useMemo, useRef, useState} from "react";
+import {createPortal} from "react-dom";
 
 export type SelectOption<T extends string> = {
     value: T;
@@ -37,6 +38,7 @@ export function Select<T extends string>({
     const listRef = useRef<HTMLDivElement | null>(null);
 
     const [open, setOpen] = useState(false);
+    const [pos, setPos] = useState<{ top: number; left: number }>({top: 0, left: 0});
     const [activeIndex, setActiveIndex] = useState<number>(() => {
         const idx = options.findIndex(o => o.value === value);
         return idx >= 0 ? idx : 0;
@@ -49,19 +51,39 @@ export function Select<T extends string>({
         [options, value]
     );
 
+    useLayoutEffect(() => {
+        if (!open) return;
+
+        const compute = () => {
+            const el = triggerRef.current;
+            if (!el) return;
+            const rect = el.getBoundingClientRect();
+            setPos({top: rect.bottom + 6, left: rect.left});
+        };
+
+        compute();
+        window.addEventListener("resize", compute);
+        window.addEventListener("scroll", compute, true);
+        return () => {
+            window.removeEventListener("resize", compute);
+            window.removeEventListener("scroll", compute, true);
+        };
+    }, [open]);
+
     useEffect(() => {
         if (!open) return;
 
         const onPointerDown = (e: PointerEvent) => {
-            const el = rootRef.current;
-            if (!el) return;
-            if (e.target instanceof Node && !el.contains(e.target)) {
+            const t = e.target as Node;
+            const inRoot = !!rootRef.current && rootRef.current.contains(t);
+            const inPanel = !!listRef.current && listRef.current.contains(t);
+            if (!inRoot && !inPanel) {
                 setOpen(false);
             }
         };
 
-        window.addEventListener("pointerdown", onPointerDown);
-        return () => window.removeEventListener("pointerdown", onPointerDown);
+        window.addEventListener("pointerdown", onPointerDown, true);
+        return () => window.removeEventListener("pointerdown", onPointerDown, true);
     }, [open]);
 
     useEffect(() => {
@@ -192,51 +214,54 @@ export function Select<T extends string>({
                 </svg>
             </button>
 
-            {open && (
-                <div
-                    id={listboxId}
-                    className={`dropdown-panel select-panel ${panelClassName ?? ""}`}
-                    role="listbox"
-                    tabIndex={-1}
-                    ref={listRef}
-                    aria-activedescendant={`${listboxId}-opt-${activeIndex}`}
-                    onKeyDown={onListKeyDown}
-                >
-                    {options.map((opt, i) => {
-                        const isSelected = opt.value === value;
-                        const isActive = i === activeIndex;
+            {open &&
+                createPortal(
+                    <div
+                        id={listboxId}
+                        className={`dropdown-panel select-panel ${panelClassName ?? ""}`}
+                        role="listbox"
+                        tabIndex={-1}
+                        ref={listRef}
+                        style={{position: "fixed", top: pos.top, left: pos.left, zIndex: 2000}}
+                        aria-activedescendant={`${listboxId}-opt-${activeIndex}`}
+                        onKeyDown={onListKeyDown}
+                    >
+                        {options.map((opt, i) => {
+                            const isSelected = opt.value === value;
+                            const isActive = i === activeIndex;
 
-                        return (
-                            <button
-                                key={opt.value}
-                                id={`${listboxId}-opt-${i}`}
-                                type="button"
-                                role="option"
-                                aria-selected={isSelected}
-                                disabled={opt.disabled}
-                                data-index={i}
-                                className={[
-                                    "dropdown-item",
-                                    "select-item",
-                                    itemClassName ?? "",
-                                    isSelected ? "is-selected" : "",
-                                    isActive ? "is-active" : "",
-                                    opt.disabled ? "is-disabled" : ""
-                                ].join(" ")}
-                                onMouseEnter={() => setActiveIndex(i)}
-                                onClick={() => commit(i)}
-                            >
-                                <span className="select-item-label">{opt.label}</span>
-                                {isSelected && (
-                                    <span className="select-check" aria-hidden="true">
-                                        ✓
-                                    </span>
-                                )}
-                            </button>
-                        );
-                    })}
-                </div>
-            )}
+                            return (
+                                <button
+                                    key={opt.value}
+                                    id={`${listboxId}-opt-${i}`}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={isSelected}
+                                    disabled={opt.disabled}
+                                    data-index={i}
+                                    className={[
+                                        "dropdown-item",
+                                        "select-item",
+                                        itemClassName ?? "",
+                                        isSelected ? "is-selected" : "",
+                                        isActive ? "is-active" : "",
+                                        opt.disabled ? "is-disabled" : ""
+                                    ].join(" ")}
+                                    onMouseEnter={() => setActiveIndex(i)}
+                                    onClick={() => commit(i)}
+                                >
+                                    <span className="select-item-label">{opt.label}</span>
+                                    {isSelected && (
+                                        <span className="select-check" aria-hidden="true">
+                                            ✓
+                                        </span>
+                                    )}
+                                </button>
+                            );
+                        })}
+                    </div>,
+                    document.body
+                )}
         </div>
     );
 }
