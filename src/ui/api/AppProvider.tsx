@@ -1,5 +1,5 @@
 import React, {createContext, useContext, useEffect, useState} from "react";
-import {DEFAULT_MODEL} from "../../shared/enums.js";
+import {DEFAULT_MODEL} from "../../electron/shared/enums.js";
 
 // the same as in globals, but with connecting
 export type ProjectDeviceType = {
@@ -151,12 +151,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             window.electronAPI.sendMessage(message).then(async () => {
                 const chat = await window.electronAPI.loadChat()
                 setChatHistory(chat.history);
+                const aiMessages = chat.history.filter(message => message.type === "LLMMessage");
+                setCommandSets(aiMessages.at(aiMessages.length - 1)?.solution || commandSets);
             });
             const chat = await window.electronAPI.loadChat();
             setChatHistory(chat.history);
-
-            const aiMessages = chat.history.filter(message => message.type === "LLMMessage")
-            setCommandSets(aiMessages.at(aiMessages.length)?.solution || commandSets);
         },
         createDeviceProfile: async (name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => {
             const newDeviceProfile = await window.electronAPI.createDeviceProfile(name, vendor, connectionConfig);

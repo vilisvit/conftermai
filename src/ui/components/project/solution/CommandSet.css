@@ -76,7 +76,7 @@
 
 .command-set-text-container {
     display: flex;
-    font-family: ui-monospace;
+    /*font-family: ui-monospace;*/
     padding: 48px 8px 8px 8px;
     flex-direction: column;
     gap: 10px;

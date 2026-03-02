@@ -53,8 +53,8 @@ const AgentResponseSchema = z.object({
     needMoreInfo: z.boolean(),
     solution: z.array(
         z.object({
-            relevantDeviceId: z.string().min(1),
-            commands: z.array(z.string().min(1)).min(1),
+            contextDeviceId: z.string().min(1),
+            text: z.array(z.string().min(1)).min(1),
         })
     ),
 }).superRefine((val, ctx) => {
@@ -104,8 +104,8 @@ function structuredSolutionToSolution(resp: AgentResponse): Solution {
 
     const commandSets: CommandSet[] = [];
     for (const item of resp.solution) {
-        for (const cmd of item.commands) {
-            commandSets.push(new CommandSet(item.relevantDeviceId, cmd));
+        for (const cmd of item.text) {
+            commandSets.push(new CommandSet(item.contextDeviceId, cmd));
         }
     }
     return new Solution(commandSets);
@@ -167,5 +167,8 @@ export async function sendMessage(
     }
 
     const solutionObj = structuredSolutionToSolution(structured);
+
+    console.log("Solution obj:\n", JSON.stringify(solutionObj, null, 2));
+
     return new LLMMessage(structured.message, modelName, solutionObj);
 }

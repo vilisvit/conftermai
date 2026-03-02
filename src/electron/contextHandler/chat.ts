@@ -1,6 +1,6 @@
 import {ChatMessage, LLMMessage, UserMessage} from "./chatMessage.js";
 import {sendMessage} from "../services/llm/llmService.js";
-import {DEFAULT_MODEL} from "../../shared/enums.js";
+import {DEFAULT_MODEL} from "../shared/enums.js";
 
 export class ChatError extends Error {
 }

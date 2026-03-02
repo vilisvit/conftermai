@@ -3,7 +3,7 @@ import {forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useStat
 import {useAppContext} from "../../../api/AppProvider.tsx";
 import LLMMessageView from "./LLMMessageView.tsx";
 import UserMessageView from "./UserMessageView.tsx";
-import {DEFAULT_MODEL, LANGUAGE_MODELS} from "../../../../shared/enums.ts";
+import {DEFAULT_MODEL, LANGUAGE_MODELS} from "../../../../electron/shared/enums.ts";
 import {IconSend} from "../../icons/IconSend.tsx";
 import {Select} from "../../primitives/Select.tsx";
 
