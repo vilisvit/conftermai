@@ -1,4 +1,4 @@
-import React, {createContext, useContext, useEffect, useState} from "react";
+import React, {createContext, useContext, useEffect, useRef, useState} from "react";
 import {DEFAULT_MODEL} from "../../electron/shared/enums.js";
 
 // the same as in globals, but with connecting
@@ -7,6 +7,7 @@ export type ProjectDeviceType = {
     deviceProfile: DeviceProfileDto;
     isConnected: boolean;
     connecting: boolean;
+    highlighted: boolean;
 }
 
 // on a frontend part "context" is a keyword so i will name it as "project"
@@ -32,6 +33,8 @@ type ProjectContextType = {
 
     selectedDeviceId: string | null;
 
+    selectedMessageId: string | null;
+
     // methods
 
     createAndOpenProject: (name: string) => void;
@@ -49,6 +52,7 @@ type ProjectContextType = {
     detachDevice: (contextDeviceId: string) => void;
     detachAndDeleteDevice: (contextDeviceId: string) => void;
     selectDevice: (deviceId: string) => void;
+    selectMessage: (messageId: string) => void;
 
     acceptCommandSet: (commandSetId: string) => void;
 };
@@ -63,7 +67,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
     const [commandSets, setCommandSets] = useState<Array<CommandsSetDto>>([]);
     const [deviceProfiles, setDeviceProfiles] = useState<Array<DeviceProfileDto>>([]);
     const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
+    const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null);
     const [windowMaximized, setWindowMaximized] = useState<boolean>(true);
+
+    const highlightTimersRef = useRef<Map<string, number>>(new Map());
+    const HIGHLIGHT_ANIMATION_MS = 2000;
 
     const setConnectingById = (id: string, value: boolean) => {
         setProjectDevices(prev =>
@@ -75,6 +83,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         setProjectDevices(prev =>
             prev.map(d => (d.id === id ? {...d, isConnected: value} : d))
         );
+    };
+
+    const highlightProjectDevice = (projectDeviceId: string) => {
+        setProjectDevices(prev =>
+            prev.map(d => (projectDeviceId === d.id ? {...d, highlighted: true} : d))
+        );
+
+        const old = highlightTimersRef.current.get(projectDeviceId);
+        if (old) window.clearTimeout(old);
+
+        const t = window.setTimeout(() => {
+            setProjectDevices(prev => prev.map(d => (d.id === projectDeviceId ? {...d, highlighted: false} : d)));
+            highlightTimersRef.current.delete(projectDeviceId);
+        }, HIGHLIGHT_ANIMATION_MS);
+
+        highlightTimersRef.current.set(projectDeviceId, t);
     };
 
     useEffect(() => {
@@ -96,6 +120,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         return () => {
             unsubscribeDeviceConnectionResult();
             unsubscribeWindowMaximized();
+            for (const t of highlightTimersRef.current.values()) window.clearTimeout(t);
+            highlightTimersRef.current.clear();
         };
     }, []);
 
@@ -105,7 +131,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         setChatHistory(chat.history);
         setSelectedLanguageModel(chat.languageModel || DEFAULT_MODEL);
         const devices = await window.electronAPI.getContextDevicesList();
-        setProjectDevices(devices.map(device => ({...device, connecting: false})));
+        setProjectDevices(devices.map(device => ({...device, connecting: false, highlighted: false})));
         const lastLlm = [...chat.history].reverse().find(
             (m: ChatMessageDto) => m.type === "LLMMessage"
         );
@@ -117,6 +143,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         window.electronAPI.selectDevice(deviceId);
     }
 
+    useEffect(() => {
+        if (!selectedDeviceId) return;
+        const message = chatHistory.find(message => message.id === selectedMessageId);
+        if (!message || message.type !== "LLMMessage") {
+            throw new Error(`Unable to select a message - message with id ${selectedMessageId} not found`);
+        }
+        setCommandSets(message.solution);
+    }, [selectedMessageId])
+
     const value: ProjectContextType = {
         projectName,
         chatHistory,
@@ -124,6 +159,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         projectDevices,
         commandSets,
         selectedDeviceId,
+        selectedMessageId,
         deviceProfiles,
         windowMaximized,
         createAndOpenProject: async (name) => {
@@ -152,7 +188,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
                 const chat = await window.electronAPI.loadChat()
                 setChatHistory(chat.history);
                 const aiMessages = chat.history.filter(message => message.type === "LLMMessage");
-                setCommandSets(aiMessages.at(aiMessages.length - 1)?.solution || commandSets);
+                const message = aiMessages.at(aiMessages.length - 1);
+                if (message) {
+                    setSelectedMessageId(message.id);
+                }
             });
             const chat = await window.electronAPI.loadChat();
             setChatHistory(chat.history);
@@ -174,11 +213,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             if (selectedDeviceId === null && newProjectDevices.length > 0) {
                 selectDevice(newProjectDevices[0].id);
             }
-            setProjectDevices(prev => [...prev, ...newProjectDevices.map(device => ({...device, connecting: false}))]);
+            setProjectDevices(prev => [...prev, ...newProjectDevices.map(device => ({
+                ...device,
+                connecting: false,
+                highlighted: false
+            }))]);
         },
         attachAndConnectDevices: async (deviceProfileIdList: Array<string>) => {
             const newProjectDevices = await window.electronAPI.attachDevices(deviceProfileIdList);
-            setProjectDevices(prev => [...prev, ...newProjectDevices.map(device => ({...device, connecting: true}))]);
+            setProjectDevices(prev => [...prev, ...newProjectDevices.map(device => ({
+                ...device,
+                connecting: true,
+                highlighted: false
+            }))]);
         },
         detachDevice: (contextDeviceId: string) => {
             window.electronAPI.detachDevice(contextDeviceId);
@@ -191,12 +238,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             setDeviceProfiles(prev => [...prev.filter(d => d.id !== deviceProfile?.id)]);
         },
         selectDevice,
+        selectMessage: setSelectedMessageId,
         acceptCommandSet: async (commandSetId: string) => {
-            const commandSet = await window.electronAPI.acceptCommandSet(commandSetId);
+            if (!selectedMessageId) return;
+            const commandSet = await window.electronAPI.acceptCommandSet(selectedMessageId, commandSetId);
             setCommandSets(prev => [...prev.map(cs => (cs.id === commandSetId ? {
                 ...cs,
                 isAccepted: commandSet.isAccepted
             } : cs))]);
+            highlightProjectDevice(commandSet.contextDeviceId);
         },
     };
 

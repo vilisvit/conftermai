@@ -115,7 +115,7 @@ interface Window {
 
         getSolution(chatMessageId: string): Array<CommandsSetDto>;
 
-        acceptCommandSet(commandSetId: string): Promise<CommandsSetDto>;
+        acceptCommandSet(chatMessageId: string, commandSetId: string): Promise<CommandsSetDto>;
 
         sendDataToTerminal(data: string): void;
 

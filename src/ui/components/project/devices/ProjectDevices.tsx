@@ -1,4 +1,4 @@
-import "./Devices.css"
+import "./ProjectDevices.css"
 import ProjectDevice from "./ProjectDevice.tsx";
 import {useAppContext} from "../../../api/AppProvider.tsx";
 import React, {useState} from "react";
@@ -7,7 +7,7 @@ import DeviceProfile from "./DeviceProfile.tsx";
 import CreateDeviceProfilePopup from "./CreateDeviceProfilePopup.tsx";
 import {IconClose} from "../../icons/IconClose.tsx";
 
-const Devices: React.FC = () => {
+const ProjectDevices: React.FC = () => {
     const appContext = useAppContext();
 
     const [attachDevicePopupOpened, setAttachDevicePopupOpened] = useState(false);
@@ -97,4 +97,4 @@ const Devices: React.FC = () => {
     )
 }
 
-export default Devices
+export default ProjectDevices

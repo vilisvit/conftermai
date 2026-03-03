@@ -136,6 +136,7 @@ export function registerIPC(mainWindow: BrowserWindow) {
     ipcMain.handle("acceptCommandSet", async (_, args: {
         chatMessageId: string, commandSetId: string
     }) => {
+        console.log(`accepting commandSet with chatMessageId=${args.chatMessageId} commandSetId=${args.commandSetId}`);
         return contextHandler.acceptCommandSet(args.chatMessageId, args.commandSetId).toDto();
     });
 

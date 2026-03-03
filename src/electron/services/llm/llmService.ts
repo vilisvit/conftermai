@@ -44,7 +44,7 @@ Constraints:
 - 'message' is a separate and independent part from commands. In app commands shown in other component. In such a way 'message' may even contain the same commands.
 - Never mention device id, as they are confidential. name devices byt their names.
 - Use only ids appearing in device list which is accessible with tool.
-- different commands for same device are separated with newline character.
+- different commands for same device are separated with newline character. At the end of commands must be newline character.
 `;
 
 
@@ -167,8 +167,6 @@ export async function sendMessage(
     }
 
     const solutionObj = structuredSolutionToSolution(structured);
-
-    console.log("Solution obj:\n", JSON.stringify(solutionObj, null, 2));
 
     return new LLMMessage(structured.message, modelName, solutionObj);
 }

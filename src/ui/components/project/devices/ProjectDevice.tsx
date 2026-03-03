@@ -22,6 +22,7 @@ const ProjectDevice: React.FC<ProjectDeviceProps> = ({collapsed, device}) => {
                 }
             }}
         >
+            {device.highlighted ? (<div className="highlighting-overlay"/>) : ""}
             <div className="device-header">
                 <div className="device-name-container">
                     {device.deviceProfile.name}

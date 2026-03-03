@@ -17,7 +17,7 @@ export class Solution {
     public getCommandSet(commandSetId: string): CommandSet {
         const commandSet = this.commandSets.find(commandSet => commandSet.getId() === commandSetId);
         if (!commandSet) {
-            throw new SolutionError("Command set not found");
+            throw new SolutionError(`Command set with id ${commandSetId} not found`);
         }
         return commandSet;
     }

@@ -149,6 +149,7 @@ textarea {
 
 .glass-button:disabled {
     opacity: 0.5;
+    pointer-events: none;
 }
 
 .glass-button:hover:not(:active):not(:disabled) {

@@ -53,16 +53,15 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
         const history = appContext.chatHistory ?? [];
         if (history.length === 0) return;
 
-        for (let i = history.length - 1; i >= 0; i--) {
-            const m = history[i];
-            if (m.type === "LLMMessage") {
-                if (!typingMessage.languageModel || m.languageModel === typingMessage.languageModel) {
-                    setTypingMessage(null);
-                }
-                break;
-            }
-        }
-    }, [appContext.chatHistory, typingMessage]);
+        if (history[history.length - 1].type === "LLMMessage") setTypingMessage(null);
+    }, [appContext.chatHistory]);
+
+    // tiny trick to avoid flickering
+    const history = appContext.chatHistory ?? [];
+    const lastIsLLM = history.at(-1)?.type === "LLMMessage";
+    const showTyping =
+        typingMessage !== null &&
+        !lastIsLLM;
 
     useImperativeHandle(ref, () => ({
         focusInputField(initialString: string) {
@@ -126,23 +125,23 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
             <div className="chat-container">
                 <div className="messages-container">
                     <div className="messages">
-                        {typingMessage !== null ?
+                        {showTyping ?
                             <LLMMessageView
                                 languageModel={typingMessage.languageModel}
                                 typing={true}
                             /> : ""
                         }
-                        {appContext.chatHistory?.slice().reverse().map((message, index) => (
+                        {appContext.chatHistory?.slice().reverse().map((message) => (
                             message.type === "LLMMessage" ? (
                                 <LLMMessageView
-                                    key={index}
+                                    key={message.id}
                                     languageModel={message.languageModel}
                                     typing={false}
                                     text={message.text}
                                 />
                             ) : (
                                 <UserMessageView
-                                    key={index}
+                                    key={message.id}
                                     text={message.text}
                                 />
                             )

@@ -104,3 +104,27 @@
     max-height: 20px; /* one line-ish visible */
     transition: max-height 150ms;
 }
+
+.highlighting-overlay {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    padding: 6px;
+    position: absolute;
+    animation: flash 2s ease-out;
+    border-radius: 8px;
+    background: radial-gradient(50% 112.5% at 50% 50%, rgba(255, 255, 255, 0) 34.62%, rgba(255, 255, 255, 0.15) 100%);
+    z-index: 5;
+}
+
+@keyframes flash {
+    0% {
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}

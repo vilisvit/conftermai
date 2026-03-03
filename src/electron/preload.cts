@@ -53,7 +53,10 @@ contextBridge.exposeInMainWorld("electronAPI", {
 
     getSolution: (chatMessageId: string) => ipcRenderer.invoke("getSolution", {chatMessageId}),
 
-    acceptCommandSet: (commandSetId: string) => ipcRenderer.invoke("acceptCommandSet", {commandSetId}),
+    acceptCommandSet: (chatMessageId: string, commandSetId: string) => ipcRenderer.invoke("acceptCommandSet", {
+        chatMessageId,
+        commandSetId
+    }),
 
     sendDataToTerminal: (data: string) => ipcRenderer.send("sendDataToTerminal", {data}),
 

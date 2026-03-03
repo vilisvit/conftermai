@@ -1,5 +1,5 @@
 import TerminalView from "./terminal/TerminalView.tsx";
-import Devices from "./devices/Devices.tsx";
+import ProjectDevices from "./devices/ProjectDevices.tsx";
 import Solution from "./solution/Solution.tsx";
 import Chat from "./chat/Chat.tsx";
 import {useRef} from "react";
@@ -13,7 +13,7 @@ function Project() {
     return (
         <div className="project">
             <div className="column-left">
-                <Devices/>
+                <ProjectDevices/>
             </div>
             <div className="column-center">
                 <div className="center-top">

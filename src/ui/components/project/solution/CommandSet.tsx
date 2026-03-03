@@ -10,6 +10,10 @@ const CommandSet: React.FC<CommandSetProps> = ({commandSet}) => {
 
     const appContext = useAppContext();
 
+    if (appContext.selectedMessageId == null) {
+        throw new Error('selectedMessageId is null, but trying to render command set. Should never happen if your logic is correct');
+    }
+
     return (
         <div className="command-set">
             <div className="command-set-header">
