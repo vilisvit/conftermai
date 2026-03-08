@@ -5,8 +5,7 @@ import {ContextDevice} from "./contextDevice.js";
 import {Solution} from "./solution.js";
 import {LLMMessage} from "./chatMessage.js";
 import {CommandSet} from "./commandSet.js";
-
-// for now, I make everything with no persistence - later this would change
+import {persistenceService} from "../services/persistence/persistenceService.js";
 
 type AttachAndConnectResult = {
     contextDevice: ContextDevice;
@@ -19,59 +18,61 @@ export class ContextHandlerError extends Error {
 export class ContextHandler {
     private static instance: ContextHandler | null = null;
 
-    private currentContextId: string | null = null;
+    private currentContext: Context | null = null;
     private deviceProfiles: Array<DeviceProfile>;
-    private contextList: Array<Context>;
-    private terminalSize: TerminalSize;
+    private contextOverviewList: Array<ContextOverviewDto>;
+    private readonly terminalSize: TerminalSize;
 
-    private constructor() {
-        this.deviceProfiles = [];
-        this.contextList = [];
+    private constructor(deviceProfiles: Array<DeviceProfile>, contextOverviewList: Array<ContextOverviewDto>) {
+        this.deviceProfiles = deviceProfiles;
+        this.contextOverviewList = contextOverviewList;
         this.terminalSize = {cols: 80, rows: 24};
     }
 
     public static getInstance(): ContextHandler {
         if (ContextHandler.instance === null) {
-            ContextHandler.instance = new ContextHandler();
+            const deviceProfiles = persistenceService.loadDeviceProfiles();
+            const contextList = persistenceService.loadContextOverviews();
+            ContextHandler.instance = new ContextHandler(deviceProfiles, contextList);
         }
         return ContextHandler.instance;
     }
 
-    public getContextList(): Array<Context> {
-        return this.contextList;
+    public getContextOverviewList(): Array<ContextOverviewDto> {
+        return this.contextOverviewList;
     }
 
     public openContext(contextId: string): Context {
-        if (!this.contextList.some(context => context.getId() === contextId)) {
+
+        const context = persistenceService.loadContext(contextId, this.deviceProfiles)
+
+        if (!context) {
             throw new ContextHandlerError("Context not found");
         }
 
-        const newCurrentContext = this.contextList.find(c => c.getId() === contextId);
-        if (!newCurrentContext) {
-            throw new ContextHandlerError(`Context with id ${contextId} not found`);
-        }
+        this.currentContext = context;
 
-        this.currentContextId = contextId;
-
-        return newCurrentContext;
+        return context;
     }
 
     public closeCurrentContext(): void {
-        this.currentContextId = null;
+        this.currentContext = null;
     }
 
     public createContext(contextName: string): Context {
         const context = new Context(contextName);
-        this.contextList.push(context);
-        this.currentContextId = context.getId();
+        this.contextOverviewList.push(context.getOverviewDto());
+        persistenceService.saveContextMeta(context);
+        this.currentContext = context;
         return context;
     }
 
     public deleteContext(contextId: string) {
-        if (this.currentContextId === contextId) {
+        if (this.currentContext?.getId() === contextId) {
             this.closeCurrentContext();
         }
-        this.contextList = this.contextList.filter(c => c.getId() !== contextId);
+        this.contextOverviewList = this.contextOverviewList.filter(c => c.id !== contextId);
+        persistenceService.deleteContext(contextId)
     }
 
     public selectDevice(contextDeviceId: string): ContextDevice {
@@ -79,6 +80,7 @@ export class ContextHandler {
         if (!context) {
             throw new ContextHandlerError("Context not selected");
         }
+        persistenceService.saveContextMeta(context);
         return context.selectDevice(contextDeviceId);
     }
 
@@ -93,11 +95,14 @@ export class ContextHandler {
     public selectLanguageModel(languageModel: LanguageModel) {
         const context = this.getCurrentContextOrThrow();
         context.getChat().setLanguageModel(languageModel);
+        persistenceService.saveContextMeta(context);
     }
 
     public async sendMessage(message: string): Promise<LLMMessage> {
         const context = this.getCurrentContextOrThrow();
-        return await context.getChat().sendMessage(message);
+        const result = await context.getChat().sendMessage(message);
+        persistenceService.saveChatHistory(context);
+        return result;
     }
 
     public getDeviceProfiles(): Array<DeviceProfile> {
@@ -112,6 +117,7 @@ export class ContextHandler {
     public createDeviceProfile(name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig): DeviceProfile {
         const deviceProfile = new DeviceProfile(name, vendor, connectionConfig);
         this.deviceProfiles.push(deviceProfile);
+        persistenceService.saveDeviceProfile(deviceProfile);
         return deviceProfile;
     }
 
@@ -149,6 +155,8 @@ export class ContextHandler {
             }
             const contextDevice = context.attachDevice(deviceProfile);
             devices.push(contextDevice);
+
+            persistenceService.saveNewContextDevices(context, contextDevice);
         }
 
         return devices;
@@ -168,14 +176,17 @@ export class ContextHandler {
                 contextDevice,
                 connectionResultPromise: contextDevice.connect()
             }
+            persistenceService.saveNewContextDevices(context, contextDevice);
             result.push(perDeviceResult);
         }
+
         return result;
     }
 
     public detachDevice(contextDeviceId: string) {
         const context = this.getCurrentContextOrThrow();
         context.detachDevice(contextDeviceId);
+        persistenceService.deleteContextDevice(contextDeviceId);
     }
 
     public detachAndDeleteDevice(contextDeviceId: string) {
@@ -185,11 +196,16 @@ export class ContextHandler {
             throw new ContextHandlerError("ProjectDevice not found");
         }
         context.detachDevice(contextDeviceId);
+        persistenceService.deleteContextDevice(contextDeviceId);
         this.deleteDeviceProfile(deviceProfile.getId());
     }
 
     public deleteDeviceProfile(deviceProfileId: string) {
+        if (this.currentContext?.getContextDevices().some(device => device.getDeviceProfile().getId() === deviceProfileId)) {
+            throw new ContextHandlerError("Close the project or use detachAndDeleteDevice");
+        }
         this.deviceProfiles = this.deviceProfiles.filter(deviceProfile => deviceProfile.getId() !== deviceProfileId);
+        persistenceService.deleteDeviceProfile(deviceProfileId);
     }
 
     public getSolution(chatMessageId: string): Solution {
@@ -204,6 +220,10 @@ export class ContextHandler {
     public acceptCommandSet(chatMessageId: string, commandSetId: string): CommandSet {
         const commandSet = this.getSolution(chatMessageId).getCommandSet(commandSetId);
         commandSet.accept();
+        if (this.currentContext == null) {
+            throw new ContextHandlerError("Cannot accept commandSet");
+        }
+        persistenceService.acceptCommandSet(commandSet.getId());
         return commandSet;
     }
 
@@ -220,16 +240,7 @@ export class ContextHandler {
     }
 
     public getCurrentContext(): Context | null {
-        if (!this.currentContextId) {
-            return null;
-        }
-
-        const ctx = this.contextList.find(c => c.getId() === this.currentContextId);
-        if (!ctx) {
-            throw new ContextHandlerError("Current context id is invalid");
-        }
-
-        return ctx;
+        return this.currentContext;
     }
 
     private getCurrentContextOrThrow(): Context {

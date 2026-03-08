@@ -17,23 +17,23 @@ const Dashboard: React.FC = () => {
 
         // for dev time
 
-        appContext.createAndOpenProject("test context");
-
-        appContext.createDeviceProfile("Cisco router VM", "cisco", {
-            host: "192.168.56.101",
-            username: "cisco",
-            password: "cisco123!",
-            port: 22,
-            allowLegacyAlgorithms: true
-        });
-
-        appContext.createDeviceProfile("Mikrotik VM", "mikrotik", {
-            host: "192.168.56.103",
-            username: "admin",
-            password: "mikrotik",
-            port: 22,
-            allowLegacyAlgorithms: false
-        })
+        // appContext.createAndOpenProject("test context");
+        //
+        // appContext.createDeviceProfile("Cisco router VM", "cisco", {
+        //     host: "192.168.56.101",
+        //     username: "cisco",
+        //     password: "cisco123!",
+        //     port: 22,
+        //     allowLegacyAlgorithms: true
+        // });
+        //
+        // appContext.createDeviceProfile("Mikrotik VM", "mikrotik", {
+        //     host: "192.168.56.103",
+        //     username: "admin",
+        //     password: "mikrotik",
+        //     port: 22,
+        //     allowLegacyAlgorithms: false
+        // })
     }, []);
 
     const [popupOpened, setPopupOpened] = useState(false);

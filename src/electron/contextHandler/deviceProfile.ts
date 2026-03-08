@@ -6,8 +6,8 @@ export class DeviceProfile {
     private vendor: DeviceVendor;
     private connectionConfig: ConnectionConfig;
 
-    public constructor(name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) {
-        this.id = randomUUID();
+    public constructor(name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig, id?: string) {
+        this.id = id ?? randomUUID();
         this.name = name;
         this.vendor = vendor;
         this.connectionConfig = connectionConfig;
@@ -37,5 +37,9 @@ export class DeviceProfile {
 
     public getVendor() {
         return this.vendor;
+    }
+
+    public getName() {
+        return this.name;
     }
 }

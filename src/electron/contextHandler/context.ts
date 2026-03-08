@@ -9,19 +9,23 @@ export class ContextError extends Error {
 }
 
 export class Context {
-    private id: string;
+    private readonly id: string;
     private name: string;
     private aiOverview: string;
     private contextDevices: Array<ContextDevice>;
-    private selectedContextDeviceId: string | null = null;
-    private chat: Chat;
+    private selectedContextDeviceId: string | null;
+    private readonly chat: Chat;
 
-    public constructor(name: string) {
-        this.id = randomUUID();
+    public constructor(name: string);
+    public constructor(name: string, id: string, aiOverview: string, chat: Chat, selectedContextDeviceId: string | null);
+
+    public constructor(name: string, id?: string, aiOverview?: string, chat?: Chat, selectedContextDeviceId?: string | null) {
+        this.id = id ?? randomUUID();
         this.name = name;
-        this.aiOverview = "";
+        this.aiOverview = aiOverview ?? "";
         this.contextDevices = [];
-        this.chat = new Chat();
+        this.chat = chat ?? new Chat();
+        this.selectedContextDeviceId = selectedContextDeviceId ?? null;
     }
 
     public getId(): string {
@@ -30,6 +34,10 @@ export class Context {
 
     public getChat(): Chat {
         return this.chat;
+    }
+
+    public setContextDevices(contextDevices: Array<ContextDevice>): void {
+        this.contextDevices = contextDevices;
     }
 
     public getCurrentSelectedContextDevice(): ContextDevice | null {
@@ -47,6 +55,10 @@ export class Context {
 
     public rename(newName: string) {
         this.name = newName;
+    }
+
+    public setAiOverview(aiOverview: string) {
+        this.aiOverview = aiOverview;
     }
 
     public selectDevice(contextDeviceId: string): ContextDevice {
@@ -95,5 +107,17 @@ export class Context {
         } else {
             this.selectedContextDeviceId = lastDevice.getId();
         }
+    }
+
+    public getSelectedContextDeviceId() {
+        return this.selectedContextDeviceId;
+    }
+
+    public getName() {
+        return this.name;
+    }
+
+    public getAiOverview() {
+        return this.aiOverview;
     }
 }

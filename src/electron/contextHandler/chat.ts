@@ -10,11 +10,11 @@ export class Chat {
     private history: Array<ChatMessage>;
 
     public constructor();
-    public constructor(languageModel: LanguageModel, history: Array<ChatMessage>);
+    public constructor(languageModel: LanguageModel | null, history: Array<ChatMessage>);
 
-    public constructor(languageModel: LanguageModel = DEFAULT_MODEL as LanguageModel, history: Array<ChatMessage> = []) {
-        this.languageModel = languageModel;
-        this.history = history;
+    public constructor(languageModel?: LanguageModel | null, history?: Array<ChatMessage>) {
+        this.languageModel = languageModel ?? DEFAULT_MODEL;
+        this.history = history ?? [];
     }
 
     public async sendMessage(message: string): Promise<LLMMessage> {
@@ -41,5 +41,13 @@ export class Chat {
 
     public setLanguageModel(languageModel: LanguageModel) {
         this.languageModel = languageModel;
+    }
+
+    public getHistory() {
+        return this.history;
+    }
+
+    public getSelectedLanguageModel() {
+        return this.languageModel;
     }
 }

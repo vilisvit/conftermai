@@ -113,6 +113,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             }
         });
 
+        window.electronAPI.getDeviceProfilesList().then(deviceProfiles => {
+            setDeviceProfiles(deviceProfiles);
+        });
+
         const unsubscribeWindowMaximized = window.electronAPI.onWindowMaximized((maximized) => {
             setWindowMaximized(maximized);
         })
@@ -129,6 +133,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         setProjectName(projectOverview.name);
         const chat = await window.electronAPI.loadChat()
         setChatHistory(chat.history);
+        setSelectedMessageId(chat.history.at(chat.history.length - 1)?.id ?? null);
         setSelectedLanguageModel(chat.languageModel || DEFAULT_MODEL);
         const devices = await window.electronAPI.getContextDevicesList();
         setProjectDevices(devices.map(device => ({...device, connecting: false, highlighted: false})));
@@ -183,7 +188,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             setSelectedLanguageModel(languageModel);
         },
         sendMessage: async (message: string) => {
-            // TODO: needs optimisation, loading full chat after every message is ineffective
+            // TODO: needs optimization, loading full chat after every message is ineffective
             window.electronAPI.sendMessage(message).then(async () => {
                 const chat = await window.electronAPI.loadChat()
                 setChatHistory(chat.history);

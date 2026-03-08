@@ -5,6 +5,7 @@ import {RequestHandler} from "../requestHandler.js";
 import {ManagementSession, SSHSession} from "../services/ssh/sshService.js";
 import {dialog} from "electron";
 import {ContextHandler} from "./contextHandler.js";
+import {persistenceService} from "../services/persistence/persistenceService.js";
 
 export class ContextDeviceError extends Error {
 }
@@ -14,16 +15,19 @@ export class ContextDevice {
     private readonly deviceProfile: DeviceProfile;
     private isConnected: boolean;
     private log: string;
-    private context: Context;
+    private readonly context: Context;
 
     private mainSession: SSHSession | null = null;
     private managementSession: ManagementSession | null = null;
 
-    public constructor(deviceProfile: DeviceProfile, context: Context) {
-        this.id = randomUUID();
+    public constructor(deviceProfile: DeviceProfile, context: Context);
+    public constructor(deviceProfile: DeviceProfile, context: Context, id: string, log: string);
+
+    public constructor(deviceProfile: DeviceProfile, context: Context, id?: string, log?: string) {
+        this.id = id ?? randomUUID();
         this.deviceProfile = deviceProfile;
         this.isConnected = false;
-        this.log = "";
+        this.log = log ?? "";
         this.context = context;
     }
 
@@ -138,8 +142,13 @@ export class ContextDevice {
         this.mainSession?.write(data);
     }
 
+    public getTerminalLog() {
+        return this.log;
+    }
+
     private handleNewData(data: string): void {
         this.log += data;
+        persistenceService.saveDeviceLog(this.id, this.log);
         if (this.context.getCurrentSelectedContextDevice() === this) {
             RequestHandler.getInstance().sendDataFromSelectedDevice(data);
         }

@@ -5,8 +5,8 @@ export abstract class ChatMessage {
     protected readonly id: string;
     protected text: string;
 
-    protected constructor(text: string) {
-        this.id = randomUUID();
+    protected constructor(text: string, id?: string) {
+        this.id = id ?? randomUUID();
         this.text = text;
     }
 
@@ -22,8 +22,8 @@ export abstract class ChatMessage {
 }
 
 export class UserMessage extends ChatMessage {
-    public constructor(text: string) {
-        super(text);
+    public constructor(text: string, id?: string) {
+        super(text, id);
     }
 
     public toDto(): ChatMessageDto {
@@ -39,8 +39,8 @@ export class LLMMessage extends ChatMessage {
     private solution: Solution;
     private languageModel: LanguageModel;
 
-    public constructor(text: string, languageModel: LanguageModel, solution: Solution) {
-        super(text);
+    public constructor(text: string, languageModel: LanguageModel, solution: Solution, id?: string) {
+        super(text, id);
         this.solution = solution;
         this.languageModel = languageModel;
     }
@@ -57,5 +57,9 @@ export class LLMMessage extends ChatMessage {
 
     public getSolution() {
         return this.solution;
+    }
+
+    public getLanguageModel() {
+        return this.languageModel;
     }
 }

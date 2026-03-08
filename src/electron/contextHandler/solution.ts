@@ -21,4 +21,8 @@ export class Solution {
         }
         return commandSet;
     }
+
+    public getCommandSets() {
+        return this.commandSets;
+    }
 }

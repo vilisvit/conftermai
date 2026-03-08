@@ -57,6 +57,7 @@ const CreateDeviceProfilePopup: React.FC<CreateDeviceProfilePopupProps> = ({clos
                                     className="form-input"
                                     placeholder="Device description for AI"
                                 />
+                                // TODO
                             </div>
                             <div className="field-container">
                                 Vendor:

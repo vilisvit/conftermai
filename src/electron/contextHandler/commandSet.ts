@@ -8,17 +8,17 @@ export class CommandSet {
     private readonly id: string;
     private contextDeviceId: string;
     private text: string;
-    private isAccepted: boolean;
+    private accepted: boolean;
 
-    public constructor(contextDeviceId: string, text: string) {
-        this.id = randomUUID();
+    public constructor(contextDeviceId: string, text: string, accepted?: boolean, id?: string) {
+        this.id = id ?? randomUUID();
         this.contextDeviceId = contextDeviceId;
         this.text = text;
-        this.isAccepted = false;
+        this.accepted = accepted ?? false;
     }
 
     public accept(): void {
-        if (this.isAccepted) {
+        if (this.accepted) {
             throw new CommandSetError("Command set already accepted");
         }
         const currentContext = ContextHandler.getInstance().getCurrentContext();
@@ -32,7 +32,7 @@ export class CommandSet {
 
         device.sendData(this.text);
 
-        this.isAccepted = true;
+        this.accepted = true;
     }
 
     public toDto(): CommandsSetDto {
@@ -40,11 +40,23 @@ export class CommandSet {
             id: this.id,
             contextDeviceId: this.contextDeviceId,
             text: this.text,
-            isAccepted: this.isAccepted
+            isAccepted: this.accepted
         }
     }
 
     public getId() {
         return this.id;
+    }
+
+    public getContextDeviceId() {
+        return this.contextDeviceId;
+    }
+
+    public getText() {
+        return this.text;
+    }
+
+    public isAccepted() {
+        return this.accepted;
     }
 }
