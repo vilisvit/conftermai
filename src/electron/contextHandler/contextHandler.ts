@@ -268,4 +268,15 @@ export class ContextHandler {
 
         return device.fetchConfig();
     }
+
+    public setAiOverviewForCurrentContext(aiOverview: string) {
+        const context = this.getCurrentContextOrThrow();
+        context.setAiOverview(aiOverview);
+        const contextOverview = this.contextOverviewList.find(c => c.id === context.getId());
+        if (contextOverview) {
+            contextOverview.aiOverview = aiOverview;
+        }
+        persistenceService.saveContextMeta(context);
+        console.debug("sending updated contexts overviews");
+    }
 }

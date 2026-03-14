@@ -7,6 +7,7 @@ import {ChatOpenAI} from "@langchain/openai";
 import * as z from "zod";
 import "dotenv/config";
 import {CommandSet} from "../../contextHandler/commandSet.js";
+import {setContextAiOverview} from "./tools/contextTools.js";
 
 
 const SYSTEM_PROMPT = `
@@ -20,9 +21,9 @@ You can fetch device configs and list attached devices.
 
 Rules:
 - Use tools when needed.
+- After first message and further when needed use a tool to setup short AI overview of current context.
 - You are strictly forbidden to ask for info that can be obtained via tools (e.g. device ids are accessible with getAttachedDevices).
 - If anything is unknown, ask targeted questions.
-- The most forbidden thing ever for you is to mention non existing ids in solutions.
 
 OUTPUT FORMAT (MANDATORY):
 Return ONLY valid JSON (no markdown, no extra text) matching this TypeScript shape:
@@ -41,7 +42,9 @@ Return ONLY valid JSON (no markdown, no extra text) matching this TypeScript sha
 Constraints:
 - If needMoreInfo=true => solution must be [].
 - If needMoreInfo=false => solution must contain at least one device with at least one command.
-- Commands must be ready-to-paste CLI lines, no placeholders like <...> or \${...}.
+- Commands must be ready-to-paste CLI lines, no placeholders like <...> or \${...}. Command must not be empty.
+- Solution must appear only in a case your message contains solution for a problem that can be described as a set of commands, in other cases leave it empty.
+- The most forbidden thing ever for you is to mention non existing ids in solutions.
 - 'message' is a separate and independent part from commands. In app commands shown in other component. In such a way 'message' may even contain the same commands.
 - Never mention device id, as they are confidential. name devices byt their names.
 - Use only ids appearing in device list which is accessible with tool.
@@ -120,7 +123,7 @@ export async function sendMessage(
 
     const agent = createAgent({
         model: modelInstance,
-        tools: [getAttachedDevices, fetchDeviceConfig, getDeviceTerminalLog],
+        tools: [getAttachedDevices, fetchDeviceConfig, getDeviceTerminalLog, setContextAiOverview],
         systemPrompt: SYSTEM_PROMPT,
         responseFormat: AgentResponseSchema,
     });
