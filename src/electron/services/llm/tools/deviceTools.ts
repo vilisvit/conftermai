@@ -2,6 +2,8 @@ import {tool} from "langchain";
 import * as z from "zod";
 import {ContextHandler} from "../../../contextHandler/contextHandler.js";
 
+const MAX_LOG_LENGTH = 5000;
+
 export const getAttachedDevices = tool(
     async (_args: {}) => {
         let attachedDevices;
@@ -47,6 +49,34 @@ export const fetchDeviceConfig = tool(
     {
         name: "fetch_device_config",
         description: "Fetch config for a device with given id",
+        schema: z.object({
+            deviceId: z.string(),
+        }),
+    },
+);
+
+export const getDeviceTerminalLog = tool(
+    async ({deviceId}) => {
+        const device = ContextHandler.getInstance()
+            .getContextDevices()
+            .find(contextDevice => contextDevice.getId() === deviceId);
+
+        if (!device) {
+            return `Device with id ${deviceId} not found.`;
+        }
+
+        const fullLog = await device.getLogRendered() ?? "";
+
+        const trimmedLog =
+            fullLog.length > MAX_LOG_LENGTH
+                ? `...[log truncated, showing last ${MAX_LOG_LENGTH} characters]\n${fullLog.slice(-MAX_LOG_LENGTH)}`
+                : fullLog;
+
+        return `Terminal log for device ${deviceId}:\n${trimmedLog}`;
+    },
+    {
+        name: "get_device_terminal_log",
+        description: "Get log (history) of configuration terminal from the current session and previous ones, from the time current context (project) created",
         schema: z.object({
             deviceId: z.string(),
         }),

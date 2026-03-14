@@ -53,243 +53,82 @@ type ContextRow = {
 const schemaSql = `
     CREATE TABLE IF NOT EXISTS contexts
     (
-        id
-        TEXT
-        PRIMARY
-        KEY
-        NOT
-        NULL,
-        context_name
-        TEXT
-        NOT
-        NULL,
-        ai_overview
-        TEXT
-        NOT
-        NULL,
-        selected_language_model
-        TEXT,
-        selected_context_device_id
-        TEXT,
-        FOREIGN
-        KEY
+        id                         TEXT PRIMARY KEY NOT NULL,
+        context_name               TEXT             NOT NULL,
+        ai_overview                TEXT             NOT NULL,
+        selected_language_model    TEXT,
+        selected_context_device_id TEXT,
+        FOREIGN KEY
     (
         selected_context_device_id
-    ) REFERENCES context_devices
-    (
-        id
-    )
+        ) REFERENCES context_devices (id)
         ON UPDATE CASCADE
         ON DELETE SET NULL
-        );
+    );
 
     CREATE TABLE IF NOT EXISTS device_profiles
     (
-        id
-        TEXT
-        PRIMARY
-        KEY
-        NOT
-        NULL,
-        device_name
-        TEXT
-        NOT
-        NULL,
-        vendor
-        TEXT
-        NOT
-        NULL,
-        host
-        TEXT
-        NOT
-        NULL,
-        username
-        TEXT
-        NOT
-        NULL,
-        password
-        TEXT
-        NOT
-        NULL,
-        port
-        INTEGER
-        NOT
-        NULL,
-        allow_legacy_algorithms
-        BOOLEAN
-        NOT
-        NULL
-        CHECK (
-        allow_legacy_algorithms
-        IN
-    (
-        0,
-        1
-    ))
-        );
+        id                      TEXT PRIMARY KEY NOT NULL,
+        device_name             TEXT             NOT NULL,
+        vendor                  TEXT             NOT NULL,
+        host                    TEXT             NOT NULL,
+        username                TEXT             NOT NULL,
+        password                TEXT             NOT NULL,
+        port                    INTEGER          NOT NULL,
+        allow_legacy_algorithms BOOLEAN          NOT NULL CHECK (
+            allow_legacy_algorithms IN (0, 1))
+    );
 
     CREATE TABLE IF NOT EXISTS context_devices
     (
-        id
-        TEXT
-        PRIMARY
-        KEY
-        NOT
-        NULL,
+        id                TEXT PRIMARY KEY NOT NULL,
+        device_profile_id TEXT             NOT NULL,
+        context_id        TEXT             NOT NULL,
+        terminal_log      TEXT             NOT NULL,
+        FOREIGN KEY
+            (
         device_profile_id
-        TEXT
-        NOT
-        NULL,
-        context_id
-        TEXT
-        NOT
-        NULL,
-        terminal_log
-        TEXT
-        NOT
-        NULL,
-        FOREIGN
-        KEY
-    (
-        device_profile_id
-    ) REFERENCES device_profiles
-    (
-        id
-    )
+                ) REFERENCES device_profiles (id)
         ON UPDATE CASCADE
         ON DELETE CASCADE,
         FOREIGN KEY
     (
         context_id
-    ) REFERENCES contexts
-    (
-        id
-    )
+        ) REFERENCES contexts (id)
         ON UPDATE CASCADE
         ON DELETE CASCADE
-        );
+    );
 
     CREATE TABLE IF NOT EXISTS chat_messages
     (
-        id
-        TEXT
-        PRIMARY
-        KEY
-        NOT
-        NULL,
-        context_id
-        TEXT
-        NOT
-        NULL,
-        order_number
-        INTEGER
-        NOT
-        NULL,
-        content
-        TEXT
-        NOT
-        NULL,
-        type
-        TEXT
-        NOT
-        NULL
-        CHECK (
-        type
-        IN
-    (
-        'userMessage',
-        'LLMMessage'
-    )),
+        id           TEXT PRIMARY KEY NOT NULL,
+        context_id   TEXT             NOT NULL,
+        order_number INTEGER          NOT NULL,
+        content      TEXT             NOT NULL,
+        type         TEXT             NOT NULL CHECK (type IN ('userMessage', 'LLMMessage')),
         language_model TEXT,
-        FOREIGN KEY
-    (
-        context_id
-    ) REFERENCES contexts
-    (
-        id
-    )
+        FOREIGN KEY (context_id) REFERENCES contexts (id)
         ON UPDATE CASCADE
         ON DELETE CASCADE,
-        CHECK
-    (
-    (
-        type =
-        'userMessage'
-        AND
-        language_model
-        IS
-        NULL
-    ) OR
-    (
-        type =
-        'LLMMessage'
-        AND
-        language_model
-        IS
-        NOT
-        NULL
-    )
-        ),
-        UNIQUE
-    (
-        context_id,
-        order_number
-    )
-        );
+        CHECK ((type = 'userMessage' AND language_model IS NULL) OR (type = 'LLMMessage' AND language_model IS NOT NULL)
+            ),
+        UNIQUE (context_id, order_number)
+    );
 
     CREATE TABLE IF NOT EXISTS command_sets
     (
-        id
-        TEXT
-        PRIMARY
-        KEY
-        NOT
-        NULL,
-        order_number
-        INTEGER
-        NOT
-        NULL,
-        chat_message_id
-        TEXT
-        NOT
-        NULL,
-        context_device_id
-        TEXT
-        NOT
-        NULL,
-        content
-        TEXT
-        NOT
-        NULL,
-        is_accepted
-        INTEGER
-        NOT
-        NULL
-        CHECK (
-        is_accepted
-        IN
-    (
-        0,
-        1
-    )),
-        FOREIGN KEY
-    (
-        chat_message_id
-    ) REFERENCES chat_messages
-    (
-        id
-    )
+        id                TEXT PRIMARY KEY NOT NULL,
+        order_number      INTEGER          NOT NULL,
+        chat_message_id   TEXT             NOT NULL,
+        context_device_id TEXT             NOT NULL,
+        content           TEXT             NOT NULL,
+        is_accepted       INTEGER          NOT NULL CHECK (is_accepted IN (0, 1)),
+        FOREIGN KEY (chat_message_id) REFERENCES chat_messages (id)
         ON UPDATE CASCADE
-        ON DELETE CASCADE,
-        FOREIGN KEY
-    (
-        context_device_id
-    ) REFERENCES context_devices
-    (
-        id
-    )
-        ON UPDATE CASCADE
-        ON DELETE NO ACTION
+            ON DELETE CASCADE--,  -- In rare cases LLM might generate wrong id, and this should not affect persistence service
+--         FOREIGN KEY(context_device_id) REFERENCES context_devices(id) 
+--         ON UPDATE CASCADE
+--         ON DELETE NO ACTION
         );
 
     CREATE INDEX IF NOT EXISTS idx_chat_messages_context_id

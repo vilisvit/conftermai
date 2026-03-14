@@ -1,5 +1,5 @@
 import {AIMessage, BaseMessage, createAgent, HumanMessage} from "langchain";
-import {fetchDeviceConfig, getAttachedDevices} from "./tools/deviceTools.js";
+import {fetchDeviceConfig, getAttachedDevices, getDeviceTerminalLog} from "./tools/deviceTools.js";
 import {ChatMessage, LLMMessage, UserMessage} from "../../contextHandler/chatMessage.js";
 import {Solution} from "../../contextHandler/solution.js";
 import {ChatGoogleGenerativeAI} from "@langchain/google-genai";
@@ -22,6 +22,7 @@ Rules:
 - Use tools when needed.
 - You are strictly forbidden to ask for info that can be obtained via tools (e.g. device ids are accessible with getAttachedDevices).
 - If anything is unknown, ask targeted questions.
+- The most forbidden thing ever for you is to mention non existing ids in solutions.
 
 OUTPUT FORMAT (MANDATORY):
 Return ONLY valid JSON (no markdown, no extra text) matching this TypeScript shape:
@@ -119,7 +120,7 @@ export async function sendMessage(
 
     const agent = createAgent({
         model: modelInstance,
-        tools: [getAttachedDevices, fetchDeviceConfig],
+        tools: [getAttachedDevices, fetchDeviceConfig, getDeviceTerminalLog],
         systemPrompt: SYSTEM_PROMPT,
         responseFormat: AgentResponseSchema,
     });

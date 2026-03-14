@@ -1,4 +1,5 @@
 import {randomUUID} from "node:crypto";
+import xtermHeadless from '@xterm/headless';
 import {DeviceProfile} from "./deviceProfile.js";
 import {Context} from "./context.js";
 import {RequestHandler} from "../requestHandler.js";
@@ -37,6 +38,43 @@ export class ContextDevice {
 
     public getLog(): string {
         return this.log;
+    }
+
+    /*
+    Rendered with xterm.js raw log. Represents what you actually see in terminal.
+     */
+    public async getLogRendered(): Promise<string> {
+        // const startedAt = performance.now();
+
+        const {Terminal} = xtermHeadless;
+        const term = new Terminal({
+            cols: ContextHandler.getInstance().getTerminalSize().cols,
+            rows: ContextHandler.getInstance().getTerminalSize().rows,
+            scrollback: 1000,
+            allowProposedApi: true,
+        });
+
+        await new Promise<void>((resolve) => {
+            term.write(this.log, () => resolve());
+        });
+
+        const buffer = term.buffer.active;
+        const lines: string[] = [];
+
+        for (let i = 0; i < buffer.length; i++) {
+            const line = buffer.getLine(i);
+            if (!line) {
+                continue;
+            }
+            lines.push(line.translateToString(true));
+        }
+
+        term.dispose();
+
+        // const finishedAt = performance.now();
+        // console.log(`getLogRendered() executed in ${(finishedAt - startedAt).toFixed(2)} ms`);
+
+        return lines.join("\n").trimEnd();
     }
 
     public getDeviceProfile(): DeviceProfile {
