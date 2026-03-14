@@ -9,28 +9,31 @@ import {Select} from "../../primitives/Select.tsx";
 
 type CreateDeviceProfilePopupProps = {
     closeSelf: () => void;
+    deviceProfile: DeviceProfileDto | null;
 }
 
-const CreateDeviceProfilePopup: React.FC<CreateDeviceProfilePopupProps> = ({closeSelf}) => {
+const CreateOrEditDeviceProfilePopup: React.FC<CreateDeviceProfilePopupProps> = ({closeSelf, deviceProfile}) => {
     const appContext = useAppContext();
 
-    const [deviceName, setDeviceName] = useState<string>("");
-    const [deviceDescription, setDeviceDescription] = useState<string>("");
-    const [deviceVendor, setDeviceVendor] = useState<DeviceVendor>("cisco");
-    const [host, setHost] = useState<string>("");
-    const [port, setPort] = useState<string>("22");
-    const [username, setUsername] = useState<string>("");
+    const [deviceName, setDeviceName] = useState<string>(deviceProfile?.name || "");
+    const [deviceDescription, setDeviceDescription] = useState<string>(deviceProfile?.descriptionForAi || "");
+    const [deviceVendor, setDeviceVendor] = useState<DeviceVendor>(deviceProfile?.vendor || "cisco");
+    const [host, setHost] = useState<string>(deviceProfile?.connectionConfig?.host || "");
+    const [port, setPort] = useState<string>(deviceProfile?.connectionConfig?.port.toString() || "22");
+    const [username, setUsername] = useState<string>(deviceProfile?.connectionConfig?.username || "");
     const [password, setPassword] = useState<string>("");
-    const [allowLegacyAlgorithms, setAllowLegacyAlgorithms] = useState<boolean>(false);
+    const [allowLegacyAlgorithms, setAllowLegacyAlgorithms] = useState<boolean>(deviceProfile?.connectionConfig?.allowLegacyAlgorithms || false);
 
     function allFieldsCorrect() {
         return deviceName.trim() && username.trim() && port.trim();
     }
 
+    const edit = deviceProfile !== null;
+
     return (
         <div className="popup" style={{width: "600px"}}>
             <div className="popup-header">
-                <div className="popup-title">Create Device</div>
+                <div className="popup-title">{edit ? "Edit Device" : "Create Device"}</div>
                 <div className="popup-buttons-container">
                     <button
                         className="glass-button-round small"
@@ -131,22 +134,39 @@ const CreateDeviceProfilePopup: React.FC<CreateDeviceProfilePopupProps> = ({clos
                             className="glass-button"
                             onClick={() => {
                                 if (allFieldsCorrect()) {
-                                    appContext.createDeviceProfile(
-                                        deviceName,
-                                        deviceDescription,
-                                        deviceVendor,
-                                        {
-                                            host,
-                                            port: Number(port),
-                                            username,
-                                            password,
-                                            allowLegacyAlgorithms
-                                        }
-                                    );
-                                    closeSelf();
+                                    if (edit) {
+                                        appContext.editDeviceProfile(
+                                            deviceProfile.id,
+                                            deviceName,
+                                            deviceDescription,
+                                            deviceVendor,
+                                            {
+                                                host,
+                                                port: Number(port),
+                                                username,
+                                                password,
+                                                allowLegacyAlgorithms
+                                            }
+                                        );
+                                        closeSelf();
+                                    } else {
+                                        appContext.createDeviceProfile(
+                                            deviceName,
+                                            deviceDescription,
+                                            deviceVendor,
+                                            {
+                                                host,
+                                                port: Number(port),
+                                                username,
+                                                password,
+                                                allowLegacyAlgorithms
+                                            }
+                                        );
+                                        closeSelf();
+                                    }
                                 }
                             }}>
-                            Create
+                            {edit ? "Save" : "Create"}
                         </button>
                     </div>
                 </div>
@@ -155,4 +175,4 @@ const CreateDeviceProfilePopup: React.FC<CreateDeviceProfilePopupProps> = ({clos
     )
 }
 
-export default CreateDeviceProfilePopup
+export default CreateOrEditDeviceProfilePopup

@@ -3,13 +3,13 @@ import React from "react";
 import {useAppContext} from "../../../api/AppProvider.tsx";
 import {IconThreeDots} from "../../icons/IconThreeDots.tsx";
 import {DropdownMenu} from "../../primitives/DropdownMenu.tsx";
-// import {IconEdit} from "../../../icons/IconEdit.tsx";
 
 type DeviceProfileProps = {
     deviceProfile: DeviceProfileDto;
+    editDevice: (deviceProfile: DeviceProfileDto) => void;
 };
 
-const DeviceProfile: React.FC<DeviceProfileProps> = ({deviceProfile}) => {
+const DeviceProfile: React.FC<DeviceProfileProps> = ({deviceProfile, editDevice}) => {
     const appContext = useAppContext();
 
     return (
@@ -40,9 +40,8 @@ const DeviceProfile: React.FC<DeviceProfileProps> = ({deviceProfile}) => {
                         )}
                         items={[
                             {
-                                label: "Edit", onClick: () => {
-                                }
-                            }, // TODO
+                                label: "Edit", onClick: () => editDevice(deviceProfile),
+                            },
                             {
                                 label: "Delete", onClick: () => {
                                 }

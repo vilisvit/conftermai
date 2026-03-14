@@ -71,6 +71,16 @@ export function registerIPC(mainWindow: BrowserWindow) {
         return contextHandler.createDeviceProfile(args.name, args.descriptionForAi, args.vendor, args.connectionConfig).toDto();
     });
 
+    ipcMain.handle("editDeviceProfile", async (_, args: {
+        deviceProfileId: string,
+        name: string,
+        descriptionForAi: string,
+        vendor: DeviceVendor,
+        connectionConfig: ConnectionConfig
+    }) => {
+        return contextHandler.editDeviceProfile(args.deviceProfileId, args.name, args.descriptionForAi, args.vendor, args.connectionConfig).toDto();
+    });
+
     ipcMain.on("connectToContextDevice", async (evt, args: {
         contextDeviceId: string
     }) => {

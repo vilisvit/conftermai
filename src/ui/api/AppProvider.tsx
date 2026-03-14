@@ -45,6 +45,7 @@ type ProjectContextType = {
     sendMessage: (message: string) => void;
 
     createDeviceProfile: (name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => void;
+    editDeviceProfile: (deviceProfileId: string, name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => void;
     connectToContextDevice: (contextDeviceId: string) => void;
     disconnectFromDevice: (contextDeviceId: string) => void;
     attachDevices: (deviceProfileIdList: Array<string>) => void;
@@ -158,7 +159,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         if (!selectedDeviceId) return;
         const message = chatHistory.find(message => message.id === selectedMessageId);
         if (!message || message.type !== "LLMMessage") {
-            throw new Error(`Unable to select a message - message with id ${selectedMessageId} not found`);
+            return;
+            // throw new Error(`Unable to select a message - message with id ${selectedMessageId} not found`);
         }
         setCommandSets(message.solution);
     }, [selectedMessageId])
@@ -210,6 +212,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         createDeviceProfile: async (name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => {
             const newDeviceProfile = await window.electronAPI.createDeviceProfile(name, descriptionForAi, vendor, connectionConfig);
             setDeviceProfiles(prev => [...prev, newDeviceProfile]);
+        },
+        editDeviceProfile: async (deviceProfileId: string, name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => {
+            const updatedDeviceProfile = await window.electronAPI.editDeviceProfile(deviceProfileId, name, descriptionForAi, vendor, connectionConfig);
+            setDeviceProfiles(prev =>
+                prev.map(profile =>
+                    profile.id === deviceProfileId ? updatedDeviceProfile : profile
+                )
+            );
+
+            setProjectDevices(prev =>
+                prev.map(device =>
+                    device.deviceProfile.id === deviceProfileId
+                        ? {...device, deviceProfile: updatedDeviceProfile}
+                        : device
+                )
+            );
         },
         connectToContextDevice: (contextDeviceId: string) => {
             window.electronAPI.connectToContextDevice(contextDeviceId);

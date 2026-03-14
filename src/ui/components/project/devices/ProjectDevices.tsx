@@ -4,7 +4,7 @@ import {useAppContext} from "../../../api/AppProvider.tsx";
 import React, {useState} from "react";
 import PopupWrapper from "../../popup/PopupWrapper.tsx";
 import DeviceProfile from "./DeviceProfile.tsx";
-import CreateDeviceProfilePopup from "./CreateDeviceProfilePopup.tsx";
+import CreateOrEditDeviceProfilePopup from "./CreateOrEditDeviceProfilePopup.tsx";
 import {IconClose} from "../../icons/IconClose.tsx";
 
 const ProjectDevices: React.FC = () => {
@@ -12,6 +12,7 @@ const ProjectDevices: React.FC = () => {
 
     const [attachDevicePopupOpened, setAttachDevicePopupOpened] = useState(false);
     const [createDevicePopupOpened, setCreateDevicePopupOpened] = useState(false);
+    const [editingDevice, setEditingDevice] = useState<DeviceProfileDto | null>(null);
 
     return (
         <>
@@ -38,8 +39,12 @@ const ProjectDevices: React.FC = () => {
             <div className="devices-container">
                 <div className="device-list">
                     {appContext.projectDevices.map((device) => (
-                        <ProjectDevice key={device.id} collapsed={appContext.selectedDeviceId !== device.id}
-                                       device={device}/>
+                        <ProjectDevice
+                            key={device.id}
+                            collapsed={appContext.selectedDeviceId !== device.id}
+                            device={device}
+                            editDevice={(deviceProfile: DeviceProfileDto) => setEditingDevice(deviceProfile)}
+                        />
                     ))}
                 </div>
             </div>
@@ -79,7 +84,11 @@ const ProjectDevices: React.FC = () => {
                                                 )
                                         )
                                         .map((deviceProfile) => (
-                                            <DeviceProfile key={deviceProfile.id} deviceProfile={deviceProfile}/>
+                                            <DeviceProfile
+                                                key={deviceProfile.id}
+                                                deviceProfile={deviceProfile}
+                                                editDevice={(deviceProfile: DeviceProfileDto) => setEditingDevice(deviceProfile)}
+                                            />
                                         ))}
                                 </div>
                             </div>
@@ -91,7 +100,18 @@ const ProjectDevices: React.FC = () => {
                 isOpen={createDevicePopupOpened}
                 onClose={() => setCreateDevicePopupOpened(false)}
             >
-                <CreateDeviceProfilePopup closeSelf={() => setCreateDevicePopupOpened(false)}/>
+                <CreateOrEditDeviceProfilePopup closeSelf={() => setCreateDevicePopupOpened(false)}
+                                                deviceProfile={null}/>
+            </PopupWrapper>
+
+            <PopupWrapper
+                isOpen={editingDevice !== null}
+                onClose={() => setEditingDevice(null)}
+            >
+                <CreateOrEditDeviceProfilePopup
+                    closeSelf={() => setEditingDevice(null)}
+                    deviceProfile={editingDevice}
+                />
             </PopupWrapper>
         </>
     )

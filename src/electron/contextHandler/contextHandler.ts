@@ -121,6 +121,20 @@ export class ContextHandler {
         return deviceProfile;
     }
 
+    public editDeviceProfile(deviceProfileId: string, name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig): DeviceProfile {
+        const deviceProfile = this.getDeviceProfiles().find(profile => profile.getId() === deviceProfileId);
+        if (!deviceProfile) {
+            throw new ContextHandlerError("Device profile not found");
+        }
+        deviceProfile.setName(name);
+        deviceProfile.setDescription(descriptionForAi);
+        deviceProfile.setVendor(vendor);
+        deviceProfile.setConnectionConfig(connectionConfig);
+
+        persistenceService.saveDeviceProfile(deviceProfile);
+        return deviceProfile;
+    }
+
     public async connectToContextDevice(contextDeviceId: string): Promise<SSHConnectResult> {
         const context = this.getCurrentContextOrThrow();
 

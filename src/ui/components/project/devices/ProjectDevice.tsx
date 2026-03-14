@@ -8,9 +8,10 @@ import {IconThreeDots} from "../../icons/IconThreeDots.tsx";
 type ProjectDeviceProps = {
     collapsed: boolean,
     device: ProjectDeviceType;
+    editDevice: (deviceProfile: DeviceProfileDto) => void;
 };
 
-const ProjectDevice: React.FC<ProjectDeviceProps> = ({collapsed, device}) => {
+const ProjectDevice: React.FC<ProjectDeviceProps> = ({collapsed, device, editDevice}) => {
     const appContext = useAppContext();
 
     return (
@@ -47,9 +48,8 @@ const ProjectDevice: React.FC<ProjectDeviceProps> = ({collapsed, device}) => {
                         )}
                         items={[
                             {
-                                label: "Edit", onClick: () => {
-                                }
-                            }, // TODO
+                                label: "Edit", onClick: () => editDevice(device.deviceProfile)
+                            },
                             {label: "Detach", onClick: () => appContext.detachDevice(device.id)},
                             {label: "Detach and delete", onClick: () => appContext.detachAndDeleteDevice(device.id)},
                         ]}

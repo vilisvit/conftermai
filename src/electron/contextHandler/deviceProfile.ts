@@ -49,4 +49,20 @@ export class DeviceProfile {
     public getDescription() {
         return this.descriptionForAi;
     }
+
+    public setName(name: string) {
+        this.name = name;
+    }
+
+    public setDescription(description: string) {
+        this.descriptionForAi = description;
+    }
+
+    public setVendor(vendor: DeviceVendor) {
+        this.vendor = vendor;
+    }
+
+    public setConnectionConfig(connectionConfig: ConnectionConfig) {
+        this.connectionConfig = connectionConfig;
+    }
 }

@@ -27,6 +27,14 @@ contextBridge.exposeInMainWorld("electronAPI", {
         connectionConfig
     }),
 
+    editDeviceProfile: (deviceProfileId: string, name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => ipcRenderer.invoke("editDeviceProfile", {
+        deviceProfileId,
+        name,
+        descriptionForAi,
+        vendor,
+        connectionConfig
+    }),
+
     connectToContextDevice: (contextDeviceId: string) => ipcRenderer.send("connectToContextDevice", {
         contextDeviceId
     }),

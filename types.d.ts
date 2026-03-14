@@ -100,8 +100,8 @@ interface Window {
 
         getContextDevicesList(): Promise<Array<ContextDeviceDto>>;
 
-        // adds DeviceProfile to profiles db and attaches device to context creating ContextDevice instance
         createDeviceProfile(name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig): Promise<DeviceProfileDto>;
+        editDeviceProfile(deviceProfileId: string, name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig): Promise<DeviceProfileDto>;
 
         connectToContextDevice(contextDeviceId: string): void;
         disconnectFromDevice(contextDeviceId: string): void;

@@ -452,6 +452,7 @@ class PersistenceService {
         if (exists && exists.count > 0) {
             updateStatement.run(
                 deviceProfile.getName(),
+                deviceProfile.getDescription(),
                 deviceProfile.getVendor(),
                 connectionConfig.host,
                 connectionConfig.username,
