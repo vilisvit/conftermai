@@ -15,6 +15,7 @@ const CreateDeviceProfilePopup: React.FC<CreateDeviceProfilePopupProps> = ({clos
     const appContext = useAppContext();
 
     const [deviceName, setDeviceName] = useState<string>("");
+    const [deviceDescription, setDeviceDescription] = useState<string>("");
     const [deviceVendor, setDeviceVendor] = useState<DeviceVendor>("cisco");
     const [host, setHost] = useState<string>("");
     const [port, setPort] = useState<string>("22");
@@ -56,8 +57,9 @@ const CreateDeviceProfilePopup: React.FC<CreateDeviceProfilePopupProps> = ({clos
                                 <textarea
                                     className="form-input"
                                     placeholder="Device description for AI"
+                                    value={deviceDescription}
+                                    onChange={(e) => setDeviceDescription(e.target.value)}
                                 />
-                                // TODO
                             </div>
                             <div className="field-container">
                                 Vendor:
@@ -124,6 +126,7 @@ const CreateDeviceProfilePopup: React.FC<CreateDeviceProfilePopupProps> = ({clos
                                 if (allFieldsCorrect()) {
                                     appContext.createDeviceProfile(
                                         deviceName,
+                                        deviceDescription,
                                         deviceVendor,
                                         {
                                             host,

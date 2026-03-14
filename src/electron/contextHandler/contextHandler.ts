@@ -114,8 +114,8 @@ export class ContextHandler {
         return context.getContextDevices();
     }
 
-    public createDeviceProfile(name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig): DeviceProfile {
-        const deviceProfile = new DeviceProfile(name, vendor, connectionConfig);
+    public createDeviceProfile(name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig): DeviceProfile {
+        const deviceProfile = new DeviceProfile(name, descriptionForAi, vendor, connectionConfig);
         this.deviceProfiles.push(deviceProfile);
         persistenceService.saveDeviceProfile(deviceProfile);
         return deviceProfile;

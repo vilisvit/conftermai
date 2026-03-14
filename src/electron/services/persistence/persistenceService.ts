@@ -11,6 +11,7 @@ import {CommandSet} from "../../contextHandler/commandSet.js";
 type DeviceProfileRow = {
     id: string;
     deviceName: string;
+    descriptionForAi: string;
     vendor: DeviceVendor;
     host: string;
     username: string;
@@ -70,6 +71,7 @@ const schemaSql = `
     (
         id                      TEXT PRIMARY KEY NOT NULL,
         device_name             TEXT             NOT NULL,
+        description_for_ai TEXT NOT NULL,
         vendor                  TEXT             NOT NULL,
         host                    TEXT             NOT NULL,
         username                TEXT             NOT NULL,
@@ -189,6 +191,7 @@ class PersistenceService {
         const statement = this.db.prepare<[], DeviceProfileRow>(`
             SELECT id                      AS id,
                    device_name             AS deviceName,
+                   description_for_ai AS descriptionForAi,
                    vendor                  AS vendor,
                    host                    AS host,
                    username                AS username,
@@ -209,7 +212,7 @@ class PersistenceService {
                 port: row.port,
                 allowLegacyAlgorithms: row.allowLegacyAlgorithms === 1,
             }
-            deviceProfiles.push(new DeviceProfile(row.deviceName, row.vendor, connectionConfig, row.id));
+            deviceProfiles.push(new DeviceProfile(row.deviceName, row.descriptionForAi, row.vendor, connectionConfig, row.id));
         }
 
         return deviceProfiles;
@@ -421,18 +424,20 @@ class PersistenceService {
         const insertStatement = this.db.prepare(`
             INSERT INTO device_profiles (id,
                                          device_name,
+                                         description_for_ai,
                                          vendor,
                                          host,
                                          username,
                                          password,
                                          port,
                                          allow_legacy_algorithms)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
 
         const updateStatement = this.db.prepare(`
             UPDATE device_profiles
             SET device_name             = ?,
+                description_for_ai = ?,
                 vendor                  = ?,
                 host                    = ?,
                 username                = ?,
@@ -459,6 +464,7 @@ class PersistenceService {
             insertStatement.run(
                 id,
                 deviceProfile.getName(),
+                deviceProfile.getDescription(),
                 deviceProfile.getVendor(),
                 connectionConfig.host,
                 connectionConfig.username,

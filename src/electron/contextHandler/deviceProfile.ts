@@ -3,12 +3,14 @@ import {randomUUID} from "node:crypto";
 export class DeviceProfile {
     private readonly id: string;
     private name: string;
+    private descriptionForAi: string;
     private vendor: DeviceVendor;
     private connectionConfig: ConnectionConfig;
 
-    public constructor(name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig, id?: string) {
+    public constructor(name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig, id?: string) {
         this.id = id ?? randomUUID();
         this.name = name;
+        this.descriptionForAi = descriptionForAi;
         this.vendor = vendor;
         this.connectionConfig = connectionConfig;
     }
@@ -21,6 +23,7 @@ export class DeviceProfile {
         return {
             id: this.id,
             name: this.name,
+            descriptionForAi: this.descriptionForAi,
             vendor: this.vendor,
             connectionConfig: {
                 host: this.connectionConfig.host,
@@ -41,5 +44,9 @@ export class DeviceProfile {
 
     public getName() {
         return this.name;
+    }
+
+    public getDescription() {
+        return this.descriptionForAi;
     }
 }

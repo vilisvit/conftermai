@@ -20,8 +20,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
 
     getContextDevicesList: () => ipcRenderer.invoke("getContextDevicesList"),
 
-    createDeviceProfile: (name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => ipcRenderer.invoke("createDeviceProfile", {
+    createDeviceProfile: (name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => ipcRenderer.invoke("createDeviceProfile", {
         name,
+        descriptionForAi,
         vendor,
         connectionConfig
     }),

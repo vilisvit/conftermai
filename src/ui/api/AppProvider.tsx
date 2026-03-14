@@ -44,7 +44,7 @@ type ProjectContextType = {
     selectLanguageModel: (languageModel: LanguageModel) => void;
     sendMessage: (message: string) => void;
 
-    createDeviceProfile: (name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => void;
+    createDeviceProfile: (name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => void;
     connectToContextDevice: (contextDeviceId: string) => void;
     disconnectFromDevice: (contextDeviceId: string) => void;
     attachDevices: (deviceProfileIdList: Array<string>) => void;
@@ -207,8 +207,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             const chat = await window.electronAPI.loadChat();
             setChatHistory(chat.history);
         },
-        createDeviceProfile: async (name: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => {
-            const newDeviceProfile = await window.electronAPI.createDeviceProfile(name, vendor, connectionConfig);
+        createDeviceProfile: async (name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig) => {
+            const newDeviceProfile = await window.electronAPI.createDeviceProfile(name, descriptionForAi, vendor, connectionConfig);
             setDeviceProfiles(prev => [...prev, newDeviceProfile]);
         },
         connectToContextDevice: (contextDeviceId: string) => {
