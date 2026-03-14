@@ -91,7 +91,7 @@ export class ContextDevice {
 
     public async disconnect() {
         // well maybe we should just ignore it and not throw an error but nevermind (for now)
-        if (this.isConnected) {
+        if (!this.isConnected) {
             return;
         }
 
@@ -102,6 +102,10 @@ export class ContextDevice {
         this.mainSession = null;
 
         this.isConnected = false;
+
+        const disconnectedMessage = "\r\n\n[Disconnected]\n\n\r";
+        this.log += disconnectedMessage;
+        RequestHandler.getInstance().sendDataFromSelectedDevice(disconnectedMessage);
 
         RequestHandler.getInstance().notifyDeviceDisconnected(this.id);
     }

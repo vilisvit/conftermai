@@ -121,9 +121,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             setWindowMaximized(maximized);
         })
 
+        const unsubscribeDeviceDisconnected = window.electronAPI.onDeviceDisconnected((contextDeviceId) => {
+            setConnectingById(contextDeviceId, false);
+            setConnectedById(contextDeviceId, false);
+        })
+
         return () => {
             unsubscribeDeviceConnectionResult();
             unsubscribeWindowMaximized();
+            unsubscribeDeviceDisconnected();
             for (const t of highlightTimersRef.current.values()) window.clearTimeout(t);
             highlightTimersRef.current.clear();
         };
@@ -211,7 +217,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         },
         disconnectFromDevice: (contextDeviceId: string) => {
             window.electronAPI.disconnectFromDevice(contextDeviceId);
-            setConnectedById(contextDeviceId, false);
         },
         attachDevices: async (deviceProfileIdList: Array<string>) => {
             const newProjectDevices = await window.electronAPI.attachDevices(deviceProfileIdList);

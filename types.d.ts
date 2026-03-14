@@ -119,6 +119,8 @@ interface Window {
 
         sendDataToTerminal(data: string): void;
 
+        onDeviceDisconnected(cb: (contextDeviceId: string) => void): () => void;
+
         // when terminal is not active data are being silently appending to device's buffer
         // but for active one they are immediately sent to frontend to not send entire content every time and so reduce latency on ipc
         onDataFromSelectedDevice(cb: (chunk: string) => void): () => void;
