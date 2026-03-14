@@ -4,6 +4,7 @@ import ProjectCard from "./ProjectCard.tsx";
 import CreateProject from "./CreateProject.tsx";
 import PopupWrapper from "../popup/PopupWrapper.tsx";
 import {useAppContext} from "../../api/AppProvider.tsx";
+import {IconClose} from "../icons/IconClose.tsx";
 
 const Dashboard: React.FC = () => {
     const [projectList, setProjectList] = useState<ContextOverviewDto[]>([]);
@@ -97,7 +98,9 @@ const Dashboard: React.FC = () => {
                             <button
                                 className="glass-button-round small"
                                 onClick={() => setPopupOpened(false)}
-                            />
+                            >
+                                <IconClose/>
+                            </button>
                         </div>
                     </div>
                     <div className="popup-container">

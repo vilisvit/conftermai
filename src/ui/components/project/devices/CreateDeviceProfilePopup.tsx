@@ -122,6 +122,13 @@ const CreateDeviceProfilePopup: React.FC<CreateDeviceProfilePopupProps> = ({clos
                     <div className="left-bottom-button-container">
                         <button
                             className="glass-button"
+                            onClick={closeSelf}>
+                            Cancel
+                        </button>
+                    </div>
+                    <div className="right-bottom-button-container">
+                        <button
+                            className="glass-button"
                             onClick={() => {
                                 if (allFieldsCorrect()) {
                                     appContext.createDeviceProfile(
@@ -140,13 +147,6 @@ const CreateDeviceProfilePopup: React.FC<CreateDeviceProfilePopupProps> = ({clos
                                 }
                             }}>
                             Create
-                        </button>
-                    </div>
-                    <div className="right-bottom-button-container">
-                        <button
-                            className="glass-button"
-                            onClick={closeSelf}>
-                            Cancel
                         </button>
                     </div>
                 </div>
