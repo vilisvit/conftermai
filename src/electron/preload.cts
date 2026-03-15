@@ -69,6 +69,13 @@ contextBridge.exposeInMainWorld("electronAPI", {
 
     sendDataToTerminal: (data: string) => ipcRenderer.send("sendDataToTerminal", {data}),
 
+    setApiKey: (modelProvider: ModelProvider, apiKey: string) => ipcRenderer.invoke("setApiKey", {
+        modelProvider,
+        apiKey
+    }),
+    getAvailableModels: () => ipcRenderer.invoke("getAvailableModels"),
+    getApiKeysProviders: () => ipcRenderer.invoke("getApiKeysProviders"),
+
     onDeviceDisconnected: (cb: (contextDeviceId: string) => void) => {
         const handler = (_: any, contextDeviceId: string) => cb(contextDeviceId);
         ipcRenderer.on("deviceDisconnected", handler);

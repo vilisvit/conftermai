@@ -1,25 +1,27 @@
 import {ChatMessage, LLMMessage, UserMessage} from "./chatMessage.js";
-import {sendMessage} from "../services/llm/llmService.js";
-import {DEFAULT_MODEL} from "../shared/enums.js";
+import {llmService} from "../services/llm/llmService.js";
 
 export class ChatError extends Error {
 }
 
 export class Chat {
-    private languageModel: LanguageModel;
+    private languageModel: LanguageModel | null;
     private history: Array<ChatMessage>;
 
     public constructor();
     public constructor(languageModel: LanguageModel | null, history: Array<ChatMessage>);
 
     public constructor(languageModel?: LanguageModel | null, history?: Array<ChatMessage>) {
-        this.languageModel = languageModel ?? DEFAULT_MODEL;
+        this.languageModel = languageModel ?? llmService.getAvailableModels().at(0) ?? null;
         this.history = history ?? [];
     }
 
     public async sendMessage(message: string): Promise<LLMMessage> {
         this.history.push(new UserMessage(message));
-        const aiMessage = await sendMessage(this.languageModel, this.history);
+        if (this.languageModel === null) {
+            throw new Error("No language model selected");
+        }
+        const aiMessage = await llmService.sendMessage(this.languageModel, this.history);
         this.history.push(aiMessage);
         return aiMessage;
     }
@@ -39,7 +41,7 @@ export class Chat {
         }
     }
 
-    public setLanguageModel(languageModel: LanguageModel) {
+    public setLanguageModel(languageModel: LanguageModel | null) {
         this.languageModel = languageModel;
     }
 

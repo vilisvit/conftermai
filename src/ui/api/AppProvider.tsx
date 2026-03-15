@@ -1,5 +1,4 @@
 import React, {createContext, useContext, useEffect, useRef, useState} from "react";
-import {DEFAULT_MODEL} from "../../electron/shared/enums.js";
 
 // the same as in globals, but with connecting
 export type ProjectDeviceType = {
@@ -35,6 +34,10 @@ type ProjectContextType = {
 
     selectedMessageId: string | null;
 
+    apiKeysProviders: Array<ModelProvider>; // list of providers for which api key is set
+
+    availableModels: Array<LanguageModel>;
+
     // methods
 
     createAndOpenProject: (name: string) => void;
@@ -56,6 +59,8 @@ type ProjectContextType = {
     selectMessage: (messageId: string) => void;
 
     acceptCommandSet: (commandSetId: string) => void;
+
+    setApiKey: (modelProvider: ModelProvider, apiKey: string) => void;
 };
 
 const AppContext = createContext<ProjectContextType | undefined>(undefined);
@@ -70,6 +75,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
     const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
     const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null);
     const [windowMaximized, setWindowMaximized] = useState<boolean>(true);
+
+    const [apiKeysProviders, setApiKeysProviders] = useState<Array<ModelProvider>>([]);
+    const [availableModels, setAvailableModels] = useState<Array<LanguageModel>>([]);
 
     const highlightTimersRef = useRef<Map<string, number>>(new Map());
     const HIGHLIGHT_ANIMATION_MS = 2000;
@@ -118,6 +126,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             setDeviceProfiles(deviceProfiles);
         });
 
+        window.electronAPI.getApiKeysProviders().then(apiKeysProviders => {
+            setApiKeysProviders(apiKeysProviders);
+        });
+
+        window.electronAPI.getAvailableModels().then(availableModels => {
+            setAvailableModels(availableModels);
+        });
+
         const unsubscribeWindowMaximized = window.electronAPI.onWindowMaximized((maximized) => {
             setWindowMaximized(maximized);
         })
@@ -141,7 +157,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         const chat = await window.electronAPI.loadChat()
         setChatHistory(chat.history);
         setSelectedMessageId(chat.history.at(chat.history.length - 1)?.id ?? null);
-        setSelectedLanguageModel(chat.languageModel || DEFAULT_MODEL);
+        setSelectedLanguageModel(chat.languageModel || availableModels.at(0) || null);
         const devices = await window.electronAPI.getContextDevicesList();
         setProjectDevices(devices.map(device => ({...device, connecting: false, highlighted: false})));
         const lastLlm = [...chat.history].reverse().find(
@@ -166,6 +182,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
     }, [selectedMessageId])
 
     const value: ProjectContextType = {
+        apiKeysProviders,
+        availableModels,
         projectName,
         chatHistory,
         selectedLanguageModel,
@@ -275,6 +293,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
                 isAccepted: commandSet.isAccepted
             } : cs))]);
             highlightProjectDevice(commandSet.contextDeviceId);
+        },
+        setApiKey: async (modelProvider, apiKey) => {
+            const result = await window.electronAPI.setApiKey(modelProvider, apiKey);
+            setApiKeysProviders(result.apiKeysProviders);
+            console.log("api key providers: ", result.apiKeysProviders);
+            setAvailableModels(result.availableModels);
+            if (result.selectedLanguageModel !== undefined) {
+                setSelectedLanguageModel(result.selectedLanguageModel);
+            }
         },
     };
 

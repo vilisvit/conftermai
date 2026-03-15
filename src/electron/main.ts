@@ -4,6 +4,7 @@ import {getPreloadPath} from "./pathResolver.js";
 import {isDev} from "./util.js";
 import {registerIPC} from "./ipc.js";
 import {RequestHandler} from "./requestHandler.js";
+import {llmService} from "./services/llm/llmService.js";
 
 let win: BrowserWindow | null = null;
 
@@ -34,6 +35,7 @@ const createWindow = async () => {
 };
 
 app.whenReady().then(async () => {
+    // console.debug("App is ready!");
     await createWindow();
     if (win !== null) {
         win.on("maximize", () => {
@@ -43,6 +45,7 @@ app.whenReady().then(async () => {
         win.on("unmaximize", () => {
             RequestHandler.getInstance().sendMaximized(false);
         });
+        await llmService.loadApiKeys();
         registerIPC(win);
     } else {
         throw Error("Could not register IPC because window does not exist");

@@ -6,6 +6,14 @@
     font-display: swap;
 }
 
+@font-face {
+    font-family: "Source Sans Pro";
+    src: url("./assets/fonts/SourceSansPro-Semibold.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
     --ff-sans: "Source Sans Pro";
     --fw-regular: 400;
@@ -233,6 +241,11 @@ textarea {
     font-size: var(--text-size-heading);
 
     background: transparent;
+}
+
+.glass-button-round:disabled {
+    opacity: 0.5;
+    pointer-events: none;
 }
 
 .glass-button-round::before {

@@ -3,7 +3,6 @@ import {forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useStat
 import {useAppContext} from "../../../api/AppProvider.tsx";
 import LLMMessageView from "./LLMMessageView.tsx";
 import UserMessageView from "./UserMessageView.tsx";
-import {DEFAULT_MODEL, LANGUAGE_MODELS} from "../../../../electron/shared/enums.ts";
 import {IconSend} from "../../icons/IconSend.tsx";
 import {Select} from "../../primitives/Select.tsx";
 
@@ -31,6 +30,9 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
     }, []);
 
     const send = useCallback(() => {
+        if (appContext.selectedLanguageModel === null) {
+            return;
+        }
         const el = inputRef.current;
         if (!el) return;
 
@@ -38,9 +40,7 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
         if (!text) return;
 
         appContext.sendMessage(text);
-        if (appContext.selectedLanguageModel) {
-            setTypingMessage({languageModel: appContext.selectedLanguageModel});
-        }
+        setTypingMessage({languageModel: appContext.selectedLanguageModel});
 
         el.value = "";
         autoResize();
@@ -107,7 +107,6 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
     // ];
 
     // const mockTyping: TypingMessage = {languageModel: "gemini-2"}
-
     return (
         <div className="chat">
             <div className="model-selector-container">
@@ -115,10 +114,11 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
 
                 </div>
                 <Select
-                    value={appContext.selectedLanguageModel || DEFAULT_MODEL}
-                    options={LANGUAGE_MODELS.map((model) => {
+                    disabled={appContext.availableModels.length < 1}
+                    options={appContext.availableModels.map((model) => {
                         return {value: model, label: model}
                     })}
+                    value={appContext.selectedLanguageModel}
                     onChange={appContext.selectLanguageModel}
                 />
             </div>
@@ -168,7 +168,11 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
                                 }
                             }}
                         />
-                        <button className="glass-button-round send-button" onClick={send}>
+                        <button
+                            disabled={appContext.selectedLanguageModel === null}
+                            className="glass-button-round send-button"
+                            onClick={send}
+                        >
                             <IconSend/>
                         </button>
                     </div>

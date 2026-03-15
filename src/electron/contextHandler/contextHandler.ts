@@ -6,6 +6,7 @@ import {Solution} from "./solution.js";
 import {LLMMessage} from "./chatMessage.js";
 import {CommandSet} from "./commandSet.js";
 import {persistenceService} from "../services/persistence/persistenceService.js";
+import {llmService} from "../services/llm/llmService.js";
 
 type AttachAndConnectResult = {
     contextDevice: ContextDevice;
@@ -43,8 +44,13 @@ export class ContextHandler {
     }
 
     public openContext(contextId: string): Context {
+        const context = persistenceService.loadContext(contextId, this.deviceProfiles);
 
-        const context = persistenceService.loadContext(contextId, this.deviceProfiles)
+        const availableModels = llmService.getAvailableModels();
+        const selectedLanguageModel = context.getChat().getSelectedLanguageModel();
+        if (selectedLanguageModel && !availableModels.includes(selectedLanguageModel)) {
+            context.getChat().setLanguageModel(availableModels.at(0) ?? null);
+        }
 
         if (!context) {
             throw new ContextHandlerError("Context not found");
@@ -292,5 +298,24 @@ export class ContextHandler {
         }
         persistenceService.saveContextMeta(context);
         console.debug("sending updated contexts overviews");
+    }
+
+    public saveApiKey(modelProvider: ModelProvider, key: string) {
+        llmService.saveApiKey(modelProvider, key);
+        const context = this.getCurrentContext();
+        if (context) {
+            const selectedLanguageModel = context.getChat().getSelectedLanguageModel();
+            if (selectedLanguageModel !== null && !llmService.getAvailableModels().includes(selectedLanguageModel)) {
+                context.getChat().setLanguageModel(llmService.getAvailableModels()[0] || null);
+            }
+        }
+    }
+
+    public getAvailableModels() {
+        return llmService.getAvailableModels();
+    }
+
+    public getApiKeysProviders() {
+        return llmService.getApiKeysProviders();
     }
 }

@@ -34,6 +34,8 @@ type SSHConnectResult = {
 
 type DeviceVendor = "cisco" | "mikrotik" | "juniper";
 
+type ModelProvider = "openai" | "google"
+
 type LanguageModel = "gemini-2.5-flash" | "gpt-4o-mini" | "gpt-5.2"
 
 type ContextOverviewDto = {
@@ -51,7 +53,7 @@ type CommandsSetDto = {
 }
 
 type ChatDto = {
-    languageModel: LanguageModel;
+    languageModel: LanguageModel | null;
     history: Array<ChatMessageDto>
 }
 
@@ -79,6 +81,12 @@ type DeviceProfileDto = {
     descriptionForAi: string;
     vendor: DeviceVendor;
     connectionConfig: ConnectionConfigSafe;
+}
+
+type SetApiKeyResponse = {
+    apiKeysProviders: Array<ModelProvider>;
+    availableModels: Array<LanguageModel>;
+    selectedLanguageModel?: LanguageModel | null;
 }
 
 interface Window {
@@ -119,6 +127,10 @@ interface Window {
         acceptCommandSet(chatMessageId: string, commandSetId: string): Promise<CommandsSetDto>;
 
         sendDataToTerminal(data: string): void;
+
+        setApiKey(modelProvider: ModelProvider, apiKey: string): Promise<SetApiKeyResponse>;
+        getAvailableModels(): Promise<Array<LanguageModel>>;
+        getApiKeysProviders(): Promise<Array<ModelProvider>>;
 
         onDeviceDisconnected(cb: (contextDeviceId: string) => void): () => void;
 

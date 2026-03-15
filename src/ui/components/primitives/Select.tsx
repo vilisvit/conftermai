@@ -9,7 +9,7 @@ export type SelectOption<T extends string> = {
 };
 
 export type SelectProps<T extends string> = {
-    value: T;
+    value: T | null;
     options: ReadonlyArray<SelectOption<T>>;
     onChange: (value: T) => void;
 

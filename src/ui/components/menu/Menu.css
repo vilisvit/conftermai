@@ -20,8 +20,38 @@
     gap: 10px;
 }
 
-.window-button {
-    width: 30px;
-    height: 30px;
-    padding: 0;
+.settings-section {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 10px;
+    font-size: var(--text-size-heading);
+    font-weight: var(--text-weight-name);
+}
+
+.settings-item {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    gap: 10px;
+    align-items: center;
+}
+
+.item-name {
+    font-size: var(--text-size-heading);
+    font-weight: var(--text-weight-normal);
+}
+
+.settings-input {
+    width: 100%;
+}
+
+.settings-key-status {
+    width: 150px;
+    text-align: center;
+}
+
+.api-key-save-button {
+    width: 103px;
+    flex: 0 0 103px;
 }

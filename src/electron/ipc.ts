@@ -157,6 +157,28 @@ export function registerIPC(mainWindow: BrowserWindow) {
         contextHandler.sendDataToTerminal(args.data);
     });
 
+    ipcMain.handle("setApiKey", async (_, args: {
+        modelProvider: ModelProvider,
+        apiKey: string,
+    }) => {
+        contextHandler.saveApiKey(args.modelProvider, args.apiKey);
+        const context = contextHandler.getCurrentContext();
+        const response: SetApiKeyResponse = {
+            apiKeysProviders: contextHandler.getApiKeysProviders(),
+            availableModels: contextHandler.getAvailableModels(),
+            selectedLanguageModel: context?.getChat().getSelectedLanguageModel()
+        };
+        return response;
+    });
+
+    ipcMain.handle("getAvailableModels", async () => {
+        return contextHandler.getAvailableModels();
+    });
+
+    ipcMain.handle("getApiKeysProviders", async () => {
+        return contextHandler.getApiKeysProviders();
+    });
+
     ipcMain.on("showErrorBox", (_, err: Error) => {
         dialog.showMessageBoxSync({
             type: 'error',

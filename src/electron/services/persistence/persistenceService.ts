@@ -7,6 +7,7 @@ import {Chat} from "../../contextHandler/chat.js";
 import {LLMMessage, UserMessage} from "../../contextHandler/chatMessage.js";
 import {Solution} from "../../contextHandler/solution.js";
 import {CommandSet} from "../../contextHandler/commandSet.js";
+import {safeStorage} from "electron";
 
 type DeviceProfileRow = {
     id: string;
@@ -52,6 +53,12 @@ type ContextRow = {
 };
 
 const schemaSql = `
+    CREATE TABLE IF NOT EXISTS api_keys
+    (
+        provider      TEXT PRIMARY KEY NOT NULL,
+        encrypted_key BLOB             NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS contexts
     (
         id                         TEXT PRIMARY KEY NOT NULL,
@@ -604,6 +611,61 @@ class PersistenceService {
         }
 
         return devices;
+    }
+
+    public async saveApiKeys(apiKeys: Map<ModelProvider, string>): Promise<void> {
+        if (!safeStorage.isEncryptionAvailable()) {
+            throw new Error("Secure encryption is not available on this system");
+        }
+
+        const deleteAllStatement = this.db.prepare(`
+            DELETE
+            FROM api_keys
+        `);
+
+        const insertStatement = this.db.prepare(`
+            INSERT INTO api_keys (provider, encrypted_key)
+            VALUES (?, ?)
+        `);
+
+        const tx = this.db.transaction(() => {
+            deleteAllStatement.run();
+
+            for (const [provider, apiKey] of apiKeys.entries()) {
+                if (!apiKey.trim()) {
+                    continue;
+                }
+
+                const encryptedKey = safeStorage.encryptString(apiKey);
+                insertStatement.run(provider, encryptedKey);
+            }
+        });
+
+        tx();
+    }
+
+    public async loadApiKeys(): Promise<Map<ModelProvider, string>> {
+        if (!safeStorage.isEncryptionAvailable()) {
+            throw new Error("Secure encryption is not available on this system");
+        }
+
+        const statement = this.db.prepare<
+            [],
+            { provider: ModelProvider; encrypted_key: Buffer }
+        >(`
+            SELECT provider, encrypted_key
+            FROM api_keys
+        `);
+
+        const rows = statement.all();
+        const apiKeys = new Map<ModelProvider, string>();
+
+        for (const row of rows) {
+            const decryptedKey = safeStorage.decryptString(row.encrypted_key);
+            apiKeys.set(row.provider, decryptedKey);
+        }
+
+        return apiKeys;
     }
 }
 
