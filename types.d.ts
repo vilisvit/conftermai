@@ -122,7 +122,8 @@ interface Window {
         onDeviceConnectionResult(cb: (contextDeviceId: string, connectionResult: SSHConnectResult) => void): () => void;
 
         detachDevice(contextDeviceId: string): void; // includes disconnecting
-        detachAndDeleteDevice(contextDeviceId: string): void;
+        detachAndSoftDeleteDevice(contextDeviceId: string): void;
+        softDeleteDeviceProfile(deviceProfileId: string): void;
 
         getSolution(chatMessageId: string): Array<CommandsSetDto>;
 

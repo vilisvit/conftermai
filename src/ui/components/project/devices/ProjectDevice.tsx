@@ -53,7 +53,10 @@ const ProjectDevice: React.FC<ProjectDeviceProps> = ({collapsed, device, editDev
                                 label: "Edit", onClick: () => editDevice(device.deviceProfile)
                             },
                             {label: "Detach", onClick: () => appContext.detachDevice(device.id)},
-                            {label: "Detach and delete", onClick: () => appContext.detachAndDeleteDevice(device.id)},
+                            {
+                                label: "Detach and delete",
+                                onClick: () => appContext.detachAndSoftDeleteDevice(device.id)
+                            },
                         ]}
                     />
                 </div>

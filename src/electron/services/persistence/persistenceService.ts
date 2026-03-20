@@ -19,6 +19,7 @@ type DeviceProfileRow = {
     password: string;
     port: number;
     allowLegacyAlgorithms: number;
+    deleted: boolean;
 };
 
 type CommandSetRow = {
@@ -85,7 +86,8 @@ const schemaSql = `
         password                TEXT             NOT NULL,
         port                    INTEGER          NOT NULL,
         allow_legacy_algorithms BOOLEAN          NOT NULL CHECK (
-            allow_legacy_algorithms IN (0, 1))
+            allow_legacy_algorithms IN (0, 1)),
+        deleted                 BOOLEAN          NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS context_devices
@@ -184,11 +186,12 @@ class PersistenceService {
             SELECT c.id           AS id,
                    c.context_name AS name,
                    c.ai_overview  AS aiOverview,
+                   c.selected_context_device_id AS selectedDeviceId,
                    COUNT(cd.id)   AS attachedDeviceCount
             FROM contexts c
                      LEFT JOIN context_devices cd
                                ON cd.context_id = c.id
-            GROUP BY c.id, c.context_name, c.ai_overview
+            GROUP BY c.id, c.context_name, c.ai_overview, c.selected_context_device_id
         `);
 
         return statement.all() as Array<ContextOverviewDto>;
@@ -204,7 +207,8 @@ class PersistenceService {
                    username                AS username,
                    password                AS password,
                    port                    AS port,
-                   allow_legacy_algorithms as allowLegacyAlgorithms
+                   allow_legacy_algorithms as allowLegacyAlgorithms,
+                   deleted                 as deleted
             FROM device_profiles
         `);
 
@@ -219,7 +223,7 @@ class PersistenceService {
                 port: row.port,
                 allowLegacyAlgorithms: row.allowLegacyAlgorithms === 1,
             }
-            deviceProfiles.push(new DeviceProfile(row.deviceName, row.descriptionForAi, row.vendor, connectionConfig, row.id));
+            deviceProfiles.push(new DeviceProfile(row.deviceName, row.descriptionForAi, row.vendor, connectionConfig, row.deleted, row.id));
         }
 
         return deviceProfiles;
@@ -437,8 +441,9 @@ class PersistenceService {
                                          username,
                                          password,
                                          port,
-                                         allow_legacy_algorithms)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                         allow_legacy_algorithms,
+                                         deleted)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `);
 
         const updateStatement = this.db.prepare(`
@@ -450,7 +455,8 @@ class PersistenceService {
                 username                = ?,
                 password                = ?,
                 port                    = ?,
-                allow_legacy_algorithms = ?
+                allow_legacy_algorithms = ?,
+                deleted                 = ?
             WHERE id = ?
         `);
 
@@ -466,6 +472,7 @@ class PersistenceService {
                 connectionConfig.password,
                 connectionConfig.port,
                 connectionConfig.allowLegacyAlgorithms ? 1 : 0,
+                deviceProfile.isDeleted() ? 1 : 0,
                 id
             );
         } else {
@@ -478,15 +485,16 @@ class PersistenceService {
                 connectionConfig.username,
                 connectionConfig.password,
                 connectionConfig.port,
-                connectionConfig.allowLegacyAlgorithms ? 1 : 0
+                connectionConfig.allowLegacyAlgorithms ? 1 : 0,
+                deviceProfile.isDeleted() ? 1 : 0,
             );
         }
     }
 
-    public async deleteDeviceProfile(deviceProfileId: string): Promise<void> {
+    public async softDeleteDeviceProfile(deviceProfileId: string): Promise<void> {
         const statement = this.db.prepare<[string]>(`
-            DELETE
-            FROM device_profiles
+            UPDATE device_profiles
+            SET deleted = true
             WHERE id = ?
         `);
 

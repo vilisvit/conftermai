@@ -56,12 +56,16 @@ export class ContextHandler {
             throw new ContextHandlerError("Context not found");
         }
 
+        this.syncOverviewFromContext(context);
         this.currentContext = context;
 
         return context;
     }
 
     public closeCurrentContext(): void {
+        if (this.currentContext) {
+            this.syncOverviewFromContext(this.currentContext);
+        }
         this.currentContext = null;
     }
 
@@ -110,6 +114,7 @@ export class ContextHandler {
             throw new ContextHandlerError("Context not selected");
         }
         context.selectDevice(contextDeviceId);
+        this.syncOverviewFromContext(context);
         persistenceService.saveContextMeta(context);
     }
 
@@ -134,8 +139,8 @@ export class ContextHandler {
         return result;
     }
 
-    public getDeviceProfiles(): Array<DeviceProfile> {
-        return this.deviceProfiles;
+    public getActiveDeviceProfiles(): Array<DeviceProfile> {
+        return this.deviceProfiles.filter(deviceProfile => !deviceProfile.isDeleted());
     }
 
     public getContextDevices(): Array<ContextDevice> {
@@ -144,14 +149,14 @@ export class ContextHandler {
     }
 
     public createDeviceProfile(name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig): DeviceProfile {
-        const deviceProfile = new DeviceProfile(name, descriptionForAi, vendor, connectionConfig);
+        const deviceProfile = new DeviceProfile(name, descriptionForAi, vendor, connectionConfig, false);
         this.deviceProfiles.push(deviceProfile);
         persistenceService.saveDeviceProfile(deviceProfile);
         return deviceProfile;
     }
 
     public editDeviceProfile(deviceProfileId: string, name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig): DeviceProfile {
-        const deviceProfile = this.getDeviceProfiles().find(profile => profile.getId() === deviceProfileId);
+        const deviceProfile = this.getActiveDeviceProfiles().find(profile => profile.getId() === deviceProfileId);
         if (!deviceProfile) {
             throw new ContextHandlerError("Device profile not found");
         }
@@ -202,6 +207,9 @@ export class ContextHandler {
             persistenceService.saveNewContextDevices(context, contextDevice);
         }
 
+        this.syncOverviewFromContext(context);
+        persistenceService.saveContextMeta(context);
+
         return devices;
     }
 
@@ -223,32 +231,31 @@ export class ContextHandler {
             result.push(perDeviceResult);
         }
 
+        this.syncOverviewFromContext(context);
+        persistenceService.saveContextMeta(context);
+
         return result;
     }
 
     public detachDevice(contextDeviceId: string) {
         const context = this.getCurrentContextOrThrow();
         context.detachDevice(contextDeviceId);
+        this.syncOverviewFromContext(context);
         persistenceService.deleteContextDevice(contextDeviceId);
+        persistenceService.saveContextMeta(context);
     }
 
-    public detachAndDeleteDevice(contextDeviceId: string) {
+    public detachAndSoftDeleteDevice(contextDeviceId: string) {
         const context = this.getCurrentContextOrThrow();
         const deviceProfile = context.getContextDevices().find(deviceProfile => deviceProfile.getId() === contextDeviceId)?.getDeviceProfile();
         if (!deviceProfile) {
             throw new ContextHandlerError("ProjectDevice not found");
         }
         context.detachDevice(contextDeviceId);
+        this.syncOverviewFromContext(context);
         persistenceService.deleteContextDevice(contextDeviceId);
-        this.deleteDeviceProfile(deviceProfile.getId());
-    }
-
-    public deleteDeviceProfile(deviceProfileId: string) {
-        if (this.currentContext?.getContextDevices().some(device => device.getDeviceProfile().getId() === deviceProfileId)) {
-            throw new ContextHandlerError("Close the project or use detachAndDeleteDevice");
-        }
-        this.deviceProfiles = this.deviceProfiles.filter(deviceProfile => deviceProfile.getId() !== deviceProfileId);
-        persistenceService.deleteDeviceProfile(deviceProfileId);
+        persistenceService.saveContextMeta(context);
+        this.softDeleteDeviceProfile(deviceProfile.getId());
     }
 
     public getSolution(chatMessageId: string): Solution {
@@ -340,11 +347,33 @@ export class ContextHandler {
         }
     }
 
+    public softDeleteDeviceProfile(deviceProfileId: string) {
+        const deviceProfile = this.deviceProfiles.find(deviceProfile => deviceProfile.getId() === deviceProfileId);
+        if (!deviceProfile) {
+            throw new ContextHandlerError("Device profile not found");
+        }
+        if (deviceProfile.isDeleted()) {
+            throw new ContextHandlerError("Device profile already deleted");
+        }
+        deviceProfile.setDeleted(true);
+        persistenceService.softDeleteDeviceProfile(deviceProfileId);
+    }
+
     public getAvailableModels() {
         return llmService.getAvailableModels();
     }
 
     public getApiKeysProviders() {
         return llmService.getApiKeysProviders();
+    }
+
+    private syncOverviewFromContext(context: Context): void {
+        const overview = context.getOverviewDto();
+        const index = this.contextOverviewList.findIndex(c => c.id === overview.id);
+        if (index === -1) {
+            this.contextOverviewList.push(overview);
+            return;
+        }
+        this.contextOverviewList[index] = overview;
     }
 }

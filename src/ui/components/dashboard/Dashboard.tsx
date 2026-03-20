@@ -1,5 +1,5 @@
 import './Dashboard.css'
-import React, {useState} from "react";
+import React, {useEffect, useState} from "react";
 import ProjectCard from "./ProjectCard.tsx";
 import CreateProject from "./CreateProject.tsx";
 import PopupWrapper from "../popup/PopupWrapper.tsx";
@@ -8,6 +8,10 @@ import {IconClose} from "../icons/IconClose.tsx";
 
 const Dashboard: React.FC = () => {
     const appContext = useAppContext();
+
+    useEffect(() => {
+        appContext.refreshProjectList();
+    }, []);
 
     const [popupOpened, setPopupOpened] = useState(false);
     const [projectName, setProjectName] = useState("");

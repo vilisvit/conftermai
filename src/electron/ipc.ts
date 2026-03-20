@@ -62,7 +62,7 @@ export function registerIPC(mainWindow: BrowserWindow) {
     });
 
     ipcMain.handle("getDeviceProfilesList", async () => {
-        return contextHandler.getDeviceProfiles().map(profile => profile.toDto());
+        return contextHandler.getActiveDeviceProfiles().map(profile => profile.toDto());
     });
 
     ipcMain.handle("getContextDevicesList", async () => {
@@ -139,10 +139,16 @@ export function registerIPC(mainWindow: BrowserWindow) {
         return contextHandler.detachDevice(args.contextDeviceId);
     });
 
-    ipcMain.on("detachAndDeleteDevice", async (_, args: {
+    ipcMain.on("softDeleteDeviceProfile", async (_, args: {
+        deviceProfileId: string
+    }) => {
+        return contextHandler.softDeleteDeviceProfile(args.deviceProfileId);
+    });
+
+    ipcMain.on("detachAndSoftDeleteDevice", async (_, args: {
         contextDeviceId: string
     }) => {
-        return contextHandler.detachAndDeleteDevice(args.contextDeviceId);
+        return contextHandler.detachAndSoftDeleteDevice(args.contextDeviceId);
     });
 
     ipcMain.handle("getSolution", async (_, args: {

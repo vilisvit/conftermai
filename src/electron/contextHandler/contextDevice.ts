@@ -36,10 +36,6 @@ export class ContextDevice {
         return this.id;
     }
 
-    public getLog(): string {
-        return this.log;
-    }
-
     /*
     Rendered with xterm.js raw log. Represents what you actually see in terminal.
      */

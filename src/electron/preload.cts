@@ -57,7 +57,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
     },
 
     detachDevice: (contextDeviceId: string) => ipcRenderer.send("detachDevice", {contextDeviceId}),
-    detachAndDeleteDevice: (contextDeviceId: string) => ipcRenderer.send("detachAndDeleteDevice", {contextDeviceId}),
+    detachAndSoftDeleteDevice: (contextDeviceId: string) => ipcRenderer.send("detachAndSoftDeleteDevice", {contextDeviceId}),
+    softDeleteDeviceProfile: (deviceProfileId: string) => ipcRenderer.send("softDeleteDeviceProfile", {deviceProfileId}),
 
     getSolution: (chatMessageId: string) => ipcRenderer.invoke("getSolution", {chatMessageId}),
 

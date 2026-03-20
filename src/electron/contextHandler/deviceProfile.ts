@@ -6,12 +6,14 @@ export class DeviceProfile {
     private descriptionForAi: string;
     private vendor: DeviceVendor;
     private connectionConfig: ConnectionConfig;
+    private deleted: boolean;
 
-    public constructor(name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig, id?: string) {
+    public constructor(name: string, descriptionForAi: string, vendor: DeviceVendor, connectionConfig: ConnectionConfig, deleted: boolean, id?: string) {
         this.id = id ?? randomUUID();
         this.name = name;
         this.descriptionForAi = descriptionForAi;
         this.vendor = vendor;
+        this.deleted = deleted;
         this.connectionConfig = connectionConfig;
     }
 
@@ -64,5 +66,13 @@ export class DeviceProfile {
 
     public setConnectionConfig(connectionConfig: ConnectionConfig) {
         this.connectionConfig = connectionConfig;
+    }
+
+    public isDeleted() {
+        return this.deleted;
+    }
+
+    public setDeleted(deleted: boolean) {
+        this.deleted = deleted;
     }
 }

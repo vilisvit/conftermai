@@ -43,18 +43,11 @@ const DeviceProfile: React.FC<DeviceProfileProps> = ({deviceProfile, editDevice}
                             },
                             {
                                 label: "Delete", onClick: () => {
+                                    appContext.softDeleteDeviceProfile(deviceProfile.id);
                                 }
-                            }, // TODO
+                            },
                         ]}
                     />
-                    {/*<button*/}
-                    {/*    className="glass-button-round small"*/}
-                    {/*    onClick={() => {*/}
-                    {/*        // edit device*/}
-                    {/*    }}*/}
-                    {/*>*/}
-                    {/*    <IconEdit/>*/}
-                    {/*</button>*/}
                 </div>
             </div>
             <div className="device-content">

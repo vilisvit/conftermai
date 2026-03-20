@@ -43,6 +43,7 @@ type ProjectContextType = {
     // methods
 
     createAndOpenProject: (name: string) => void;
+    refreshProjectList: () => void;
     openProject: (projectId: string) => void;
     closeCurrentProject: () => void;
     renameProject: (projectId: string, newName: string) => void;
@@ -58,7 +59,8 @@ type ProjectContextType = {
     attachDevices: (deviceProfileIdList: Array<string>) => void;
     attachAndConnectDevices: (deviceProfileIdList: Array<string>) => void;
     detachDevice: (contextDeviceId: string) => void;
-    detachAndDeleteDevice: (contextDeviceId: string) => void;
+    detachAndSoftDeleteDevice: (contextDeviceId: string) => void;
+    softDeleteDeviceProfile: (deviceProfileId: string) => void;
     selectDevice: (deviceId: string) => void;
     selectMessage: (messageId: string) => void;
 
@@ -99,6 +101,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         );
     };
 
+    const refreshProjectList = () => {
+        window.electronAPI.getContextList().then(contextList => {
+            setProjectList(contextList);
+        });
+    };
+
     const highlightProjectDevice = (projectDeviceId: string) => {
         setProjectDevices(prev =>
             prev.map(d => (projectDeviceId === d.id ? {...d, highlighted: true} : d))
@@ -127,10 +135,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             }
         });
 
-
-        window.electronAPI.getContextList().then(contextList => {
-            setProjectList(contextList);
-        });
+        refreshProjectList();
 
         window.electronAPI.getDeviceProfilesList().then(deviceProfiles => {
             setDeviceProfiles(deviceProfiles);
@@ -207,8 +212,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
         windowMaximized,
         createAndOpenProject: async (name) => {
             const projectOverview = await window.electronAPI.createContext(name);
+            setProjectList(prev => {
+                if (prev.some(project => project.id === projectOverview.id)) {
+                    return prev;
+                }
+                return [...prev, projectOverview];
+            });
             await handleOpenProject(projectOverview);
         },
+        refreshProjectList,
         openProject: async (projectId: string) => {
             const projectOverview = await window.electronAPI.openContext(projectId)
             await handleOpenProject(projectOverview);
@@ -303,10 +315,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             window.electronAPI.detachDevice(contextDeviceId);
             setProjectDevices(prev => [...prev.filter(d => d.id !== contextDeviceId)]);
         },
-        detachAndDeleteDevice: (contextDeviceId: string) => {
-            window.electronAPI.detachDevice(contextDeviceId);
+        detachAndSoftDeleteDevice: (contextDeviceId: string) => {
+            window.electronAPI.detachAndSoftDeleteDevice(contextDeviceId);
             setProjectDevices(prev => [...prev.filter(d => d.id !== contextDeviceId)]);
             const deviceProfile = projectDevices.find((d) => d.id === contextDeviceId)?.deviceProfile;
+            setDeviceProfiles(prev => [...prev.filter(d => d.id !== deviceProfile?.id)]);
+        },
+        softDeleteDeviceProfile: (deviceProfileId: string) => {
+            window.electronAPI.softDeleteDeviceProfile(deviceProfileId);
+            const deviceProfile = deviceProfiles.find((d) => d.id === deviceProfileId);
             setDeviceProfiles(prev => [...prev.filter(d => d.id !== deviceProfile?.id)]);
         },
         selectDevice,
