@@ -33,7 +33,6 @@ const DeviceProfile: React.FC<DeviceProfileProps> = ({deviceProfile, editDevice}
                                 className="glass-button-round"
                                 onClick={toggle}
                                 type="button"
-                                style={{WebkitAppRegion: "no-drag"} as any}
                             >
                                 <IconThreeDots/>
                             </button>

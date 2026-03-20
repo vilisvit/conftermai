@@ -39,9 +39,11 @@ const ProjectDevice: React.FC<ProjectDeviceProps> = ({collapsed, device, editDev
                         button={({toggle}) => (
                             <button
                                 className="glass-button-round"
-                                onClick={toggle}
+                                onClick={(e) => {
+                                    toggle();
+                                    e.stopPropagation();
+                                }}
                                 type="button"
-                                style={{WebkitAppRegion: "no-drag"} as any}
                             >
                                 <IconThreeDots/>
                             </button>

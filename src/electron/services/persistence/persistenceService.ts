@@ -667,6 +667,20 @@ class PersistenceService {
 
         return apiKeys;
     }
+
+    public async renameContext(contextId: string, newName: string) {
+        const statement = this.db.prepare<[string, string]>(`
+            UPDATE contexts
+            SET context_name = ?
+            WHERE id = ?
+        `);
+
+        const result = statement.run(newName, contextId);
+
+        if (result.changes === 0) {
+            throw new Error(`Context with id "${contextId}" not found`);
+        }
+    }
 }
 
 export const persistenceService = PersistenceService.getInstance();

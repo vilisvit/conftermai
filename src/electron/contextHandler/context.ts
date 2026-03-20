@@ -3,7 +3,6 @@ import {Chat} from "./chat.js";
 import {ContextDevice} from "./contextDevice.js";
 import {ContextHandlerError} from "./contextHandler.js";
 import {DeviceProfile} from "./deviceProfile.js";
-import {RequestHandler} from "../requestHandler.js";
 
 export class ContextError extends Error {
 }
@@ -61,14 +60,12 @@ export class Context {
         this.aiOverview = aiOverview;
     }
 
-    public selectDevice(contextDeviceId: string): ContextDevice {
-        const newDevice = this.contextDevices.find(contextDevice => contextDeviceId === contextDevice.getId());
-        if (!newDevice) {
+    public selectDevice(contextDeviceId: string): void {
+        const device = this.contextDevices.find(contextDevice => contextDeviceId === contextDevice.getId());
+        if (!device) {
             throw new ContextError("ProjectDevice not found");
         }
         this.selectedContextDeviceId = contextDeviceId;
-        RequestHandler.getInstance().sendDataFromSelectedDevice(newDevice.getLog());
-        return newDevice;
     }
 
     public getOverviewDto(): ContextOverviewDto {
@@ -77,6 +74,7 @@ export class Context {
             name: this.name,
             aiOverview: this.aiOverview,
             attachedDeviceCount: this.contextDevices.length,
+            selectedDeviceId: this.selectedContextDeviceId,
         }
     }
 

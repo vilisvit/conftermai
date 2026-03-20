@@ -73,6 +73,29 @@ export class ContextHandler {
         return context;
     }
 
+    public renameContext(contextId: string, newName: string): ContextOverviewDto {
+        if (this.currentContext?.getId() === contextId) {
+            this.currentContext.rename(newName)
+        }
+
+        let resultContextOverview;
+
+        this.contextOverviewList.map(contextOverview => {
+            if (contextOverview.id === contextId) {
+                contextOverview.name = newName;
+                resultContextOverview = contextOverview;
+            }
+            return contextOverview;
+        });
+
+        if (!resultContextOverview) {
+            throw new ContextHandlerError(`Context with id ${contextId} not found`);
+        }
+
+        persistenceService.renameContext(contextId, newName);
+        return resultContextOverview;
+    }
+
     public deleteContext(contextId: string) {
         if (this.currentContext?.getId() === contextId) {
             this.closeCurrentContext();
@@ -81,13 +104,13 @@ export class ContextHandler {
         persistenceService.deleteContext(contextId)
     }
 
-    public selectDevice(contextDeviceId: string): ContextDevice {
+    public selectDevice(contextDeviceId: string): void {
         const context = this.getCurrentContext();
         if (!context) {
             throw new ContextHandlerError("Context not selected");
         }
+        context.selectDevice(contextDeviceId);
         persistenceService.saveContextMeta(context);
-        return context.selectDevice(contextDeviceId);
     }
 
     public getChat(): Chat {
@@ -257,6 +280,12 @@ export class ContextHandler {
         }
 
         device.sendData(data);
+    }
+
+    public getSelectedDeviceLog(): string {
+        const context = this.getCurrentContextOrThrow();
+        const device = context.getCurrentSelectedContextDevice();
+        return device?.getTerminalLog() ?? "";
     }
 
     public getCurrentContext(): Context | null {

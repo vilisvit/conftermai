@@ -1,5 +1,5 @@
 import './Dashboard.css'
-import React, {useEffect, useState} from "react";
+import React, {useState} from "react";
 import ProjectCard from "./ProjectCard.tsx";
 import CreateProject from "./CreateProject.tsx";
 import PopupWrapper from "../popup/PopupWrapper.tsx";
@@ -7,35 +7,7 @@ import {useAppContext} from "../../api/AppProvider.tsx";
 import {IconClose} from "../icons/IconClose.tsx";
 
 const Dashboard: React.FC = () => {
-    const [projectList, setProjectList] = useState<ContextOverviewDto[]>([]);
     const appContext = useAppContext();
-
-    useEffect(() => {
-        window.electronAPI.getContextList().then(contextList => {
-            setProjectList(contextList);
-        });
-
-
-        // for dev time
-
-        // appContext.createAndOpenProject("test context");
-        //
-        // appContext.createDeviceProfile("Cisco router VM", "cisco", {
-        //     host: "192.168.56.101",
-        //     username: "cisco",
-        //     password: "cisco123!",
-        //     port: 22,
-        //     allowLegacyAlgorithms: true
-        // });
-        //
-        // appContext.createDeviceProfile("Mikrotik VM", "mikrotik", {
-        //     host: "192.168.56.103",
-        //     username: "admin",
-        //     password: "mikrotik",
-        //     port: 22,
-        //     allowLegacyAlgorithms: false
-        // })
-    }, []);
 
     const [popupOpened, setPopupOpened] = useState(false);
     const [projectName, setProjectName] = useState("");
@@ -47,38 +19,11 @@ const Dashboard: React.FC = () => {
         appContext.createAndOpenProject(name);
     };
 
-    // const mockProjectList: Array<ContextOverviewDto> = [
-    //     {
-    //         id: "asfdasf",
-    //         name: "project1",
-    //         aiOverview: "safasgsag",
-    //         attachedDeviceCount: 1,
-    //     },
-    //     {
-    //         id: "asfdasf",
-    //         name: "project1",
-    //         aiOverview: "safasgsag",
-    //         attachedDeviceCount: 1,
-    //     },
-    //     {
-    //         id: "asfdasf",
-    //         name: "project1",
-    //         aiOverview: "safasgsag",
-    //         attachedDeviceCount: 1,
-    //     },
-    //     {
-    //         id: "asfdasf",
-    //         name: "project1",
-    //         aiOverview: "safasgsag",
-    //         attachedDeviceCount: 1,
-    //     },
-    // ]
-
     return (
         <div className="dashboard">
             <div className="projects-grid-container">
                 <div className="projects-grid">
-                    {projectList.map((item) => (
+                    {appContext.projectList.map((item) => (
                         <ProjectCard key={item.id} projectId={item.id} name={item.name} aiOverview={item.aiOverview}
                                      attachedDeviceCount={item.attachedDeviceCount}/>
                     ))}

@@ -14,6 +14,8 @@ export type ProjectDeviceType = {
 type ProjectContextType = {
 
     // properties
+    projectList: ContextOverviewDto[];
+
     projectName: string | null;
 
     selectedLanguageModel: LanguageModel | null;
@@ -41,8 +43,10 @@ type ProjectContextType = {
     // methods
 
     createAndOpenProject: (name: string) => void;
-    openProject: (contextId: string) => void;
+    openProject: (projectId: string) => void;
     closeCurrentProject: () => void;
+    renameProject: (projectId: string, newName: string) => void;
+    deleteProject: (projectId: string) => void;
 
     selectLanguageModel: (languageModel: LanguageModel) => void;
     sendMessage: (message: string) => void;
@@ -66,6 +70,7 @@ type ProjectContextType = {
 const AppContext = createContext<ProjectContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children}) => {
+    const [projectList, setProjectList] = useState<ContextOverviewDto[]>([]);
     const [projectName, setProjectName] = useState<string | null>(null);
     const [chatHistory, setChatHistory] = useState<Array<ChatMessageDto>>([]);
     const [selectedLanguageModel, setSelectedLanguageModel] = useState<LanguageModel | null>(null);
@@ -122,6 +127,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             }
         });
 
+
+        window.electronAPI.getContextList().then(contextList => {
+            setProjectList(contextList);
+        });
+
         window.electronAPI.getDeviceProfilesList().then(deviceProfiles => {
             setDeviceProfiles(deviceProfiles);
         });
@@ -164,6 +174,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             (m: ChatMessageDto) => m.type === "LLMMessage"
         );
         setCommandSets(lastLlm?.solution ?? []);
+        setSelectedDeviceId(projectOverview.selectedDeviceId);
     }
 
     const selectDevice = (deviceId: string) => {
@@ -182,6 +193,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
     }, [selectedMessageId])
 
     const value: ProjectContextType = {
+        projectList,
         apiKeysProviders,
         availableModels,
         projectName,
@@ -208,6 +220,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({children})
             setProjectDevices([]);
             setCommandSets([]);
             window.electronAPI.closeCurrentContext();
+        },
+        renameProject: async (projectId: string, newName: string) => {
+            const renamedProjectOverview = await window.electronAPI.renameContext(projectId, newName);
+            setProjectList(prev =>
+                prev.map(projectOverview =>
+                    projectOverview.id === renamedProjectOverview.id
+                        ? renamedProjectOverview
+                        : projectOverview
+                )
+            );
+        },
+        deleteProject: (projectId: string) => {
+            window.electronAPI.deleteContext(projectId);
+            setProjectList(prev => prev.filter(projectOverview => projectOverview.id !== projectId));
         },
         selectLanguageModel: (languageModel: LanguageModel) => {
             window.electronAPI.selectLanguageModel(languageModel);

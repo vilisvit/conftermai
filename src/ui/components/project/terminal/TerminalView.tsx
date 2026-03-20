@@ -79,6 +79,9 @@ const TerminalView: React.FC<TerminalViewProps> = ({focusChatInput}) => {
         if (!terminal) return;
         terminal.reset();
 
+        let isDisposed = false;
+        const selectedDeviceId = appContext.selectedDeviceId;
+
         const onDataHandler = (chunk: string) => {
             if (appContext.selectedDeviceId !== null) {
                 terminal.write(chunk);
@@ -88,6 +91,15 @@ const TerminalView: React.FC<TerminalViewProps> = ({focusChatInput}) => {
         };
 
         const unsubscribeOnData = window.electronAPI.onDataFromSelectedDevice(onDataHandler);
+
+        if (selectedDeviceId !== null) {
+            window.electronAPI.getSelectedDeviceLog().then((log: string) => {
+                if (isDisposed || appContext.selectedDeviceId !== selectedDeviceId || !log) {
+                    return;
+                }
+                terminal.write(log);
+            });
+        }
 
         const disposable = terminal.onData((data: string) => {
             if (appContext.selectedDeviceId !== null) {
@@ -102,10 +114,11 @@ const TerminalView: React.FC<TerminalViewProps> = ({focusChatInput}) => {
         });
 
         return () => {
+            isDisposed = true;
             disposable.dispose();
             unsubscribeOnData();
         };
-    }, [appContext.selectedDeviceId]);
+    }, [appContext.selectedDeviceId, terminal]);
 
     return (
         <div className="terminal">

@@ -86,8 +86,9 @@ export const DropdownMenu: React.FC<DropdownMenuProps> = ({button, items}) => {
                                 type="button"
                                 className="dropdown-item"
                                 style={{WebkitAppRegion: "no-drag"} as any}
-                                onClick={() => {
+                                onClick={(e) => {
                                     it.onClick();
+                                    e.stopPropagation();
                                     if (it.closeOnClick !== false) closeDropdown();
                                 }}
                             >

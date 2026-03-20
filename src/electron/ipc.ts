@@ -25,16 +25,23 @@ export function registerIPC(mainWindow: BrowserWindow) {
         return contextHandler.closeCurrentContext();
     });
 
+    ipcMain.handle("renameContext", async (_, args: {
+        contextId: string,
+        newName: string
+    }) => {
+        return contextHandler.renameContext(args.contextId, args.newName);
+    });
+
     ipcMain.handle("deleteContext", async (_, args: {
         contextId: string
     }) => {
         return contextHandler.deleteContext(args.contextId);
     });
 
-    ipcMain.handle("selectDevice", async (_, args: {
+    ipcMain.on("selectDevice", async (_, args: {
         contextDeviceId: string
     }) => {
-        return contextHandler.selectDevice(args.contextDeviceId).toDto();
+        contextHandler.selectDevice(args.contextDeviceId);
     });
 
     ipcMain.handle("loadChat", async () => {
@@ -155,6 +162,10 @@ export function registerIPC(mainWindow: BrowserWindow) {
         data: string
     }) => {
         contextHandler.sendDataToTerminal(args.data);
+    });
+
+    ipcMain.handle("getSelectedDeviceLog", async () => {
+        return contextHandler.getSelectedDeviceLog();
     });
 
     ipcMain.handle("setApiKey", async (_, args: {

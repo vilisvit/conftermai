@@ -43,6 +43,7 @@ type ContextOverviewDto = {
     name: string;
     aiOverview: string;
     attachedDeviceCount: number;
+    selectedDeviceId: null | string;
 }
 
 type CommandsSetDto = {
@@ -96,9 +97,10 @@ interface Window {
         openContext(contextId: string): Promise<ContextOverviewDto>;
         createContext(contextName: string): Promise<ContextOverviewDto>; // includes opening
         closeCurrentContext(): void;
+        renameContext(contextId: string, newName: string): Promise<ContextOverviewDto>;
         deleteContext(contextId: string): void;
 
-        selectDevice(contextDeviceId: string): ContextDeviceDto;
+        selectDevice(contextDeviceId: string): void;
 
         loadChat(): Promise<ChatDto>;
         selectLanguageModel(languageModel: LanguageModel): void;
@@ -127,6 +129,7 @@ interface Window {
         acceptCommandSet(chatMessageId: string, commandSetId: string): Promise<CommandsSetDto>;
 
         sendDataToTerminal(data: string): void;
+        getSelectedDeviceLog(): Promise<string>;
 
         setApiKey(modelProvider: ModelProvider, apiKey: string): Promise<SetApiKeyResponse>;
         getAvailableModels(): Promise<Array<LanguageModel>>;

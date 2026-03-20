@@ -6,11 +6,10 @@ contextBridge.exposeInMainWorld("electronAPI", {
     openContext: (contextId: string) => ipcRenderer.invoke("openContext", {contextId}),
     createContext: (contextName: string) => ipcRenderer.invoke("createContext", {contextName}),
     closeCurrentContext: () => ipcRenderer.send("closeCurrentContext"),
+    renameContext: (contextId: string, newName: string) => ipcRenderer.invoke("renameContext", {contextId, newName}),
     deleteContext: (contextId: string) => ipcRenderer.invoke("deleteContext", {contextId}),
 
-    selectDevice: (contextDeviceId: string) => ipcRenderer.invoke("selectDevice", {
-        contextDeviceId
-    }),
+    selectDevice: (contextDeviceId: string) => ipcRenderer.send("selectDevice", {contextDeviceId}),
 
     loadChat: () => ipcRenderer.invoke("loadChat"),
     selectLanguageModel: (languageModel: LanguageModel) => ipcRenderer.send("selectLanguageModel", {languageModel}),
@@ -68,6 +67,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
     }),
 
     sendDataToTerminal: (data: string) => ipcRenderer.send("sendDataToTerminal", {data}),
+    getSelectedDeviceLog: () => ipcRenderer.invoke("getSelectedDeviceLog"),
 
     setApiKey: (modelProvider: ModelProvider, apiKey: string) => ipcRenderer.invoke("setApiKey", {
         modelProvider,
