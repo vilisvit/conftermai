@@ -133,6 +133,9 @@ export class ContextDevice {
             this.isConnected = true;
             try {
                 await this.managementSession.connect(connectPayload);
+                if (this.deviceProfile.getVendor() === "juniper") {
+                    await this.managementSession.sendCommand("cli", "(?:^|\\n)(?:\\{[^\\n]+\\}\\n)?[^\\n]*[>#] ?$");
+                }
                 console.log('Management session established');
                 return {success: true};
             } catch {
@@ -164,16 +167,24 @@ export class ContextDevice {
             throw new ContextDeviceError("No management sessions found");
         }
 
-        switch (this.deviceProfile.getVendor()) {
-            case "cisco":
-                try {
+        try {
+            switch (this.deviceProfile.getVendor()) {
+                case "cisco": {
                     await this.managementSession.sendCommand("terminal length 0");
                     return await this.managementSession.sendCommand("show running-config");
-                } catch (err) {
-                    throw new ContextDeviceError(`Unable to fetch device config. - ${err}`)
                 }
+                case "juniper": {
+                    return await this.managementSession.sendCommand(
+                        "show configuration | display set | no-more"
+                    );
+                }
+                case "mikrotik": {
+                    return await this.managementSession.sendCommand("/export");
+                }
+            }
+        } catch (err) {
+            return `Unable to fetch device config. - ${err}`;
         }
-        return "unimplemented";
     }
 
     public sendData(data: string) {

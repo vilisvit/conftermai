@@ -424,7 +424,7 @@ export class ManagementSession extends SSHSession {
         return newData;
     }
 
-    public async sendCommand(command: string): Promise<string> {
+    public async sendCommand(command: string, endPattern?: string): Promise<string> {
         if (!this.stream) {
             throw new Error("SSH not connected.");
         }
@@ -437,7 +437,9 @@ export class ManagementSession extends SSHSession {
             throw new Error("Unable to fetch cli prompt");
         }
 
-        const searchPattern = new RegExp(prompt);
+        const searchPattern = endPattern
+            ? new RegExp(endPattern)
+            : new RegExp(escapeRegex(prompt));
 
         command = normalizeCmd(command);
 
