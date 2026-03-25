@@ -105,6 +105,10 @@ textarea {
     box-shadow: none;
 }
 
+*::selection {
+    background-color: #8A4B1F;
+}
+
 /* oh, radial gradients... */
 
 .glass-button {
@@ -368,4 +372,31 @@ textarea {
     color: var(--text-color-placeholder);
 }
 
-/* TODO: standardize styles and get rid of transparency*/
+
+*::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.28);
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+*::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* TODO: standardize styles */

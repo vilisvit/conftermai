@@ -62,7 +62,7 @@
 
 .messages {
     display: flex;
-    padding: 10px 0;
+    padding: 56px 0 10px 0;
     flex-direction: column-reverse;
     align-items: flex-start;
     gap: 8px;
@@ -131,6 +131,7 @@
     align-self: stretch;
     color: var(--text-color-tertiary);
     font-size: var(--text-size-tertiary);
+    user-select: none;
 }
 
 .model-selector-container {
@@ -147,10 +148,20 @@
 }
 
 .model-image-container {
+    display: flex;
     width: 40px;
     height: 40px;
     border-radius: 40px;
-    background: lightgray 50% / cover no-repeat;
+    background: #3c1e0c;
+    flex: 0 0 40px;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-color-name);
+}
+
+.model-image-container svg {
+    width: 30px;
+    height: 30px;
 }
 
 .model-selector {

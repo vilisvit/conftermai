@@ -5,6 +5,7 @@ import LLMMessageView from "./LLMMessageView.tsx";
 import UserMessageView from "./UserMessageView.tsx";
 import {IconSend} from "../../icons/IconSend.tsx";
 import {Select} from "../../primitives/Select.tsx";
+import {ModelIcon} from "../../icons/ModelIcon.tsx";
 
 const MAX_HEIGHT_PX = 300;
 
@@ -74,44 +75,12 @@ const Chat = forwardRef<LLMChatHandle>((_, ref) => {
         },
     }), [autoResize]);
 
-    // const mockChat: Array<ChatMessageDto> = [
-    //     {
-    //         id: "asfasdf",
-    //         type: "userMessage",
-    //         text: "hello"
-    //     },
-    //     {
-    //         id: "asfasdf",
-    //         type: "LLMMessage",
-    //         text: "hello",
-    //         languageModel: "gemini-2",
-    //         solution: []
-    //     },
-    //     {
-    //         id: "asfasdf",
-    //         type: "userMessage",
-    //         text: "veeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeery long message"
-    //     },
-    //     {
-    //         id: "asfasdf",
-    //         type: "LLMMessage",
-    //         text: "veeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeery long ai message",
-    //         languageModel: "gemini-2",
-    //         solution: []
-    //     },
-    //     {
-    //         id: "asfasdf",
-    //         type: "userMessage",
-    //         text: "test test"
-    //     },
-    // ];
-
-    // const mockTyping: TypingMessage = {languageModel: "gemini-2"}
     return (
         <div className="chat">
             <div className="model-selector-container">
                 <div className="model-image-container">
-
+                    {appContext.selectedLanguageModel !== null ?
+                        <ModelIcon languageModel={appContext.selectedLanguageModel}/> : ''}
                 </div>
                 <Select
                     disabled={appContext.availableModels.length < 1}

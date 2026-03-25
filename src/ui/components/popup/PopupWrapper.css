@@ -37,7 +37,7 @@
     text-align: center;
     font-size: var(--text-size-heading);
 
-
+    user-select: none;
     height: fit-content;
 }
 

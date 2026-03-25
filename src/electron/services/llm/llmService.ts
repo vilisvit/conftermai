@@ -51,6 +51,16 @@ Constraints:
 - Never mention device id, as they are confidential. name devices byt their names.
 - Use only ids appearing in device list which is accessible with tool.
 - different commands for same device are separated with newline character. At the end of commands must be newline character.
+
+Message "message" field formating: 
+- must be in valid GitHub-flavored Markdown.
+- Use ## for section headings
+- Use - for unordered lists
+- Use 1. 2. 3. for ordered lists
+- Leave one empty line between headings, paragraphs, lists, and tables
+- Use proper markdown tables only
+- Use backticks for inline code
+- Do not use unicode bullet character •
 `;
 
 const AgentResponseSchema = z.object({

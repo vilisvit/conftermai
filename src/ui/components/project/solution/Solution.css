@@ -88,6 +88,7 @@
 
     font-size: var(--text-size-heading);
     color: var(--text-color-heading);
+    user-select: none;
 }
 
 .solution-buttons-container {
