@@ -181,6 +181,7 @@ export class SSHSession {
 
         await new Promise<void>((resolve, reject) => {
             this.client!.on("ready", () => {
+                this.client?.setNoDelay(true);
                 this.client!.shell(
                     {term: "xterm-256color", cols: terminalSize.cols ?? 80, rows: terminalSize.rows ?? 24},
                     (err, stream) => {
