@@ -262,7 +262,16 @@ export class SSHSession {
 // second session established with each device, which needed for parallel config fetching (or doing some other parallel management)
 export class ManagementSession extends SSHSession {
 
+    private static readonly TIME_KICK_INTERVAL_MS = 3_000;
+    private idleKickTimer: NodeJS.Timeout | null = null;
+
     private readBuffer: string = "";
+
+    public override async connect(connectPayload: ConnectPayload): Promise<void> {
+        const result = super.connect(connectPayload);
+        this.startIdleKick();
+        return result;
+    }
 
     protected override handleReceivedData(chunk: Buffer) {
         const str = chunk.toString("utf-8");
@@ -429,11 +438,14 @@ export class ManagementSession extends SSHSession {
             throw new Error("SSH not connected.");
         }
 
+        this.stopIdleKick();
+
         const loopDelay = 0.025;
         const readTimeout = 10.0;
 
         const prompt = await this.findPrompt();
         if (!prompt) {
+            this.startIdleKick();
             throw new Error("Unable to fetch cli prompt");
         }
 
@@ -485,6 +497,7 @@ export class ManagementSession extends SSHSession {
         }
 
         if (!searchPattern.test(output)) {
+            this.startIdleKick();
             throw new Error(
                 `ReadTimeout: Pattern not detected: ${searchPattern} in output.`
             );
@@ -493,7 +506,27 @@ export class ManagementSession extends SSHSession {
         output = stripCommand(command, output);
         output = stripPrompt(prompt, output);
 
+        this.startIdleKick();
+
         return output;
+    }
+
+    private startIdleKick() {
+        this.stopIdleKick();
+
+        this.idleKickTimer = setInterval(() => {
+            if (!this.stream) return;
+
+            // harmless terminal activity
+            this.stream.write("\n");
+        }, ManagementSession.TIME_KICK_INTERVAL_MS);
+    }
+
+    private stopIdleKick() {
+        if (this.idleKickTimer) {
+            clearInterval(this.idleKickTimer);
+            this.idleKickTimer = null;
+        }
     }
 
 }

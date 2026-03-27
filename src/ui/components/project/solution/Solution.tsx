@@ -13,7 +13,12 @@ function Solution() {
                 <div className="solution-buttons-container">
                     <button
                         className="glass-button top-right"
-                        disabled={appContext.commandSets.length === 0 || appContext.commandSets.length > 0 && appContext.commandSets.every(cs => cs.isAccepted)}
+                        disabled={appContext.commandSets.length === 0 ||
+                            appContext.commandSets.length > 0 &&
+                            appContext.commandSets.every(
+                                cs => cs.isAccepted ||
+                                    appContext.projectDevices.find(device => device.id === cs.contextDeviceId)?.isConnected === false
+                            )}
                         onClick={() => {
                             appContext.commandSets.forEach(commandSet => appContext.acceptCommandSet(commandSet.id))
                         }}
