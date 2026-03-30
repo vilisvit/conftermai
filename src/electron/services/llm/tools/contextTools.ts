@@ -18,7 +18,7 @@ export const setContextAiOverview = tool(
     {
         name: "set_context_ai_overview",
         description:
-            "After first message and further when needed use a tool to setup short AI overview (summary) of current context (1 sentence in most cases). Write it as an objective context summary, not as a restatement of the user’s request. Never write “User wants”, “User needs”, “The user is asking”, “We need to”, or other meta-instructions about the conversation.",
+            "After first message and further when needed use a tool to setup short AI overview (summary) of current context (1 sentence in most cases). Write it as an objective context summary, not as a restatement of the user’s request. Never write “User wants”, “User needs”, “The user is asking”, “We need to”, or other meta-instructions about the conversation. Highlight task being solved in this context, not details about devices.",
         schema: z.object({
             aiOverview: z.string(),
         }),
