@@ -1,7 +1,9 @@
 {
   "name": "conftermai",
+  "description": "AI-assisted network device configuration tool",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.0.1",
+  "author": "Vitalii Lysukha",
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -19,6 +21,7 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
+    "@langchain/core": "^1.1.39",
     "@langchain/google-genai": "^2.1.20",
     "@langchain/openai": "^1.2.9",
     "@xterm/headless": "^6.0.0",

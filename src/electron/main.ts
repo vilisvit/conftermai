@@ -30,7 +30,7 @@ const createWindow = async () => {
     if (isDev()) {
         await win.loadURL("http://localhost:5123/");
     } else {
-        await win.loadFile(path.join(__dirname, "../../dist/index.html"));
+        await win.loadFile(path.join(app.getAppPath(), 'dist-react/index.html'))
     }
 };
 
