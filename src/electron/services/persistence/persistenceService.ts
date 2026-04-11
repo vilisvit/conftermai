@@ -1,5 +1,4 @@
 import Database from "better-sqlite3";
-import path from "path";
 import {Context} from "../../contextHandler/context.js";
 import {ContextDevice} from "../../contextHandler/contextDevice.js";
 import {DeviceProfile} from "../../contextHandler/deviceProfile.js";
@@ -7,7 +6,9 @@ import {Chat} from "../../contextHandler/chat.js";
 import {LLMMessage, UserMessage} from "../../contextHandler/chatMessage.js";
 import {Solution} from "../../contextHandler/solution.js";
 import {CommandSet} from "../../contextHandler/commandSet.js";
-import {safeStorage} from "electron";
+import {app, safeStorage} from "electron";
+import fs from "node:fs";
+import path from "node:path";
 
 type DeviceProfileRow = {
     id: string;
@@ -163,7 +164,10 @@ class PersistenceService {
     private readonly db: Database.Database;
 
     private constructor() {
-        const dbPath = path.resolve(process.cwd(), "data", "app.db");
+        const dbDir = path.join(app.getPath("userData"), "data");
+        fs.mkdirSync(dbDir, {recursive: true});
+
+        const dbPath = path.join(dbDir, "app.db");
         this.db = new Database(dbPath);
     }
 
